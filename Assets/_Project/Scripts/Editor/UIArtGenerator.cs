@@ -33,7 +33,7 @@ namespace ProjectVita.EditorTools
         };
 
         /// <summary>반복(타일)해서 쓰는 그림. RawImage의 uvRect로 반복한다.</summary>
-        static readonly HashSet<string> Repeat = new HashSet<string> { "ui_scanline", "ui_noise" };
+        static readonly HashSet<string> Repeat = new HashSet<string> { "ui_scanline", "ui_noise", "ui_dash", "ui_grid" };
 
         [MenuItem("Tools/Project Vita/임시 UI 그림 만들기", priority = 21)]
         public static void GenerateFromMenu()
@@ -109,6 +109,8 @@ namespace ProjectVita.EditorTools
             Make("ui_diamond", () => { var r = new Raster(32, 32); r.FillPolygon(new[] { new Vector2(16, 1), new Vector2(31, 16), new Vector2(16, 31), new Vector2(1, 16) }); return r; });
             Make("ui_hex_line", () => { var r = new Raster(200, 230); r.StrokePolyline(Hex(200, 230, 3f), 2.6f, true); return r; });
             Make("ui_hex_fill", () => { var r = new Raster(40, 44); r.FillPolygon(Hex(40, 44, 0f)); return r; });
+            // 작은 육각 테두리 (탐색 마커, 지도 노드). ui_hex_line은 크게 쓰는 장식용이라 작게 줄이면 선이 너무 얇다.
+            Make("ui_hex_ring", () => { var r = new Raster(64, 74); r.StrokePolyline(Hex(64, 74, 1.5f), 2.2f, true); return r; });
             Make("ui_dot", () => Raster.Gradient(16, 16, (x, y) => Mathf.Clamp01(1f - Vector2.Distance(new Vector2(x, y), new Vector2(0.5f, 0.5f)) * 2f)));
             Make("ui_vignette", () => Raster.Gradient(256, 256, (x, y) =>
             {
@@ -123,6 +125,9 @@ namespace ProjectVita.EditorTools
                 var rnd = new System.Random(7);
                 return Raster.Gradient(128, 128, (x, y) => (float)rnd.NextDouble());
             });
+            // 점선 (지도 연결선, 16px마다 8px), 격자 (지도 바탕, 64px 칸)
+            Make("ui_dash", () => Raster.Gradient(16, 4, (x, y) => x < 0.5f ? 1f : 0f));
+            Make("ui_grid", () => Raster.Gradient(64, 64, (x, y) => x < 0.01f || y < 0.01f ? 1f : 0f));
 
             // 아이콘 (24 단위 그림을 2배로)
             Make("icon_auto", () =>
@@ -169,6 +174,19 @@ namespace ProjectVita.EditorTools
                 var r = new Raster(48, 48);
                 r.Stroke(new Vector2(38, 24), new Vector2(10, 24), 3.2f);
                 r.StrokePolyline(new[] { new Vector2(22, 12), new Vector2(10, 24), new Vector2(22, 36) }, 3.2f, false);
+                return r;
+            });
+            Make("icon_map", () =>
+            {
+                // 세 번 접힌 지도
+                var r = new Raster(48, 48);
+                r.StrokePolyline(new[]
+                {
+                    new Vector2(6, 11), new Vector2(18, 6), new Vector2(30, 11), new Vector2(42, 6),
+                    new Vector2(42, 37), new Vector2(30, 42), new Vector2(18, 37), new Vector2(6, 42),
+                }, 3f, true);
+                r.Stroke(new Vector2(18, 6), new Vector2(18, 37), 3f);
+                r.Stroke(new Vector2(30, 11), new Vector2(30, 42), 3f);
                 return r;
             });
             Make("icon_close", () =>

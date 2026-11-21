@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 |---|---|
 | 기본 세팅 (Player Settings, TMP, 폰트, 빌드 씬) | `Tools > Project Vita > 1단계 기본 세팅 적용` (여러 번 실행해도 안전) |
 | 커밋 전 Dynamic 폰트 비우기 | `Tools > Project Vita > Dynamic 폰트 비우기 (커밋 전)` |
-| 씬 생성 (Yarn Project, 리소스 목록, CSV 임포트, 씬 4개, 빌드 씬) | `Tools > Project Vita > 씬 생성 (Title, Story, Exploration, Battle)`. 씬을 처음부터 다시 만든다. 씬은 손으로 고치지 말고 `Scripts/Editor/DialogueSetup.cs`를 고친다 |
+| 씬 생성 (Yarn Project, 리소스 목록, CSV 임포트, 씬 4개, 빌드 씬) | `Tools > Project Vita > 씬 생성 (Title, Story, Exploration, Battle)`. **씬 4개를 지우고 처음부터 다시 만든다. 사용자가 Unity에서 직접 고친 내용이 전부 사라지므로, 사용자가 요청할 때만 실행한다.** 씬의 기준은 이제 씬 파일 자체다 (`Scripts/Editor/DialogueSetup.cs`는 처음 만들 때 쓴 생성기) |
 | 리소스 목록 갱신 | 자동 (Art, Audio 폴더나 `Characters.csv`가 바뀌면 `Resources/AssetCatalog.asset`이 저절로 갱신됨). 수동: `Tools > Project Vita > 리소스 목록 갱신` |
 | 임시 그림과 소리 만들기 | `Tools > Project Vita > 임시 그림과 소리 만들기`. 목록은 `Scripts/Editor/PlaceholderArt.cs`. **이미 있는 파일은 건너뛴다** (최종 아트를 덮어쓰지 않음) |
 | 임시 UI 그림 만들기 | `Tools > Project Vita > 임시 UI 그림 만들기` (씬 생성이 먼저 부른다). `Art/UI/*.png`(깎인 패널 9-slice, 아이콘, 육각형, 스캔라인 등, 흰색)와 UI 폰트 에셋. 이미 있는 파일은 건너뛴다. 두부님 UI 아트는 같은 파일 이름으로 덮어쓴다 |
@@ -109,7 +109,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `EpisodeFlow.Resume(save)`: 이어하기, 슬롯 불러오기, 핫리로드가 모두 이 함수로 들어온다 (변수, 대사 기록, 스킵 초기화 후 씬 로드).
   - `DevOverlay`: 에피소드, 노드, 최근 명령을 왼쪽 위에 표시한다. F1로 숨기고, 메뉴가 열려 있으면 저절로 숨는다(썸네일에도 안 찍힘). F5는 지금 노드 다시 시작. Development Build가 아니면 꺼진다.
 - **UI** (`ui` 브랜치, 2026-11-18. 다른 AI가 만든 HTML 시안 `dystopia-vn-ui.html`을 옮긴 임시 UI. 디스토피아 톤: 짙은 검정, 페리윙클 테두리, 시안 강조, 앰버 경고, 모노 라벨, CRT 스캔라인)
-  - 색은 `Runtime/UI/UITheme`, 부품은 `Editor/UIKit`(깎인 패널, 버튼, 아이콘 버튼, 창, 슬라이더, 스위치, 화면 효과), 배치는 `Editor/DialogueSetup`. 그림은 `Art/UI`(`Editor/UIArtGenerator`가 만든다).
+  - 배치와 값은 씬에서 사용자가 직접 조정한다. 색은 `Runtime/UI/UITheme`(코드 상수), 처음 생성할 때 쓴 부품은 `Editor/UIKit`(깎인 패널, 버튼, 아이콘 버튼, 창, 슬라이더, 스위치, 화면 효과)과 `Editor/DialogueSetup`. 그림은 `Art/UI`(`Editor/UIArtGenerator`가 만든다).
   - 폰트: 한글은 에이투지체 (본문 Medium = TMP 기본, 이름/제목 Bold = `UIKit.Text(..., bold: true)`), 영문 라벨 IBM Plex Mono(`UIKit.Mono`, 섞인 한글은 Medium), 제목 Michroma(`UIKit.Display`, 섞인 한글은 Bold). 창 제목 "SETTINGS 설정"은 `ConfirmDialog.WindowTitle`.
   - 실행 중 부품(`Runtime/UI/`): `UIPanelAnim`(창 열기/닫기: 바탕 페이드 + 창이 올라오며 커짐 + 자식 차례로 페이드), `UIHoverFx`(마우스 올림: 나타나기, 밀리기, 색, 테두리, 자간), `UIToggleSwitch`, `ConfirmDialog`(예/아니오, 씬마다 하나), `UIToast`(아래 알림), `ScreenFx`(스캔라인, 노이즈, 비네트, 육각형, 먼지), `HudPanel`(왼쪽 위 REC + 에피소드). 메뉴는 일시정지 중에 열리므로 애니메이션은 모두 실제 시간(`UIAnim.Run`).
   - 대사창: 아래에서 올라오고 끝나면 내려간다. 이름표 = [식별 칩] + 육각 점 + 이름 (칩은 `Characters.csv`의 `name_tag`가 있을 때만), 왼쪽 막대는 화자 색, LOG 번호, 타이핑 커서, CLICK ▸. 오른쪽 위 AUTO/SKIP/LOG(대사 중에만)/MENU.
@@ -131,11 +131,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **메뉴** (`Scripts/Runtime/Menus/`): `TitleMenu` (처음부터, 이어하기, 설정, 종료, 개발용 에피소드 선택), `PauseMenu` (Esc 또는 오른쪽 위 버튼), `SettingsPanel` (타이틀과 일시정지 공용).
 - **탐색** (`Scripts/Runtime/Exploration/`, Exploration 씬): 지도 → 장소 → 오브젝트 클릭 → Yarn 노드 → 탐색으로 복귀. 대사 UI와 무대는 Story와 같은 것(`BuildDialogueScene`).
   - 데이터: `Exploration_Location.csv` (location_id, display_name, background, enter_node, unlock_if), `Exploration_Object.csv` (object_id, location_id, display_name, node, show_if, once, area, encounter_id) → `Resources/ExplorationData.asset`
-  - **클릭 영역은 문서의 장소 프리팹 대신 CSV `area` 열**(`x y 너비 높이`, 1920x1080, 왼쪽 위 기준)로 정한다. 개발 빌드에서는 영역이 옅게 보인다.
+  - **클릭 영역은 문서의 장소 프리팹 대신 CSV `area` 열**(`x y 너비 높이`, 1920x1080, 왼쪽 위 기준)로 정한다. 개발 빌드에서는 영역이 옅게 보인다. 마커는 영역 가운데에 뜬다.
   - 조건(`unlock_if`, `show_if`)은 Yarn식 (`Story/YarnCondition.cs`: `$a and not $b`, `$day >= 2`, `==`, 괄호). 선언 초기값도 읽는다.
   - 자동 변수: `$오브젝트id_seen`(대사가 끝나면), `$장소id_visited`(처음 들어갈 때). 임포터가 `Dialogue/_Generated/Exploration.yarn`에 선언을 만든다 (다른 파일에서 또 declare하면 중복 오류).
-  - enter_node는 처음 들어갈 때 한 번만. once 오브젝트는 조사 후 사라짐. encounter_id가 있으면 대사 뒤 전투.
+  - enter_node는 처음 들어갈 때 한 번만. once 오브젝트는 조사 후 사라짐. encounter_id가 있으면 대사 뒤 [전투 시작] 버튼(또는 Enter)을 눌러 전투.
   - 에피소드의 unity_scene이 Exploration이면 start_node를 먼저 실행하고 지도를 보여 준다. 나갈 때는 대사에서 `<<episode>>`, `<<explore>>`, `<<battle>>`, `<<title>>`.
+  - 화면 (`ui` 브랜치, 다른 AI의 시안 `explore-b-click.html`):
+    - 마커: `ExplorationHotspot`. CSV area 가운데에 육각형 + 마름모 + 맥동 테두리를 두고, 마우스를 올리면 이름표가 나온다. 상태는 보통(시안), 위험(encounter_id가 있음, 앰버), 조사함(흐림) 세 가지.
+    - 지도: `ExplorationMapPanel`. 장소 화면 위에 창으로 뜬다 (MAP 버튼, M, 일시정지 메뉴의 "지도". Esc나 X로 닫음). 노드(`ExplorationMapNode`)는 씬의 `ExplorationMap/Window/Body/Board/Nodes`에 장소마다 미리 놓여 있고 `locationId`로 이어진다. **위치는 씬에서 끌어서 옮긴다.** 새 장소는 노드를 복제해서 locationId를 적는다 (안 놓으면 자동 배치). 지금 장소(HERE)에서 다른 장소로 점선이 뻗는다. 안 가 본 곳은 NEW.
+    - 이동: `ExplorationTravelFx` (어두워짐 + "이동 중 — 장소" + 막대, 어두운 동안 배경 교체) → "도착" 알림.
+    - `ExplorationCallouts`: 조사하는 동안 대사창 오른쪽 위에 [SCAN] 이름(위험이면 [WARNING]), 전투가 있는 대상이면 대사 뒤 ENEMY ENGAGED [▸ 전투 시작].
+    - HUD 둘째 줄은 "에피소드 // 장소" (`HudPanel.SetLocation`). 왼쪽 아래 조작 안내.
+    - 시안과 다른 점: 조사 결과는 팝업 대신 대사창에 나온다 (캐릭터, 선택지, 연출 명령을 그대로 쓰려고). 자원 바(물, 식량, 부품, 데이터)와 이동 비용, 잠긴 장소 표시는 기획이 없어서 뺐다. 시안의 세계관 단어(먼지세계 등)는 쓰지 않았다.
+    - 처음 만든 코드는 `Editor/ExplorationUIBuilder` (`ApplyToExplorationScene`은 기존 씬에서 탐색 UI만 다시 만든다. 손으로 고친 탐색 UI가 사라지므로 요청할 때만).
   - 세이브: 장소에 들어갈 때와 조사 후 (scene=Exploration, location). 이어하기는 그 장소로.
 - **전투** (`Scripts/Runtime/Battle/`, Battle 씬, 문서 02)
   - `BattleCore`: 순수 C#. `Start()` → `RunRound(아군 행동)` → `TakeEvents()`. 아군 행동이 null이면 `Rules.AllyAI`가 고른다 (자동 전투, 시뮬레이터). 난수는 `System.Random(seed)` 하나.
@@ -163,7 +171,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Dynamic TMP 폰트 에셋은 플레이하는 동안 커진다. 커밋 전에 비우거나, Static 아틀라스(KS X 1001 2350자)로 굽는다.
 - 에디터 도구의 네임스페이스는 `.EditorTools`로 한다. `.Editor`로 끝나면 `: Editor`가 `UnityEditor.Editor` 대신 그 네임스페이스로 해석된다.
 - Unity YAML에서 한글 오브젝트 이름은 유니코드 이스케이프(`\uXXXX`)로 저장된다. 프리팹을 한글로 grep하면 찾지 못한다.
-- 사용자는 파섹으로 원격 접속한다. UI와 씬 구성은 **에디터 스크립트로 생성**하는 것을 기본으로 하되, 에디터에서 손으로 하는 편이 나으면 그렇게 해도 된다 (사용자가 2026-11-18 `01_프로젝트환경구축.md`에 메모).
+- **씬과 UI는 사용자가 Unity 에디터에서 직접 만들고, 값은 인스펙터로 조절한다** (사용자 선호, 2026-11-18 확정. 처음에는 파섹 때문에 스크립트 생성을 원했지만 바뀌었다).
+  - 씬 생성 메뉴로 씬을 다시 만들지 않는다. 씬을 바꿀 때는 씬을 직접 고치거나(MCP), 사용자에게 어느 오브젝트의 어느 값을 바꾸면 되는지 알려 준다.
+  - 사용자가 조절할 만한 값(색, 크기, 위치, 시간, 연출 세기, 문구)은 코드 상수 대신 `[SerializeField]`로 둬서 인스펙터에 보이게 한다.
+  - 새 화면이나 부품이 필요하면 프리팹이나 씬에 직접 만드는 쪽을 먼저 제안한다.
 - 버튼을 클릭하면 EventSystem의 선택 상태로 남아서, 대사 넘기기(Space/Enter)가 그 버튼까지 누른다. 대사 중에 보이는 버튼은 누른 뒤 `EventSystem.current.SetSelectedGameObject(null)`을 한다 (`DialogueQuickMenu`).
 - **새 .yarn 파일은 Yarn Project에 저절로 안 들어간다** (Yarn Spinner 3.3.2. 기존 파일 수정은 반영됨). `Editor/YarnProjectAutoRefresh.cs`가 Dialogue 폴더의 .yarn 추가/삭제/이동 때 프로젝트를 다시 임포트한다.
 - ScriptableObject 클래스는 **클래스 이름과 같은 파일**에 둔다. 다른 파일에 있으면 에셋이 스크립트를 잃는다 (`m_Script: {fileID: 0}`).

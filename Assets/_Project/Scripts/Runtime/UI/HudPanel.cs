@@ -15,6 +15,16 @@ namespace ProjectVita.UI
         [SerializeField] TMP_Text episodeText;
 
         Episode shown;
+        string shownLocation;
+        static string location;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => location = null;
+
+        /// <summary>
+        /// 탐색 중인 장소를 에피소드 줄에 붙인다 ("[예시] 탐색 확인 // 폐허 입구"). null이면 원래대로 ("EXPLORETEST // [예시] 탐색 확인").
+        /// </summary>
+        public static void SetLocation(string name) => location = name;
 
         void Update()
         {
@@ -27,10 +37,14 @@ namespace ProjectVita.UI
             }
 
             var ep = EpisodeFlow.Current;
-            if (ep != shown && episodeText != null)
+            if ((ep != shown || location != shownLocation) && episodeText != null)
             {
                 shown = ep;
-                episodeText.text = ep == null ? "" : $"{ep.Id.ToUpperInvariant()} <color={UITheme.ToHex(UITheme.Amber)}>//</color> {ep.DisplayName}";
+                shownLocation = location;
+                string slash = $"<color={UITheme.ToHex(UITheme.Amber)}>//</color>";
+                if (ep == null) episodeText.text = location ?? "";
+                else if (location != null) episodeText.text = $"{ep.DisplayName} {slash} {location}";
+                else episodeText.text = $"{ep.Id.ToUpperInvariant()} {slash} {ep.DisplayName}";
             }
         }
     }

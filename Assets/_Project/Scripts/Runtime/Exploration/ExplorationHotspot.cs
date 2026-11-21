@@ -1,4 +1,5 @@
 using System;
+using ProjectVita.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,21 +8,58 @@ using UnityEngine.UI;
 namespace ProjectVita.Exploration
 {
     /// <summary>
-    /// 장소 화면의 클릭 영역 하나. 평소에는 보이지 않고, 마우스를 올리면 이름과 테두리가 나타난다.
-    /// 개발 빌드에서는 위치를 맞추기 쉽게 항상 옅게 보인다.
+    /// 장소 화면의 조사 대상 하나 (임시 UI 시안 explore-b-click.html의 핫스팟).
+    /// - 클릭 영역 = 이 오브젝트 (CSV area). 평소에는 보이지 않고, 개발 빌드에서만 옅게 보인다.
+    /// - 마커 = 영역 가운데의 육각형 + 마름모 + 맥동하는 테두리. 마우스를 올리면 이름표가 아래에서 떠오르고 육각형이 시안으로 빛난다.
+    /// - 상태: 보통(페리윙클, 시안 맥동), 위험(전투가 있는 대상, 앰버), 조사함(흐려지고 맥동 없음).
+    /// 색과 크기는 씬의 HotspotTemplate에서 고친다.
     /// </summary>
     public sealed class ExplorationHotspot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
-        [SerializeField] Image fill;
-        [SerializeField] TMP_Text label;
+        public enum State { Normal, Danger, Done }
 
-        // UI가 선형 색공간에서 섞여서 낮은 알파도 진하게 보인다. 값을 작게 둔다.
-        static readonly Color HoverColor = new Color(0.30f, 0.72f, 1f, 0.12f); // 시안 (UI 시안 색)
-        static readonly Color DevColor = new Color(0.48f, 0.51f, 0.65f, 0.05f); // 페리윙클
+        [SerializeField] Image area;
+        [SerializeField] RectTransform marker;
+        [SerializeField] CanvasGroup markerGroup;
+        [SerializeField] Image ring;
+        [SerializeField] Image pulse;
+        [SerializeField] Image glow;
+        [SerializeField] Image icon;
+        [SerializeField] CanvasGroup labelGroup;
+        [SerializeField] RectTransform labelBox;
+        [SerializeField] TMP_Text label;
+        [SerializeField] Image labelLine;
+
+        [Header("색 (선형 색공간이라 반투명 값은 작게 둔다)")]
+        [SerializeField] Color ringColor = new Color(0.48f, 0.51f, 0.65f, 0.06f);
+        [SerializeField] Color ringHoverColor = new Color(0.30f, 0.72f, 1f, 0.12f);
+        [SerializeField] Color iconColor = new Color(0.60f, 0.64f, 0.78f);
+        [SerializeField] Color pulseColor = new Color(0.30f, 0.72f, 1f, 0.35f);
+        [SerializeField] Color glowColor = new Color(0.30f, 0.72f, 1f, 0.16f);
+        [SerializeField] Color labelColor = new Color(0.60f, 0.64f, 0.78f);
+        [SerializeField] Color labelLineColor = new Color(0.48f, 0.51f, 0.65f, 0.10f);
+        [Tooltip("위험(전투가 있는 대상)의 강조 색")]
+        [SerializeField] Color dangerColor = new Color(0.91f, 0.53f, 0.23f);
+        [Tooltip("조사한 대상의 마름모와 이름 색")]
+        [SerializeField] Color doneColor = new Color(0.35f, 0.38f, 0.48f);
+        [SerializeField] Color devAreaColor = new Color(0.48f, 0.51f, 0.65f, 0.015f);
+
+        [Header("움직임")]
+        [Tooltip("맥동 한 번의 길이 (초)")]
+        [SerializeField] float pulsePeriod = 2.4f;
+        [SerializeField] float pulseScale = 1.1f;
+        [SerializeField] float hoverTime = 0.22f;
+        [Tooltip("이름표가 떠오르는 거리 (px)")]
+        [SerializeField] float labelRise = 6f;
 
         public ExplorationData.ObjectDef Def { get; private set; }
+        public State Current { get; private set; }
+
         Action<ExplorationHotspot> onClick;
         bool hover;
+        float hoverT;
+        Vector2 labelBase;
+        float appearDelay = -1f, appearT = 1f;
 
         public void Setup(ExplorationData.ObjectDef def, Action<ExplorationHotspot> clicked)
         {
@@ -34,21 +72,37 @@ namespace ProjectVita.Exploration
             rt.pivot = new Vector2(0f, 1f);
             rt.anchoredPosition = new Vector2(def.area.x, -def.area.y);
             rt.sizeDelta = new Vector2(def.area.width, def.area.height);
-            label.text = Debug.isDebugBuild ? $"{def.displayName}\n<size=60%>{def.id}</size>" : def.displayName;
-            Refresh();
+            label.text = Debug.isDebugBuild ? $"{def.displayName}  <size=80%><alpha=#66>{def.id}</size>" : def.displayName;
+            if (labelBox != null) labelBase = labelBox.anchoredPosition;
+            if (area != null) area.color = Debug.isDebugBuild ? devAreaColor : Color.clear;
+            SetState(State.Normal);
         }
 
-        public void OnPointerEnter(PointerEventData eventData)
+        /// <summary>장소에 들어올 때 차례로 나타나기 (delay초 뒤 커지며 페이드 인).</summary>
+        public void Appear(float delay)
         {
-            hover = true;
-            Refresh();
+            appearDelay = delay;
+            appearT = 0f;
+            Apply();
         }
 
-        public void OnPointerExit(PointerEventData eventData)
+        public void SetState(State state)
         {
-            hover = false;
-            Refresh();
+            Current = state;
+            var accent = state == State.Danger ? dangerColor.WithAlpha(pulseColor.a + 0.1f) : pulseColor;
+            if (pulse != null)
+            {
+                pulse.enabled = state != State.Done;
+                pulse.color = accent;
+            }
+            if (icon != null) icon.color = state == State.Danger ? dangerColor : state == State.Done ? doneColor : iconColor;
+            if (label != null) label.color = state == State.Danger ? dangerColor : state == State.Done ? doneColor : labelColor;
+            if (labelLine != null) labelLine.color = state == State.Danger ? dangerColor.WithAlpha(0.3f) : labelLineColor;
+            Apply();
         }
+
+        public void OnPointerEnter(PointerEventData eventData) => hover = true;
+        public void OnPointerExit(PointerEventData eventData) => hover = false;
 
         public void OnPointerClick(PointerEventData eventData)
         {
@@ -58,14 +112,59 @@ namespace ProjectVita.Exploration
         void OnDisable()
         {
             hover = false;
-            Refresh();
+            hoverT = 0f;
+            Apply();
         }
 
-        void Refresh()
+        void Update()
         {
-            if (fill == null) return;
-            fill.color = hover ? HoverColor : Debug.isDebugBuild ? DevColor : Color.clear;
-            label.gameObject.SetActive(hover || Debug.isDebugBuild);
+            float dt = Time.unscaledDeltaTime;
+            float target = hover ? 1f : 0f;
+            hoverT = Mathf.MoveTowards(hoverT, target, hoverTime > 0f ? dt / hoverTime : 1f);
+            if (appearT < 1f)
+            {
+                if (appearDelay > 0f) appearDelay -= dt;
+                else appearT = Mathf.Min(1f, appearT + dt / 0.35f);
+            }
+            Apply();
+        }
+
+        void Apply()
+        {
+            float h = UIAnim.EaseOut(hoverT);
+            bool done = Current == State.Done;
+            var accentHover = Current == State.Danger ? dangerColor.WithAlpha(ringHoverColor.a) : ringHoverColor;
+            if (ring != null)
+            {
+                var baseRing = done ? ringColor.WithAlpha(ringColor.a * 0.4f) : ringColor;
+                ring.color = Color.Lerp(baseRing, done ? ringColor : accentHover, h);
+            }
+            if (glow != null)
+            {
+                var g = Current == State.Danger ? dangerColor.WithAlpha(glowColor.a) : glowColor;
+                glow.color = g.WithAlpha(done ? 0f : g.a * h);
+            }
+
+            // 맥동: 2.4초마다 옅어졌다 진해지며 살짝 커진다 (0.15 → 0.65 → 0.15)
+            if (pulse != null && pulse.enabled)
+            {
+                float k = 0.5f - 0.5f * Mathf.Cos(Mathf.Repeat(Time.unscaledTime, pulsePeriod) / pulsePeriod * Mathf.PI * 2f);
+                var c = pulse.color;
+                float baseA = Current == State.Danger ? pulseColor.a + 0.1f : pulseColor.a;
+                c.a = baseA * Mathf.Lerp(0.15f, 0.65f, k) / 0.65f;
+                pulse.color = c;
+                pulse.rectTransform.localScale = Vector3.one * Mathf.Lerp(1f, pulseScale, k);
+            }
+
+            if (labelGroup != null) labelGroup.alpha = h;
+            if (labelBox != null) labelBox.anchoredPosition = labelBase + new Vector2(0f, -labelRise * (1f - h));
+
+            if (marker != null)
+            {
+                float a = UIAnim.EaseOutBack(appearT);
+                marker.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, a);
+                if (markerGroup != null) markerGroup.alpha = UIAnim.EaseOut(appearT);
+            }
         }
     }
 }

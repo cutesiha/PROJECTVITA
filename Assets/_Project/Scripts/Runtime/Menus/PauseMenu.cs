@@ -136,7 +136,8 @@ namespace ProjectVita.Menus
             }
         }
 
-        void Close()
+        /// <summary>메뉴와 그 위의 창을 모두 닫고 게임을 다시 진행한다.</summary>
+        public void Close()
         {
             if (confirm != null && confirm.IsOpen) confirm.Cancel();
             if (slots.IsOpen) slots.Close();

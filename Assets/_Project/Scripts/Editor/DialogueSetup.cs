@@ -492,7 +492,7 @@ namespace ProjectVita.EditorTools
         /// <summary>
         /// 일시정지 메뉴 항목: 한글 + 오른쪽 영문. 마우스를 올리면 왼쪽 막대, 옅은 강조 띠, ▸가 나타나고 글자가 오른쪽으로 밀린다.
         /// </summary>
-        static Button PauseItem(Transform list, string kr, string en, bool danger = false)
+        internal static Button PauseItem(Transform list, string kr, string en, bool danger = false)
         {
             var root = K.Img("Item_" + en.Replace(' ', '_'), list, new Color(0, 0, 0, 0), raycast: true);
             root.gameObject.AddComponent<LayoutElement>().preferredHeight = 66;
@@ -815,73 +815,8 @@ namespace ProjectVita.EditorTools
         static void BuildExplorationScene(TextAsset episodesCsv)
         {
             var d = BuildDialogueScene(ExplorationScenePath);
-
-            // 탐색 UI는 무대 위, 대사창 아래에 둔다.
-            var layer = K.Rect("ExplorationLayer", d.canvas.transform);
-            K.Stretch(layer);
-            layer.SetSiblingIndex(d.dialogueBox.GetSiblingIndex());
-
-            var hotspots = K.Rect("Hotspots", layer);
-            K.Stretch(hotspots);
-            var hotspotTemplate = K.Img("HotspotTemplate", hotspots, Color.clear, raycast: true);
-            var hotspotLabel = K.Text("Label", hotspotTemplate.transform, "이름", 26, UITheme.TextBright, TextAlignmentOptions.Center, spacing: 6f);
-            hotspotLabel.outlineWidth = 0.2f;
-            hotspotLabel.outlineColor = new Color32(0, 0, 0, 255);
-            K.SetRect(hotspotLabel.rectTransform, K.TopLeft, K.TopRight, K.Bottom, new Vector2(0, 6), new Vector2(120, 80));
-            var hotspot = hotspotTemplate.gameObject.AddComponent<ExplorationHotspot>();
-            K.SetField(hotspot, "fill", hotspotTemplate);
-            K.SetField(hotspot, "label", hotspotLabel);
-
-            // 장소 이름 (위쪽 가운데)
-            var plate = K.CutPanel("LocationPlate", layer, 10, UITheme.Panel, UITheme.Line);
-            K.Place(plate.rectTransform, K.Top, new Vector2(0, -26), new Vector2(460, 78));
-            var plateEyebrow = K.Mono("Eyebrow", plate.transform, "LOCATION", 12, UITheme.Amber, TextAlignmentOptions.Center, 32f);
-            K.Place(plateEyebrow.rectTransform, K.Top, new Vector2(0, -10), new Vector2(400, 18));
-            var plateText = K.Text("LocationName", plate.transform, "장소", 28, UITheme.TextBright, TextAlignmentOptions.Center, spacing: 10f, bold: true);
-            K.Place(plateText.rectTransform, K.Top, new Vector2(0, -32), new Vector2(420, 38));
-
-            // 지도 버튼 (MENU 아래)
-            var mapButton = K.Button("MapButton", layer, "지도  <size=70%><color=#6C7387>MAP</color></size>", 22, 0, cut: 6);
-            K.Place((RectTransform)mapButton.transform, K.TopRight, new Vector2(-30, -98), new Vector2(180, 50));
-
-            // 지도 화면
-            var map = K.Img("MapView", layer, UITheme.Bg.WithAlpha(0.97f), raycast: true);
-            K.Stretch(map.rectTransform);
-            // 왼쪽 위는 HUD와 개발용 표시 자리라서 지도 내용은 그 아래부터 둔다.
-            var mapBar = K.Sprite("AccentBar", map.transform, "ui_grad_v", UITheme.Periwinkle);
-            mapBar.rectTransform.anchorMin = new Vector2(0, 0);
-            mapBar.rectTransform.anchorMax = new Vector2(0, 1);
-            mapBar.rectTransform.pivot = new Vector2(0, 1);
-            mapBar.rectTransform.anchoredPosition = new Vector2(170, -250);
-            mapBar.rectTransform.sizeDelta = new Vector2(3, -310);
-            var mapEyebrow = K.Mono("Eyebrow", map.transform, "AREA MAP", 15, UITheme.Amber, TextAlignmentOptions.Left, 40f);
-            K.Place(mapEyebrow.rectTransform, K.TopLeft, new Vector2(204, -256), new Vector2(600, 24));
-            var mapTitle = K.Display("Title", map.transform, ConfirmDialog.WindowTitle("MAP", "지도"), 44, UITheme.Hex("#DFE2EC"), TextAlignmentOptions.Left, 20f);
-            K.Place(mapTitle.rectTransform, K.TopLeft, new Vector2(204, -286), new Vector2(900, 64));
-            var mapHint = K.Text("Hint", map.transform, "갈 곳을 고른다. 조건을 채우면 새 장소가 나타난다.", 24, UITheme.TextDim, TextAlignmentOptions.Left, spacing: 4f);
-            K.Place(mapHint.rectTransform, K.TopLeft, new Vector2(206, -360), new Vector2(1200, 40));
-            var mapList = K.Rect("List", map.transform);
-            K.SetRect(mapList, K.TopLeft, K.TopLeft, K.TopLeft, new Vector2(204, -430), new Vector2(560, 0));
-            var mapLayout = mapList.gameObject.AddComponent<VerticalLayoutGroup>();
-            mapLayout.spacing = 14;
-            mapLayout.childControlWidth = mapLayout.childControlHeight = true;
-            mapLayout.childForceExpandHeight = false;
-            mapList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var mapItem = K.Button("MapItemTemplate", mapList, "장소", 30, 84, accent: UITheme.Cyan);
-
-            var controller = d.system.AddComponent<ExplorationController>();
-            K.SetField(controller, "runner", d.runner);
-            K.SetField(controller, "stage", d.stage);
-            K.SetField(controller, "episodesCsv", episodesCsv);
-            K.SetField(controller, "hotspotRoot", hotspots);
-            K.SetField(controller, "hotspotTemplate", hotspot);
-            K.SetField(controller, "locationPlate", plate.gameObject);
-            K.SetField(controller, "locationName", plateText);
-            K.SetField(controller, "mapButton", mapButton);
-            K.SetField(controller, "mapView", map.gameObject);
-            K.SetField(controller, "mapListRoot", mapList);
-            K.SetField(controller, "mapItemTemplate", mapItem);
-
+            // 탐색 UI(마커, 지도 창, 이동 연출, MAP 버튼 등)는 ExplorationUIBuilder가 만든다.
+            ExplorationUIBuilder.Build(d.canvas, d.dialogueBox, d.runner, d.stage, d.system, episodesCsv);
             EditorSceneManager.SaveScene(d.scene, ExplorationScenePath);
             Debug.Log("[Setup] Exploration 씬 생성: " + ExplorationScenePath);
         }
