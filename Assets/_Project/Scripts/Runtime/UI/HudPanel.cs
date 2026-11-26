@@ -40,9 +40,8 @@ namespace ProjectVita.UI
             {
                 shown = ep;
                 shownLocation = location;
-                string slash = $"<color={UITheme.ToHex(UITheme.Violet)}>  //  </color>";
-                int index = ep != null && EpisodeFlow.Table != null ? EpisodeFlow.Table.Episodes.IndexOf(ep) : -1;
-                string head = ep == null ? "" : $"EP.{Mathf.Max(0, index):00}{slash}{ep.DisplayName}";
+                string slash = "<alpha=#77>  ·  <alpha=#FF>";
+                string head = ep == null ? "" : ep.DisplayName;
                 episodeText.text = location != null ? (head.Length > 0 ? $"{head}{slash}{location}" : location) : head;
             }
 

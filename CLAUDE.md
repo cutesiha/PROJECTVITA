@@ -109,6 +109,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `SaveSystem`: 자동 저장(슬롯 0. 노드에 들어갈 때마다, 탐색은 장소에 들어갈 때, 지도, 조사 후)과 수동 슬롯 1~7(썸네일 PNG). 에피소드, 노드(또는 장소), 변수, 무대, BGM을 저장한다. 수동 저장은 마지막 자동 저장 시점(`LastSnapshot`)을 복사하므로, **불러오면 그 노드(장소)의 처음부터** 시작한다. 전투 중에는 저장할 수 없다.
   - `EpisodeFlow.Resume(save)`: 이어하기, 슬롯 불러오기, 핫리로드가 모두 이 함수로 들어온다 (변수, 대사 기록, 스킵 초기화 후 씬 로드).
   - `DevOverlay`: 에피소드, 노드, 최근 명령을 왼쪽 위에 표시한다. F1로 숨기고, 메뉴가 열려 있으면 저절로 숨는다(썸네일에도 안 찍힘). F5는 지금 노드 다시 시작. Development Build가 아니면 꺼진다.
+- **UI 방향 교체 (2026-11-26, "격리 기록물")**: 사용자가 무드 시안 UI(얇은 선, 반투명 창, 온통 보라)를 "AI 티 난다"며 버렸다. 새 레퍼런스는 SCP 문서, Angel Engine, Fear & Hunger, 로보토미, 림버스, 벅샷 룰렛. **아래 "UI" 항목의 무드 시안 설명 중 타이틀, 대사창, 설정창, 확인창, 색은 이것으로 대체됐다** (전투, 탐색 화면은 아직 옛 구조에 색만 무채색으로 바꾼 상태).
+  - 규칙: 바탕은 그을린 검정과 낡은 종이색, **보라는 강조에만**(고른 항목, 마우스 올린 곳, 켜진 것, 다음 표시). 얇은 선과 깔끔한 판 대신 거친 가장자리, 종이 얼룩, 붓 자국. 글자는 균명조(`Art/Fonts/gyun`, 사용자가 넣은 폰트).
+  - 화면 보정: `Art/Shaders/GrimScreen.shader` + `GrimScreen.mat` (Renderer2D의 Full Screen Pass Renderer Feature). 노이즈, 스캔라인, 줄 떨림, 색 번짐, 색 단계 줄이기, 비네팅. **값은 머티리얼 인스펙터에서 고친다.** `Runtime/UI/GrimScreen.cs`가 실행 중에 모든 캔버스를 Screen Space - Camera로 바꾼다 (Overlay 캔버스는 카메라 보정을 못 받는다. 씬 파일은 Overlay 그대로). `GrimScreen.Pulse()`로 화면을 잠깐 일그러뜨린다. 옛 `ScreenFx`의 노이즈/스캔라인 그림은 꺼 두었다.
+  - 그림: `Art/GrimUI/grim_*.png` (`Editor/GrimArt.cs`가 만든 임시 그림. 있는 파일은 건너뜀). 씬 적용: `Editor/GrimUIBuilder.cs` (`Tools > Project Vita > 새 UI > 씬에 입히기`. 타이틀/설정창/확인창을 다시 만들고 대사창은 모양만 바꾼다. **손으로 고친 것이 사라지니 요청할 때만**).
+  - 타이틀: 배경 사진 + 인물(가끔 얼굴이 바뀜) + 로고 + 글자 메뉴(고른 항목에 보라 붓 자국). 설정/확인창: 낡은 종이 문서(손으로 그린 체크 칸 = `UIToggleSwitch`, 굵은 먹 막대 슬라이더). 대사창: 거친 검은 판 + 종이 쪽지 이름표.
+  - `UITheme`의 옛 이름(Deep, Lav, Cyan 등)은 새 색의 별칭이다. `StoryStage.standingTint`/`standingDrop`으로 스탠딩을 어둡게 누르고 아래로 내린다.
+  - 임시 리소스: 배경 `ward_office/ward_hall/ward_door`(Unsplash, 출처는 `Art/Backgrounds/_credits.txt`), 캐릭터 `Victoria`(두부님 초안 8표정, 드라이브에서 받아 높이 2000으로 줄임). 확인용 에피소드 `[예시] 새 UI 확인`(GrimPreview).
+  - 2차 (같은 날): 전투, 탐색 화면도 같은 모양으로 입혔다 (`Editor/GrimUIBuilderScenes.cs`. 배치와 스크립트 연결은 그대로, 그림과 글자만). 전투 = 종이 스킬 카드, 종이 적 정보, 흑백 경고 테이프 교전 배너, 종이 결과 보고서. 탐색 = 손으로 그린 동그라미 표식, 종이 지도. 화면 글자는 한국어로 (ROUND → 라운드, VICTORY → 제압 완료 등).
+  - 화면 전환(`ScreenFader`): 가로 띠 14줄이 뒤섞인 순서로 꺼졌다 켜진다 + 화면 일그러짐. 선택지: 쪽지가 비뚤게 내려찍히듯 나타난다(`StoryPresenter.choiceTilt`). 타이틀 등장: 형광등 깜빡임 → 배경이 다가옴 → 인물이 다른 얼굴로 번쩍 → 메뉴에 붓 자국이 스침, 그 뒤로 가끔 불이 깜빡인다.
+  - 스탠딩: 숨쉬듯 조금 오르내린다 (`StoryStage`의 breathAmount, breathPeriod, breathScale). 캐릭터별 키는 `Characters.csv`의 `stand_scale` (빅토리아 0.9).
+  - 주의: 화면 보정이 어두운 회색을 검정으로 뭉갠다. 어두운 판이 보이려면 색을 0.3쯤으로 밝게 잡는다 (`PanelLight`). 레이아웃 그룹 안의 Image에 큰 그림을 넣으면 칸이 그림 크기만큼 벌어지니, 그림은 `ignoreLayout` 자식에 둔다 (행동 순서 칩).
 - **UI** (`ui` 브랜치, 2026-11-22 무드 시안으로 전면 교체. 기준 = `Docs/Dev/UI_Mood/vita_mood.html`, 브라우저로 열면 움직임까지 보인다. 1920x1080 좌표가 Unity와 같다)
   - 방향 (사용자, 비디님 확정): 사이버펑크 HUD + 약간 페르소나 느낌. **두 겹 규칙**: 평소(HUD, 대사창, HP, 분석 창)는 얇은 선과 작은 모노 라벨로 조용하게, 결정과 클라이맥스(메뉴 커서, 선택지, 에피소드 카드, 컷인, ENGAGE, 라운드, 결과)만 굵고 기울어진 판(+ 딱딱한 그림자)으로. **검열 바 모티프**(페르소나의 오려 붙인 글자 대신): 메뉴 커서, 화면 전환, 고르지 않은 선택지, 쓰러진 적 이름, 정체불명 화자의 눈.
   - 색 = "보라 1 울트라바이올렛" (`Runtime/UI/UITheme`): 진한 보라 `Deep` = 판/커서, 푸른 보라 `Violet` = 선/강조/그림자, 라벤더 `Lav` = 작은 라벨, 파랑 `Blue` = 아군 정보/정체불명 화자, 흰색 = 적(뒤집힌 색)과 큰 글자, `Alert`(분홍빨강) = 피해 숫자/피격/REC에만. 옛 이름(Cyan, Amber, Periwinkle, Danger)은 새 색의 별칭이다. 주인공 이름표 색 #7B5CFF, ??? #3FA7FF.

@@ -6,20 +6,24 @@ using UnityEngine.UI;
 namespace ProjectVita.Core
 {
     /// <summary>
-    /// 씬 전환: 기울어진 검열 바 일곱 줄이 왼쪽부터 화면을 덮었다가 오른쪽으로 걷힌다 (무드 시안의 화면 전환).
+    /// 씬 전환: 신호가 끊기듯 화면이 가로 띠 단위로 불규칙하게 꺼졌다가, 다시 띠 단위로 켜진다 (낡은 모니터, 테이프 끊김).
+    /// 덮기 시작할 때와 걷힐 때 화면 전체가 한 번 일그러진다(GrimScreen.Pulse).
     /// 씬이 바뀌어도 살아 있다(DontDestroyOnLoad). 덮인 동안은 클릭을 막는다. 일시정지와 관계없이 실제 시간으로 움직인다.
     /// 대사 안의 &lt;&lt;fade&gt;&gt;는 이것이 아니라 Story 씬의 StoryStage가 처리한다.
-    /// 코드로 만드는 오브젝트라 모양(줄 수, 기울기, 색)은 아래 상수에서 고친다.
+    /// 코드로 만드는 오브젝트라 모양(띠 수, 순서, 일그러짐 세기)은 아래 상수에서 고친다.
     /// </summary>
     public sealed class ScreenFader : MonoBehaviour
     {
         public const float DefaultTime = 0.42f;
 
-        const int BarCount = 7;
-        const float BarHeight = 236f;
-        const float BarStep = 228f;
-        const float Tilt = 6f; // 시안의 rotate(-6deg) = 오른쪽이 올라감
-        const float Stagger = 0.032f;
+        const int BandCount = 14;
+        /// <summary>띠 하나가 닫히는 시간이 전체에서 차지하는 비율. 작을수록 띠가 뚝뚝 끊기듯 닫힌다.</summary>
+        const float BandShare = 0.34f;
+        const float CoverPulse = 0.9f;
+        const float RevealPulse = 0.6f;
+
+        /// <summary>띠가 꺼지는 순서 (위에서부터의 번호). 일부러 뒤섞어서 고장 난 화면처럼 보이게 한다.</summary>
+        static readonly int[] Order = { 5, 11, 2, 8, 13, 0, 6, 10, 3, 12, 7, 1, 9, 4 };
 
         static ScreenFader instance;
 
@@ -36,7 +40,8 @@ namespace ProjectVita.Core
         }
 
         Image blocker;
-        RectTransform[] bars;
+        RectTransform[] bands;
+        Image[] edges;
         float cover; // 0 = 걷힘, 1 = 덮음
         CancellationTokenSource cts;
 
@@ -57,38 +62,26 @@ namespace ProjectVita.Core
             Stretch(fader.blocker.rectTransform);
             fader.blocker.raycastTarget = false;
 
-            var tilt = new GameObject("Tilt", typeof(RectTransform)).GetComponent<RectTransform>();
-            tilt.SetParent(go.transform, false);
-            tilt.anchorMin = tilt.anchorMax = tilt.pivot = new Vector2(0.5f, 0.5f);
-            tilt.sizeDelta = new Vector2(2600f, BarStep * BarCount);
-            tilt.localRotation = Quaternion.Euler(0f, 0f, Tilt);
-
-            fader.bars = new RectTransform[BarCount];
-            for (int i = 0; i < BarCount; i++)
+            fader.bands = new RectTransform[BandCount];
+            fader.edges = new Image[BandCount];
+            for (int i = 0; i < BandCount; i++)
             {
-                var row = new GameObject("Bar" + i, typeof(RectTransform)).GetComponent<RectTransform>();
-                row.SetParent(tilt, false);
-                row.anchorMin = new Vector2(0f, 1f);
-                row.anchorMax = new Vector2(1f, 1f);
-                row.pivot = new Vector2(0.5f, 1f);
-                row.anchoredPosition = new Vector2(0f, -i * BarStep + (BarHeight - BarStep) * 0.5f);
-                row.sizeDelta = new Vector2(0f, BarHeight);
+                // 위에서 i번째 띠. 화면 높이를 똑같이 나누고 틈이 안 보이게 1%씩 겹친다.
+                var band = NewImage("Band" + i, go.transform, UITheme.Ink);
+                var rt = band.rectTransform;
+                float top = 1f - (float)i / BandCount, bottom = 1f - (float)(i + 1) / BandCount;
+                rt.anchorMin = new Vector2(-0.05f, bottom - 0.004f);
+                rt.anchorMax = new Vector2(1.05f, top + 0.004f);
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+                rt.localScale = new Vector3(1f, 0f, 1f);
+                fader.bands[i] = rt;
 
-                // 채우기는 가로로 늘어난 사각형이라 pivot만 바꿔서 왼쪽부터 덮고 오른쪽으로 걷는다.
-                bool deep = i % 2 == 1;
-                var fill = NewImage("Fill", row, deep ? UITheme.Deep : UITheme.Ink);
-                Stretch(fill.rectTransform);
-                fill.rectTransform.localScale = new Vector3(0f, 1f, 1f);
-                if (deep)
-                {
-                    var edge = NewImage("Edge", fill.transform, UITheme.Violet);
-                    edge.rectTransform.anchorMin = new Vector2(0f, 1f);
-                    edge.rectTransform.anchorMax = new Vector2(1f, 1f);
-                    edge.rectTransform.pivot = new Vector2(0.5f, 0f);
-                    edge.rectTransform.sizeDelta = new Vector2(0f, 5f);
-                }
-                // 가운데 띠에 "ACCESSING FILE" 같은 문구를 두지 않는다 (장식 영문은 AI가 만든 UI처럼 보인다). 띠만으로 전환한다.
-                fader.bars[i] = fill.rectTransform;
+                // 띠가 닫히는 순간 가장자리에 스치는 밝은 줄
+                var edge = NewImage("Edge", rt, UITheme.Bone.WithAlpha(0f));
+                edge.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+                edge.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+                edge.rectTransform.sizeDelta = new Vector2(0f, 3f);
+                fader.edges[i] = edge;
             }
             return fader;
         }
@@ -117,24 +110,29 @@ namespace ProjectVita.Core
             var token = Tween.Restart(ref cts, destroyCancellationToken);
             if (!on && cover <= 0.001f) return;
             blocker.raycastTarget = true;
-            float each = Mathf.Max(0.12f, time - Stagger * (BarCount - 1));
-            float total = each + Stagger * (BarCount - 1);
+            GrimScreen.Pulse(on ? CoverPulse : RevealPulse);
             float start = cover;
-            foreach (var b in bars) b.pivot = new Vector2(on ? 0f : 1f, 0.5f);
+            float total = Mathf.Max(0.12f, time);
             await UIAnim.Run(total, t =>
             {
-                float elapsed = t * total;
-                for (int i = 0; i < bars.Length; i++)
+                for (int k = 0; k < BandCount; k++)
                 {
-                    float p = Mathf.Clamp01((elapsed - Stagger * i) / each);
-                    float e = UIAnim.EaseInOut(p);
-                    float s = on ? Mathf.Max(start, e) : Mathf.Min(start, 1f - e);
-                    bars[i].localScale = new Vector3(s, 1f, 1f);
+                    // k번째로 움직이는 띠. 시작 시각이 순서대로 밀린다.
+                    int i = Order[k % Order.Length] % BandCount;
+                    float begin = (1f - BandShare) * k / (BandCount - 1);
+                    float p = Mathf.Clamp01((t - begin) / BandShare);
+                    float s = on ? Mathf.Max(start, p * p) : Mathf.Min(start, 1f - p * p);
+                    bands[i].localScale = new Vector3(1f, s, 1f);
+                    // 움직이는 동안에만 밝은 줄이 보인다
+                    float moving = p > 0f && p < 1f ? Mathf.Sin(p * Mathf.PI) : 0f;
+                    edges[i].color = UITheme.Bone.WithAlpha(moving * 0.5f);
                 }
                 cover = on ? Mathf.Max(start, t) : Mathf.Min(start, 1f - t);
             }, token);
             if (token.IsCancellationRequested) return;
             cover = on ? 1f : 0f;
+            foreach (var b in bands) b.localScale = new Vector3(1f, cover, 1f);
+            foreach (var e in edges) e.color = UITheme.Bone.WithAlpha(0f);
             blocker.raycastTarget = on;
         }
     }

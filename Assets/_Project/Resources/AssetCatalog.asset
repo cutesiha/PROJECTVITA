@@ -19,6 +19,12 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: bf4bca0fffb994d43809f79d3c5cefc0, type: 3}
   - name: ruins_night
     sprite: {fileID: 21300000, guid: a46bc74b164478049a4afab1aa253d4b, type: 3}
+  - name: ward_door
+    sprite: {fileID: 21300000, guid: ffec210e6c5a67143acf2a3e844b15df, type: 3}
+  - name: ward_hall
+    sprite: {fileID: 21300000, guid: f70e0d2710460d642bcfd5b48af27731, type: 3}
+  - name: ward_office
+    sprite: {fileID: 21300000, guid: 7e44bbb8fafac904c86ca1be91cf6037, type: 3}
   cgs:
   - name: flashback_01
     sprite: {fileID: 21300000, guid: 887a5e7eb6efb0742a64c937d31dac1c, type: 3}
@@ -39,6 +45,7 @@ MonoBehaviour:
     yarnName: "\uC8FC\uC778\uACF5"
     nameColor: {r: 0.48235294, g: 0.36078432, b: 1, a: 1}
     nameTag: 
+    standScale: 1
     expressions:
     - name: default
       sprite: {fileID: 21300000, guid: 5eac6e63df1a0e943b586beed77983f3, type: 3}
@@ -50,9 +57,32 @@ MonoBehaviour:
     yarnName: ???
     nameColor: {r: 0.24705882, g: 0.654902, b: 1, a: 1}
     nameTag: 
+    standScale: 1
     expressions:
     - name: default
       sprite: {fileID: 21300000, guid: 1d30cf0a10598f049b790236cc2c9ce2, type: 3}
+  - id: Victoria
+    yarnName: "\uBE45\uD1A0\uB9AC\uC544"
+    nameColor: {r: 0.6901961, g: 0.27450982, b: 0.22745098, a: 1}
+    nameTag: 
+    standScale: 0.9
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: 078239fb1e691204e8c789fca41cd978, type: 3}
+    - name: angry
+      sprite: {fileID: 21300000, guid: 3e0896a82640ac74b882da72f7eba493, type: 3}
+    - name: calm
+      sprite: {fileID: 21300000, guid: 416ed519bdcbd3041816b11499fb0843, type: 3}
+    - name: dark
+      sprite: {fileID: 21300000, guid: 89e6a1060b26a544299317f658babcf1, type: 3}
+    - name: dark_angry
+      sprite: {fileID: 21300000, guid: a4922faf9d5d1b14a882612076159fe1, type: 3}
+    - name: dark_smile
+      sprite: {fileID: 21300000, guid: ae5ed331361c352449645b895d6d7f8a, type: 3}
+    - name: glow
+      sprite: {fileID: 21300000, guid: 1d98428c854cd084588dd64fde18df7a, type: 3}
+    - name: smile
+      sprite: {fileID: 21300000, guid: 0c07f52a308a8704ea5a88eb7e5ccc2f, type: 3}
   battlePortraits:
   - name: Ally_A
     sprite: {fileID: 21300000, guid: be28327627c79ad4e8fc2dc32ddb7e7f, type: 3}

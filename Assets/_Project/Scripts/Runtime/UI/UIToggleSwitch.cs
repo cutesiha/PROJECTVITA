@@ -5,16 +5,18 @@ using UnityEngine.UI;
 
 namespace ProjectVita.UI
 {
-    /// <summary>켜고 끄는 스위치. 마름모 손잡이가 옆으로 미끄러지고, 켜지면 시안색으로 빛난다.</summary>
+    /// <summary>
+    /// 켜고 끄는 칸 (문서의 체크 칸). 켜면 손으로 그은 X 표시가 찍히듯 나타난다.
+    /// 누르는 영역은 이 오브젝트의 Graphic(raycastTarget)이다.
+    /// </summary>
     public sealed class UIToggleSwitch : MonoBehaviour, IPointerClickHandler
     {
-        [SerializeField] Image fill;
-        [SerializeField] Image line;
-        [SerializeField] RectTransform knob;
-        [SerializeField] Image knobImage;
-        [SerializeField] Image knobGlow;
-        [SerializeField] float knobOffX = -20f;
-        [SerializeField] float knobOnX = 20f;
+        [Tooltip("켜졌을 때 보이는 표시 (X)")]
+        [SerializeField] RectTransform mark;
+        [SerializeField] Graphic markGraphic;
+        [Tooltip("찍힐 때 처음 크기 (1보다 크면 위에서 내려찍는 느낌)")]
+        [SerializeField] float stampScale = 1.7f;
+        [SerializeField] float time = 0.12f;
 
         public bool IsOn { get; private set; }
         public event Action<bool> Changed;
@@ -46,17 +48,18 @@ namespace ProjectVita.UI
         {
             float target = IsOn ? 1f : 0f;
             if (Mathf.Approximately(t, target)) return;
-            t = Mathf.MoveTowards(t, target, Time.unscaledDeltaTime / 0.2f);
-            Apply(UIAnim.EaseInOut(t));
+            t = Mathf.MoveTowards(t, target, Time.unscaledDeltaTime / Mathf.Max(0.01f, time));
+            Apply(t);
         }
 
         void Apply(float k)
         {
-            if (knob != null) knob.anchoredPosition = new Vector2(Mathf.Lerp(knobOffX, knobOnX, k), knob.anchoredPosition.y);
-            if (fill != null) fill.color = Color.Lerp(UITheme.ToggleOff, UITheme.CyanDim, k);
-            if (line != null) line.color = Color.Lerp(UITheme.LineDim, UITheme.CyanLine, k);
-            if (knobImage != null) knobImage.color = Color.Lerp(UITheme.TextDim, UITheme.Cyan, k);
-            if (knobGlow != null) knobGlow.color = UITheme.Cyan.WithAlpha(0.45f * k);
+            if (mark != null)
+            {
+                float s = Mathf.Lerp(stampScale, 1f, UIAnim.EaseOut(k));
+                mark.localScale = new Vector3(s, s, 1f);
+            }
+            if (markGraphic != null) markGraphic.color = markGraphic.color.WithAlpha(Mathf.Clamp01(k * 1.5f));
         }
     }
 }

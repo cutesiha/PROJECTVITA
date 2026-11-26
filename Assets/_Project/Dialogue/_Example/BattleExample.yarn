@@ -5,7 +5,7 @@
 
 title: BattleTest_Start
 ---
-<<bg ruins_night fade 0.6>>
+<<bg ward_hall fade 0.6>>
 전투 예시다. 아군 셋과 인조 생물 둘이 싸운다.
 스킬 버튼(또는 숫자 키 1~4)으로 행동을 고르고, 대상은 적을 클릭한다. 오른쪽 클릭이나 뒤로 버튼으로 다시 고른다.
 <<battle Tutorial_01>>
@@ -13,7 +13,7 @@ title: BattleTest_Start
 
 title: BattleTest_Win
 ---
-<<bg ruins_night cut>>
+<<bg ward_hall cut>>
 이겼다. 전투가 끝나면 이렇게 대사로 돌아온다.
 next_episode가 비어 있으니 이 노드가 끝나면 타이틀로 돌아간다.
 ===

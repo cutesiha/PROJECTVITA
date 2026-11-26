@@ -72,7 +72,7 @@ namespace ProjectVita.Battle
         readonly List<TMP_Text> chips = new List<TMP_Text>();
         readonly List<Image> pips = new List<Image>();
 
-        public Color HpColor(float ratio) => ratio <= 0.25f ? UITheme.Alert : ally ? UITheme.Blue : UITheme.White;
+        public Color HpColor(float ratio) => ratio <= 0.25f ? UITheme.Rust : UITheme.Bone;
 
         public void Bind(Unit unit, Action<BattleUnitView> inspect)
         {
@@ -135,7 +135,7 @@ namespace ProjectVita.Battle
                 {
                     bool used = i < count;
                     pips[i].gameObject.SetActive(used);
-                    if (used) pips[i].color = i < value ? UITheme.Violet : UITheme.Violet.WithAlpha(0.22f);
+                    if (used) pips[i].color = i < value ? UITheme.Bone : UITheme.Bone.WithAlpha(0.2f);
                 }
             }
 
@@ -187,7 +187,7 @@ namespace ProjectVita.Battle
             }
             var img = hpFill.GetComponent<Image>();
             if (img != null) img.color = HpColor(ratio);
-            if (hpText != null) hpText.text = $"HP {Mathf.Max(0, Mathf.RoundToInt(hp))} / {Unit.MaxHp}";
+            if (hpText != null) hpText.text = $"체력 {Mathf.Max(0, Mathf.RoundToInt(hp))} / {Unit.MaxHp}";
         }
 
         // ================================================================ 상태, 입력
@@ -218,8 +218,8 @@ namespace ProjectVita.Battle
         {
             if (border != null)
             {
-                Color idle = ally ? UITheme.VioletLine : UITheme.White.WithAlpha(0.2f);
-                Color c = acting ? (ally ? UITheme.Violet : UITheme.White) : hover && !selectable ? (ally ? UITheme.Lav.WithAlpha(0.6f) : UITheme.White.WithAlpha(0.45f)) : idle;
+                Color idle = new Color(0f, 0f, 0f, 0f);
+                Color c = acting ? (ally ? UITheme.Purple : UITheme.Rust) : hover && !selectable ? UITheme.BoneDim : idle;
                 if (border is Graphic g) g.color = c;
             }
             if (cardShadow != null) cardShadow.effectColor = cardShadow.effectColor.WithAlpha(acting && ally ? 1f : 0f);

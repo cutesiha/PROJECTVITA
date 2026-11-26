@@ -33,6 +33,19 @@ namespace ProjectVita.Story
         [Header("스탠딩")]
         [SerializeField] float standingHeight = 1000f;
         [SerializeField] float dimBrightness = 0.45f;
+        [Tooltip("스탠딩에 곱하는 색. 어두운 배경에서 인물만 하얗게 뜨지 않게 조금 누른다")]
+        [SerializeField] Color standingTint = new Color(0.72f, 0.70f, 0.66f);
+        [Tooltip("스탠딩을 아래로 내리는 거리 (px). 키를 키우고 다리를 화면 밖으로 자를 때")]
+        [SerializeField] float standingDrop = 0f;
+        [Header("스탠딩 숨쉬기 (아주 살짝 떠 있는 느낌)")]
+        [Tooltip("위아래로 움직이는 거리 (px). 0이면 끔")]
+        [SerializeField] float breathAmount = 5f;
+        [Tooltip("숨 한 번에 걸리는 시간 (초)")]
+        [SerializeField] float breathPeriod = 4.2f;
+        [Tooltip("숨쉴 때 커지는 정도 (0.004 = 0.4%)")]
+        [SerializeField] float breathScale = 0.004f;
+        static Color tintNow = Color.white;
+        static float dropNow;
 
         public const string DefaultPosition = "center";
 
@@ -51,12 +64,14 @@ namespace ProjectVita.Story
             public RectTransform rect;
             public float alpha;
             public float brightness = 1f;
+            /// <summary>숨쉬기가 인물마다 어긋나게 하는 값</summary>
+            public float phase;
             public bool leaving;
             public CancellationTokenSource fadeCts, moveCts, dimCts;
 
             public void Apply()
             {
-                if (image != null) image.color = new Color(brightness, brightness, brightness, alpha);
+                if (image != null) image.color = new Color(tintNow.r * brightness, tintNow.g * brightness, tintNow.b * brightness, alpha);
             }
         }
 
@@ -74,6 +89,8 @@ namespace ProjectVita.Story
         void Awake()
         {
             Current = this;
+            tintNow = standingTint;
+            dropNow = standingDrop;
             SetImage(backgroundBack, null, 0f);
             SetImage(backgroundFront, null, 0f);
             SetImage(cgImage, null, 0f);
@@ -287,6 +304,21 @@ namespace ProjectVita.Story
             }
         }
 
+        /// <summary>스탠딩이 숨쉬듯 아주 조금 오르내린다. 일시정지 중에는 멈춘다.</summary>
+        void LateUpdate()
+        {
+            if (breathAmount <= 0f && breathScale <= 0f) return;
+            float w = Mathf.PI * 2f / Mathf.Max(0.1f, breathPeriod);
+            foreach (var s in standings.Values)
+            {
+                if (s.rect == null) continue;
+                float k = Mathf.Sin(Time.time * w + s.phase);
+                s.rect.anchoredPosition = new Vector2(0f, -dropNow + k * breathAmount);
+                float sc = 1f + (k * 0.5f + 0.5f) * breathScale;
+                s.rect.localScale = new Vector3(sc, sc, 1f);
+            }
+        }
+
         Standing CreateStanding(AssetCatalog.CharacterEntry def)
         {
             var go = new GameObject("Standing_" + def.id, typeof(RectTransform), typeof(Image));
@@ -297,7 +329,7 @@ namespace ProjectVita.Story
             img.preserveAspect = true;
             var rt = (RectTransform)go.transform;
             rt.pivot = new Vector2(0.5f, 0f);
-            var s = new Standing { def = def, image = img, rect = rt, alpha = 0f };
+            var s = new Standing { def = def, image = img, rect = rt, alpha = 0f, phase = UnityEngine.Random.value * Mathf.PI * 2f };
             s.Apply();
             return s;
         }
@@ -312,14 +344,15 @@ namespace ProjectVita.Story
             if (sprite != null)
             {
                 float aspect = sprite.rect.width / Mathf.Max(1f, sprite.rect.height);
-                s.rect.sizeDelta = new Vector2(standingHeight * aspect, standingHeight);
+                float height = standingHeight * Mathf.Max(0.1f, s.def.standScale);
+                s.rect.sizeDelta = new Vector2(height * aspect, height);
             }
         }
 
         static void PlaceAt(Standing s, float x)
         {
             s.rect.anchorMin = s.rect.anchorMax = new Vector2(x, 0f);
-            s.rect.anchoredPosition = Vector2.zero;
+            s.rect.anchoredPosition = new Vector2(0f, -dropNow);
         }
 
         async Awaitable FadeStanding(Standing s, float target, float time, bool destroyAfter)

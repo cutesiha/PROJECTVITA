@@ -44,12 +44,13 @@ namespace ProjectVita.Story
         /// <summary>고른 선택지: 흰 판이 차오르고 글자가 검게, SELECTED 도장.</summary>
         public async Awaitable Choose(CancellationToken token)
         {
+            GrimScreen.Pulse(0.5f);
             if (hover != null) hover.SetForced(true);
             if (button != null) button.interactable = false;
             if (labelText != null) labelText.color = chosenText;
-            if (subText != null) subText.color = UITheme.Deep;
+            if (subText != null) subText.color = chosenText;
             if (keyChip != null) keyChip.color = chosenText;
-            if (keyText != null) keyText.color = UITheme.White;
+            if (keyText != null) keyText.color = chosenText;
             if (chosenFill != null)
                 Tween.Forget(UIAnim.Run(0.12f, t => chosenFill.localScale = new Vector3(UIAnim.EaseOut(t), 1f, 1f), token));
             if (stamp != null) await UIFx.StampIn(stamp, stampGroup, token, 2.4f, 0.2f);

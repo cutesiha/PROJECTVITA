@@ -15,17 +15,17 @@ MonoBehaviour:
   locations:
   - id: ruins_entrance
     displayName: "\uD3D0\uD5C8 \uC785\uAD6C"
-    background: ruins_night
+    background: ward_door
     enterNode: ExploreExample_Entrance
     unlockIf: 
   - id: corridor
     displayName: "\uBCF5\uB3C4"
-    background: corridor
+    background: ward_hall
     enterNode: 
     unlockIf: $ruins_entrance_visited
   - id: lab
     displayName: "\uC5F0\uAD6C\uC2E4"
-    background: lab
+    background: ward_office
     enterNode: ExploreExample_LabEnter
     unlockIf: $keycard_seen
   objects:

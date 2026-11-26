@@ -413,7 +413,7 @@ MonoBehaviour:
     - Enemy_Construct_1
     - Enemy_Construct_2
     allies: []
-    background: ruins_night
+    background: ward_hall
     bgm: tension
     winNode: BattleTest_Win
     loseNode: BattleTest_Lose
@@ -422,7 +422,7 @@ MonoBehaviour:
     enemies:
     - Enemy_Construct_3
     allies: []
-    background: lab
+    background: ward_office
     bgm: tension
     winNode: ExploreExample_GuardWin
     loseNode: ExploreExample_GuardLose

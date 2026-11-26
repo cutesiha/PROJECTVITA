@@ -85,7 +85,7 @@ namespace ProjectVita.Battle
         void Fill(Unit u, BattleDatabase db)
         {
             bool ally = u.Side == Side.Ally;
-            var accent = ally ? UITheme.Blue : UITheme.White;
+            var accent = ally ? UITheme.Bone : UITheme.EnemyName;
 
             var sprite = AssetCatalog.Instance.FindBattlePortrait(u.Def.portraitId);
             portrait.sprite = sprite;
@@ -101,7 +101,7 @@ namespace ProjectVita.Battle
 
             hpFill.anchorMax = new Vector2(u.HpRatio, 1f);
             hpFill.offsetMax = Vector2.zero;
-            hpFill.GetComponent<Image>().color = u.HpRatio <= 0.25f ? UITheme.Alert : ally ? UITheme.Blue : UITheme.White;
+            hpFill.GetComponent<Image>().color = u.HpRatio <= 0.25f ? UITheme.Rust : UITheme.Bone;
             hpText.text = $"{Mathf.Max(0, u.Hp)} / {u.MaxHp}";
 
             // 능력치 (Battle_Stat.csv 순서)

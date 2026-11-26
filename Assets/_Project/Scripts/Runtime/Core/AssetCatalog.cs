@@ -41,6 +41,8 @@ namespace ProjectVita.Core
             public Color nameColor = new Color(0.70f, 0.15f, 0.12f);
             /// <summary>이름표 앞의 짧은 식별 칩 (예: SR-04). 비어 있으면 칩을 숨긴다.</summary>
             public string nameTag = "";
+            /// <summary>스탠딩 크기 배율. 1 = 보통, 0.9면 키가 작다 (발 위치는 그대로, 머리가 내려간다).</summary>
+            public float standScale = 1f;
             public List<SpriteEntry> expressions = new List<SpriteEntry>();
 
             public const string DefaultExpression = "default";
@@ -81,6 +83,9 @@ namespace ProjectVita.Core
             if (sprite != null) return sprite;
             return FindCharacter(id)?.GetExpression(CharacterEntry.DefaultExpression, out _);
         }
+
+        /// <summary>전투 화면의 뒷모습 그림 (Art/Battle/{portrait_id}_back.png). 없으면 null.</summary>
+        public Sprite FindBattleBack(string id) => string.IsNullOrEmpty(id) ? null : FindIn(battlePortraits, id + "_back")?.sprite;
 
         // ------------------------------------------------------------ 찾기
 

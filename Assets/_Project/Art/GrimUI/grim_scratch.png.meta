@@ -1,0 +1,2855 @@
+fileFormatVersion: 2
+guid: a0b21a0fe09389c4a997dd361487cca4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8471962864581973276
+    second: grim_scratch_0
+  - first:
+      213: 5423975913763915808
+    second: grim_scratch_1
+  - first:
+      213: -7602189959662607604
+    second: grim_scratch_2
+  - first:
+      213: -8100067243102653795
+    second: grim_scratch_3
+  - first:
+      213: 6216967703518638711
+    second: grim_scratch_4
+  - first:
+      213: -4711709787643361353
+    second: grim_scratch_5
+  - first:
+      213: -2621910532001149309
+    second: grim_scratch_6
+  - first:
+      213: -4416420193390392281
+    second: grim_scratch_7
+  - first:
+      213: -8810919375274886893
+    second: grim_scratch_8
+  - first:
+      213: -687083358168393113
+    second: grim_scratch_9
+  - first:
+      213: -2119522752574855393
+    second: grim_scratch_10
+  - first:
+      213: 922938887494603315
+    second: grim_scratch_11
+  - first:
+      213: -4310719563990879150
+    second: grim_scratch_12
+  - first:
+      213: 4317052114674772440
+    second: grim_scratch_13
+  - first:
+      213: -4639093499109069113
+    second: grim_scratch_14
+  - first:
+      213: 804510722960340695
+    second: grim_scratch_15
+  - first:
+      213: 2086446650375180723
+    second: grim_scratch_16
+  - first:
+      213: 9090157294902625096
+    second: grim_scratch_17
+  - first:
+      213: 1750381660609819542
+    second: grim_scratch_18
+  - first:
+      213: 3345930445150453891
+    second: grim_scratch_19
+  - first:
+      213: -9105222101365910986
+    second: grim_scratch_20
+  - first:
+      213: 227519310777776140
+    second: grim_scratch_21
+  - first:
+      213: 2597242042562224071
+    second: grim_scratch_22
+  - first:
+      213: 2698681167101948387
+    second: grim_scratch_23
+  - first:
+      213: -3976714704717932517
+    second: grim_scratch_24
+  - first:
+      213: 310987646964906593
+    second: grim_scratch_25
+  - first:
+      213: 790477446219194472
+    second: grim_scratch_26
+  - first:
+      213: 8058052157008477088
+    second: grim_scratch_27
+  - first:
+      213: -6203853155591033785
+    second: grim_scratch_28
+  - first:
+      213: -3780777356369310224
+    second: grim_scratch_29
+  - first:
+      213: 1857036645451072592
+    second: grim_scratch_30
+  - first:
+      213: 4375196810732577090
+    second: grim_scratch_31
+  - first:
+      213: -3719590252581098922
+    second: grim_scratch_32
+  - first:
+      213: -6458134665709783931
+    second: grim_scratch_33
+  - first:
+      213: 2631716461285479128
+    second: grim_scratch_34
+  - first:
+      213: 1651381433016385417
+    second: grim_scratch_35
+  - first:
+      213: -4182407394299792540
+    second: grim_scratch_36
+  - first:
+      213: 7917400760210098435
+    second: grim_scratch_37
+  - first:
+      213: -5390623144901391692
+    second: grim_scratch_38
+  - first:
+      213: -3725709389365921221
+    second: grim_scratch_39
+  - first:
+      213: 6422860830882245621
+    second: grim_scratch_40
+  - first:
+      213: -4911353844970662272
+    second: grim_scratch_41
+  - first:
+      213: 1877700586173803302
+    second: grim_scratch_42
+  - first:
+      213: 169408498162185534
+    second: grim_scratch_43
+  - first:
+      213: -6188268538885447943
+    second: grim_scratch_44
+  - first:
+      213: 4693955509288378036
+    second: grim_scratch_45
+  - first:
+      213: 4171809572697706612
+    second: grim_scratch_46
+  - first:
+      213: 1594414396301541366
+    second: grim_scratch_47
+  - first:
+      213: -5988306969534749086
+    second: grim_scratch_48
+  - first:
+      213: 7298561055679614742
+    second: grim_scratch_49
+  - first:
+      213: -1055755826184866869
+    second: grim_scratch_50
+  - first:
+      213: 2525332822844409346
+    second: grim_scratch_51
+  - first:
+      213: -2481495384871579037
+    second: grim_scratch_52
+  - first:
+      213: 1429875074767217314
+    second: grim_scratch_53
+  - first:
+      213: -1562814950301744212
+    second: grim_scratch_54
+  - first:
+      213: 8313807908896801969
+    second: grim_scratch_55
+  - first:
+      213: 9019893339836210421
+    second: grim_scratch_56
+  - first:
+      213: 5433594889532077823
+    second: grim_scratch_57
+  - first:
+      213: -4467634283645537194
+    second: grim_scratch_58
+  - first:
+      213: -9036190588864459458
+    second: grim_scratch_59
+  - first:
+      213: -5785554334756264041
+    second: grim_scratch_60
+  - first:
+      213: 7845211963585861521
+    second: grim_scratch_61
+  - first:
+      213: -1899952269945821555
+    second: grim_scratch_62
+  - first:
+      213: 1214941511586594453
+    second: grim_scratch_63
+  - first:
+      213: 3107618966308237926
+    second: grim_scratch_64
+  - first:
+      213: 854865489878158702
+    second: grim_scratch_65
+  - first:
+      213: -2951794431107164799
+    second: grim_scratch_66
+  - first:
+      213: 5178573696049327356
+    second: grim_scratch_67
+  - first:
+      213: -1600033259370130215
+    second: grim_scratch_68
+  - first:
+      213: -8892272234230146069
+    second: grim_scratch_69
+  - first:
+      213: 6028013816140187326
+    second: grim_scratch_70
+  - first:
+      213: 5063505433813523692
+    second: grim_scratch_71
+  - first:
+      213: 3990540380204630326
+    second: grim_scratch_72
+  - first:
+      213: 1406192427348537405
+    second: grim_scratch_73
+  - first:
+      213: 8915581871837594258
+    second: grim_scratch_74
+  - first:
+      213: 7177765062813482205
+    second: grim_scratch_75
+  - first:
+      213: 4248869109798279802
+    second: grim_scratch_76
+  - first:
+      213: 2604763508100130045
+    second: grim_scratch_77
+  - first:
+      213: -2862930433469742768
+    second: grim_scratch_78
+  - first:
+      213: -4886483928617301659
+    second: grim_scratch_79
+  - first:
+      213: 4239519069304915841
+    second: grim_scratch_80
+  - first:
+      213: 3170560595350577446
+    second: grim_scratch_81
+  - first:
+      213: -8334299213548013246
+    second: grim_scratch_82
+  - first:
+      213: -7495345206730133006
+    second: grim_scratch_83
+  - first:
+      213: 8112706555179388247
+    second: grim_scratch_84
+  - first:
+      213: 7219443002909947402
+    second: grim_scratch_85
+  - first:
+      213: -455347647359468105
+    second: grim_scratch_86
+  - first:
+      213: -8375431403652929112
+    second: grim_scratch_87
+  - first:
+      213: -7294377026130478272
+    second: grim_scratch_88
+  - first:
+      213: -1332046722851447548
+    second: grim_scratch_89
+  - first:
+      213: -4505158935248334222
+    second: grim_scratch_90
+  - first:
+      213: -8897818291132168768
+    second: grim_scratch_91
+  - first:
+      213: 3629577921202712212
+    second: grim_scratch_92
+  - first:
+      213: 928820688701001082
+    second: grim_scratch_93
+  - first:
+      213: -5044205746749241035
+    second: grim_scratch_94
+  - first:
+      213: -3423773177992639314
+    second: grim_scratch_95
+  - first:
+      213: 6070196526024184573
+    second: grim_scratch_96
+  - first:
+      213: -4407570287274442986
+    second: grim_scratch_97
+  - first:
+      213: -6316072940156165339
+    second: grim_scratch_98
+  - first:
+      213: 4969594485517582432
+    second: grim_scratch_99
+  - first:
+      213: -3025611252508512777
+    second: grim_scratch_100
+  - first:
+      213: 2422266388992308797
+    second: grim_scratch_101
+  - first:
+      213: 3523910681408831846
+    second: grim_scratch_102
+  - first:
+      213: -6484429527323989007
+    second: grim_scratch_103
+  - first:
+      213: 6707649916689506646
+    second: grim_scratch_104
+  - first:
+      213: 7723182178532082625
+    second: grim_scratch_105
+  - first:
+      213: -4497273929131136928
+    second: grim_scratch_106
+  - first:
+      213: 1330270687036517778
+    second: grim_scratch_107
+  - first:
+      213: 2927896405704184540
+    second: grim_scratch_108
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: grim_scratch_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 299
+        width: 94
+        height: 213
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ea6a4a39aa8d6a80800000000000000
+      internalID: -8471962864581973276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_1
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 480
+        width: 13
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0284c2a2b55d54b40800000000000000
+      internalID: 5423975913763915808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_2
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 486
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c03e44382889f7690800000000000000
+      internalID: -7602189959662607604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_3
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 492
+        width: 50
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d92b61622c7c69f80800000000000000
+      internalID: -8100067243102653795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_4
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 493
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 772fd4cff2b174650800000000000000
+      internalID: 6216967703518638711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_5
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 317
+        width: 322
+        height: 195
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b749ce69e4ac9eb0800000000000000
+      internalID: -4711709787643361353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_6
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 350
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38e473b334a1d9bd0800000000000000
+      internalID: -2621910532001149309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_7
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 458
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72c8a1abb39b5b2c0800000000000000
+      internalID: -4416420193390392281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_8
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 394
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 319322ca28359b580800000000000000
+      internalID: -8810919375274886893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_9
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 361
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76a5a49735df676f0800000000000000
+      internalID: -687083358168393113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_10
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 458
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f17ea674941f592e0800000000000000
+      internalID: -2119522752574855393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_11
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 373
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 332928a3700fecc00800000000000000
+      internalID: 922938887494603315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_12
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 441
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2543ffd456f3d24c0800000000000000
+      internalID: -4310719563990879150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_13
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 390
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d9e90c860049eb30800000000000000
+      internalID: 4317052114674772440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_14
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 401
+        width: 22
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cea7c1aa01ae9fb0800000000000000
+      internalID: -4639093499109069113
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_15
+      rect:
+        serializedVersion: 2
+        x: 101
+        y: 333
+        width: 29
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d63b047d323a2b00800000000000000
+      internalID: 804510722960340695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_16
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 390
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b19a6e8c2c84fc10800000000000000
+      internalID: 2086446650375180723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_17
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 372
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 843c813e5e9b62e70800000000000000
+      internalID: 9090157294902625096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_18
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 344
+        width: 66
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 693b10ea8da9a4810800000000000000
+      internalID: 1750381660609819542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_19
+      rect:
+        serializedVersion: 2
+        x: 123
+        y: 400
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3808b5a23022f6e20800000000000000
+      internalID: 3345930445150453891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_20
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 428
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6329c078db0c3a180800000000000000
+      internalID: -9105222101365910986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_21
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 342
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0873729b9f482300800000000000000
+      internalID: 227519310777776140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_22
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 361
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cf91ae70e14b0420800000000000000
+      internalID: 2597242042562224071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_23
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 347
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e1f5272934a37520800000000000000
+      internalID: 2698681167101948387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_24
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 371
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b18173cab0fdfc8c0800000000000000
+      internalID: -3976714704717932517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_25
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 336
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16ab0e20e99d05400800000000000000
+      internalID: 310987646964906593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_26
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 439
+        width: 12
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8606ad89c0758fa00800000000000000
+      internalID: 790477446219194472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_27
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 401
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ab7f005eb3f3df60800000000000000
+      internalID: 8058052157008477088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_28
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 382
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74c6f46ac6c77e9a0800000000000000
+      internalID: -6203853155591033785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_29
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 456
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fd44ca960bf78bc0800000000000000
+      internalID: -3780777356369310224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_30
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 469
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0548ef27df485c910800000000000000
+      internalID: 1857036645451072592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_31
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 404
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 241232e8152d7bc30800000000000000
+      internalID: 4375196810732577090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_32
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 394
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65ae5ec5f5c516cc0800000000000000
+      internalID: -3719590252581098922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_33
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 327
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5847bbafcb81066a0800000000000000
+      internalID: -6458134665709783931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_34
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 316
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d218789d2cb58420800000000000000
+      internalID: 2631716461285479128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_35
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 321
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98ffd97f9a2eae610800000000000000
+      internalID: 1651381433016385417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_36
+      rect:
+        serializedVersion: 2
+        x: 158
+        y: 309
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4633bcc52aa15f5c0800000000000000
+      internalID: -4182407394299792540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_37
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 0
+        width: 349
+        height: 332
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3090bb01b0240ed60800000000000000
+      internalID: 7917400760210098435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_38
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 331
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ba472a7fc8a035b0800000000000000
+      internalID: -5390623144901391692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_39
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 310
+        width: 12
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3ab18ecc0f9b4cc0800000000000000
+      internalID: -3725709389365921221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_40
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 319
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fba18a55e5922950800000000000000
+      internalID: 6422860830882245621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_41
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 311
+        width: 24
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 086564013bd57dbb0800000000000000
+      internalID: -4911353844970662272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_42
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 316
+        width: 20
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62bae611cbeee0a10800000000000000
+      internalID: 1877700586173803302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_43
+      rect:
+        serializedVersion: 2
+        x: 185
+        y: 315
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e35b3eaa12cd95200800000000000000
+      internalID: 169408498162185534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_44
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 305
+        width: 24
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fed10dfc8ade1aa0800000000000000
+      internalID: -6188268538885447943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_45
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 283
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4be1f928aa7442140800000000000000
+      internalID: 4693955509288378036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_46
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 298
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 470983304be35e930800000000000000
+      internalID: 4171809572697706612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_47
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 265
+        width: 39
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ff7254227f702610800000000000000
+      internalID: 1594414396301541366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_48
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 304
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 266a2e2e98245eca0800000000000000
+      internalID: -5988306969534749086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_49
+      rect:
+        serializedVersion: 2
+        x: 133
+        y: 298
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61f88475c92b94560800000000000000
+      internalID: 7298561055679614742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_50
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 294
+        width: 16
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc3b3b27ba33951f0800000000000000
+      internalID: -1055755826184866869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_51
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 285
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 206864592d8cb0320800000000000000
+      internalID: 2525332822844409346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_52
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 285
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36255f05815ff8dd0800000000000000
+      internalID: -2481495384871579037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_53
+      rect:
+        serializedVersion: 2
+        x: 209
+        y: 288
+        width: 17
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a26fa00ecfe7d310800000000000000
+      internalID: 1429875074767217314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_54
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 163
+        height: 289
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca348953514cf4ae0800000000000000
+      internalID: -1562814950301744212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_55
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 276
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b480a4ae34906370800000000000000
+      internalID: 8313807908896801969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_56
+      rect:
+        serializedVersion: 2
+        x: 41
+        y: 276
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fc59d004391d2d70800000000000000
+      internalID: 9019893339836210421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_57
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 236
+        width: 46
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff6ffeb73c1086b40800000000000000
+      internalID: 5433594889532077823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_58
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 274
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65473f02a46cff1c0800000000000000
+      internalID: -4467634283645537194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_59
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 270
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3d81040980099280800000000000000
+      internalID: -9036190588864459458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_60
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 268
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 797a1285cf495bfa0800000000000000
+      internalID: -5785554334756264041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_61
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 275
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1971e2517bacfdc60800000000000000
+      internalID: 7845211963585861521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_62
+      rect:
+        serializedVersion: 2
+        x: 92
+        y: 262
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d86aea31a7302a5e0800000000000000
+      internalID: -1899952269945821555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_63
+      rect:
+        serializedVersion: 2
+        x: 154
+        y: 251
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59ebef42ed65cd010800000000000000
+      internalID: 1214941511586594453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_64
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 220
+        width: 90
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 662b1182cfa702b20800000000000000
+      internalID: 3107618966308237926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_65
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 253
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6d8dee32a71ddb00800000000000000
+      internalID: 854865489878158702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_66
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 251
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18591ebaa9e1907d0800000000000000
+      internalID: -2951794431107164799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_67
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 236
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfca33cd65dfdd740800000000000000
+      internalID: 5178573696049327356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_68
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 230
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d4de6a5a3a8bc9e0800000000000000
+      internalID: -1600033259370130215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_69
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 211
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: beb94a8248d489480800000000000000
+      internalID: -8892272234230146069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_70
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 222
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb6ce24c0aec7a350800000000000000
+      internalID: 6028013816140187326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_71
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 224
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cec17bc4d5f254640800000000000000
+      internalID: 5063505433813523692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_72
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 224
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63103ff355f316730800000000000000
+      internalID: 3990540380204630326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_73
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 224
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3034f5ff8cc38310800000000000000
+      internalID: 1406192427348537405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_74
+      rect:
+        serializedVersion: 2
+        x: 129
+        y: 202
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 292cac4c9728abb70800000000000000
+      internalID: 8915581871837594258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_75
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 207
+        width: 14
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddcf4329b4b8c9360800000000000000
+      internalID: 7177765062813482205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_76
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 201
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7a18a2a1f307fa30800000000000000
+      internalID: 4248869109798279802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_77
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 213
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df465382c9af52420800000000000000
+      internalID: 2604763508100130045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_78
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 206
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 051816070f3d448d0800000000000000
+      internalID: -2862930433469742768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_79
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 171
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5694c12b1c8bf2cb0800000000000000
+      internalID: -4886483928617301659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_80
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 185
+        width: 17
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1870a60b12cc5da30800000000000000
+      internalID: 4239519069304915841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_81
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 156
+        width: 51
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 621e8b82018100c20800000000000000
+      internalID: 3170560595350577446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_82
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 173
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24937a4b50f965c80800000000000000
+      internalID: -8334299213548013246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_83
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 180
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f17ceb1f3f2bf790800000000000000
+      internalID: -7495345206730133006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_84
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 150
+        width: 34
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75d437401af169070800000000000000
+      internalID: 8112706555179388247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_85
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 154
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0670a0392d903460800000000000000
+      internalID: 7219443002909947402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_86
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 157
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bd34dd2ab74ea9f0800000000000000
+      internalID: -455347647359468105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_87
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 149
+        width: 17
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a9ad98638d74cb80800000000000000
+      internalID: -8375431403652929112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_88
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 137
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04bf8b3fdba25ca90800000000000000
+      internalID: -7294377026130478272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_89
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 123
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40d5734209e938de0800000000000000
+      internalID: -1332046722851447548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_90
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 142
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27298d751d57a71c0800000000000000
+      internalID: -4505158935248334222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_91
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 125
+        width: 21
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c508192869948480800000000000000
+      internalID: -8897818291132168768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_92
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 134
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49e63e593e9de5230800000000000000
+      internalID: 3629577921202712212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_93
+      rect:
+        serializedVersion: 2
+        x: 94
+        y: 126
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7d8e0ace75d3ec00800000000000000
+      internalID: 928820688701001082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_94
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 71
+        width: 48
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 539070349916ff9b0800000000000000
+      internalID: -5044205746749241035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_95
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 86
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eac0d3e3f605c70d0800000000000000
+      internalID: -3423773177992639314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_96
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 81
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df25b72449bad3450800000000000000
+      internalID: 6070196526024184573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_97
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 54
+        width: 28
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61fb0701d2a25d2c0800000000000000
+      internalID: -4407570287274442986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_98
+      rect:
+        serializedVersion: 2
+        x: 197
+        y: 76
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 523e88aff1dc858a0800000000000000
+      internalID: -6316072940156165339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_99
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 43
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0600403cadb87f440800000000000000
+      internalID: 4969594485517582432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_100
+      rect:
+        serializedVersion: 2
+        x: 89
+        y: 29
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fd2ec1a89ed206d0800000000000000
+      internalID: -3025611252508512777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_101
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 26
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d363143727e9d9120800000000000000
+      internalID: 2422266388992308797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_102
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 34
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6610491281277e030800000000000000
+      internalID: 3523910681408831846
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_103
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 24
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fbaccc63bda206a0800000000000000
+      internalID: -6484429527323989007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_104
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 11
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 651e4f18f0c561d50800000000000000
+      internalID: 6707649916689506646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_105
+      rect:
+        serializedVersion: 2
+        x: 208
+        y: 14
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c3480fa5414e2b60800000000000000
+      internalID: 7723182178532082625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_106
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 1
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 068638460397691c0800000000000000
+      internalID: -4497273929131136928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_107
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 0
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29d2deb4422167210800000000000000
+      internalID: 1330270687036517778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: grim_scratch_108
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 6
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd21421b44af1a820800000000000000
+      internalID: 2927896405704184540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

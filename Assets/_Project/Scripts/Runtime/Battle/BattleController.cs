@@ -54,6 +54,8 @@ namespace ProjectVita.Battle
         [Tooltip("아군 스킬 컷인: 안 함 / 비용이 있거나 위력 60 이상 / 모든 스킬")]
         [SerializeField] SkillCutInRule cutInRule = SkillCutInRule.CostOrStrong;
         [SerializeField] BattleScanPanel scanPanel;
+        [Tooltip("왼쪽 아래의 큰 뒷모습 (행동을 고르는 아군)")]
+        [SerializeField] BattleBackFigure backFigure;
         [SerializeField] CanvasGroup targetHint;
 
         [Header("명령")]
@@ -141,11 +143,11 @@ namespace ProjectVita.Battle
             {
                 var sprite = AssetCatalog.Instance.FindBackground(encounter.background);
                 if (sprite != null) background.sprite = sprite;
-                background.color = sprite != null ? new Color(0.6f, 0.58f, 0.7f) : background.color; // 카드가 잘 보이게 배경을 조금 어둡게
+                background.color = sprite != null ? new Color(0.5f, 0.5f, 0.5f) : background.color; // 카드가 잘 보이게 배경을 조금 어둡게
             }
             if (!string.IsNullOrEmpty(encounter.bgm)) AudioManager.Instance.PlayBgm(encounter.bgm, 1f);
             // 조우 id는 개발용 정보라 개발 빌드에서만 보인다
-            encounterTag.text = encounter.id;
+            encounterTag.text = Debug.isDebugBuild ? encounter.id : "";
             encounterTag.transform.parent.gameObject.SetActive(Debug.isDebugBuild);
 
             try
@@ -257,6 +259,7 @@ namespace ProjectVita.Battle
             SetLock(false, "");
             backButton.interactable = false;
             commandHead.text = CommandHead(ally);
+            if (backFigure != null) backFigure.Show(ally);
             SetLog("COMMAND", $"<b>{ally.Name}</b>의 행동을 고른다. (숫자 키 1~4, I: 능력치)");
             pickedSkill = null;
             backPressed = false;
@@ -382,7 +385,7 @@ namespace ProjectVita.Battle
                     case BattleEventKind.BattleStarted:
                         continue;
                     case BattleEventKind.RoundStarted:
-                        roundTag.text = $"ROUND {e.Amount:00}";
+                        roundTag.text = $"{e.Amount} 라운드";
                         if (e.Amount > 1)
                         {
                             RefreshOrder(null);
@@ -402,7 +405,7 @@ namespace ProjectVita.Battle
                         break;
                     case BattleEventKind.Missed:
                         SetLog("MISS", e.Text, e.Actor);
-                        target?.Popup("MISS", UITheme.TextDim, BattleUnitView.PopupKind.Miss);
+                        target?.Popup("빗나감", UITheme.TextDim, BattleUnitView.PopupKind.Miss);
                         await Wait(0.4f);
                         break;
                     case BattleEventKind.Damaged:
@@ -425,9 +428,9 @@ namespace ProjectVita.Battle
                     {
                         bool up = e.Kind == BattleEventKind.StatChanged && e.Amount >= 0;
                         bool down = e.Kind == BattleEventKind.StatChanged && e.Amount < 0;
-                        string label = e.Kind == BattleEventKind.StatusExpired ? "CLEAR"
-                            : e.Kind == BattleEventKind.StatChanged ? $"STAT {(up ? "▲" : "▼")}{Mathf.Abs(e.Amount)}" : (e.Status?.displayName ?? "");
-                        var color = up ? UITheme.Blue : down ? UITheme.Alert : e.Kind == BattleEventKind.StatusExpired ? UITheme.TextFaint : UITheme.Lav;
+                        string label = e.Kind == BattleEventKind.StatusExpired ? "해제"
+                            : e.Kind == BattleEventKind.StatChanged ? $"능력 {(up ? "▲" : "▼")}{Mathf.Abs(e.Amount)}" : (e.Status?.displayName ?? "");
+                        var color = up ? UITheme.Paper : down ? UITheme.Rust : e.Kind == BattleEventKind.StatusExpired ? UITheme.BoneDim : UITheme.Paper;
                         SetLog(e.Kind == BattleEventKind.StatChanged ? (up ? "BUFF" : "DEBUFF") : "STATUS", e.Text, e.Target);
                         target?.Popup(label, color, BattleUnitView.PopupKind.Label, 40f);
                         target?.RefreshInfo();
@@ -480,12 +483,12 @@ namespace ProjectVita.Battle
                 bool allyHit = e.Target.Side == Side.Ally;
                 target.Hit(e.Critical || weak);
                 target.Popup(e.Amount.ToString(), UITheme.White, e.Critical ? BattleUnitView.PopupKind.Critical : BattleUnitView.PopupKind.Damage);
-                if (e.Critical) target.Popup("CRITICAL", UITheme.White, BattleUnitView.PopupKind.Label);
-                else if (weak) target.Popup("WEAK POINT", UITheme.White, BattleUnitView.PopupKind.Label);
-                else if (resisted) target.Popup("RESISTED", UITheme.TextFaint, BattleUnitView.PopupKind.Label);
+                if (e.Critical) target.Popup("치명타", UITheme.Rust, BattleUnitView.PopupKind.Label);
+                else if (weak) target.Popup("약점", UITheme.Paper, BattleUnitView.PopupKind.Label);
+                else if (resisted) target.Popup("버팀", UITheme.BoneDim, BattleUnitView.PopupKind.Label);
                 Tween.Forget(target.AnimateHp(e.HpAfter, 0.35f));
                 if (allyHit) PulseVignette(big ? allyHitVignette.y : allyHitVignette.x, UITheme.Alert);
-                else if (big) PulseVignette(bigHitVignette, UITheme.Violet);
+                else if (big) PulseVignette(bigHitVignette, UITheme.Bone);
             }
             if (scanPanel != null) scanPanel.Refresh();
 
@@ -503,6 +506,7 @@ namespace ProjectVita.Battle
 
         async Awaitable ShowResult()
         {
+            if (backFigure != null) backFigure.Hide();
             SetLock(true, "전투 종료");
             currentActor = null;
             bool win = core.Winner == Side.Ally;
@@ -511,8 +515,8 @@ namespace ProjectVita.Battle
 
             // 머리글은 상대 이름 (ENGAGE 배너와 같은 줄)
             resultEyebrow.text = string.Join("  ·  ", core.State.Enemies.Select(u => u.Name));
-            resultTitle.text = win ? "VICTORY" : "DEFEAT";
-            resultTitle.color = win ? UITheme.White : UITheme.Alert;
+            resultTitle.text = win ? "제압 완료" : "전멸";
+            resultTitle.color = win ? UITheme.PaperInk : UITheme.Rust;
             int downAllies = core.State.Allies.Count(a => a.IsDown);
             resultSub.text = win
                 ? (downAllies == 0 ? "아군 전원 생존" : $"아군 {downAllies}명 쓰러짐")
@@ -608,10 +612,10 @@ namespace ProjectVita.Battle
         {
             if (string.IsNullOrEmpty(text)) return;
             logTag.text = TagLabel(tag);
-            logTag.color = tag == "CRITICAL" || tag == "DOWN" || tag == "DEBUFF" ? UITheme.Alert : tag == "WEAK" || tag == "BUFF" ? UITheme.Blue : UITheme.Violet;
+            logTag.color = tag == "CRITICAL" || tag == "DOWN" || tag == "DEBUFF" ? UITheme.Rust : UITheme.BoneDim;
             logLine.text = text;
             if (tag == "COMMAND" || tag == "TARGET") return; // 안내 문구는 기록에 남기지 않는다
-            var color = who == null ? UITheme.Violet : who.Side == Side.Ally ? UITheme.Blue : UITheme.White;
+            var color = who == null ? UITheme.BoneDim : who.Side == Side.Ally ? UITheme.Bone : UITheme.EnemyName;
             BattleLog.Add(who?.Name, $"<color={UITheme.ToHex(UITheme.TextDim)}>[{TagLabel(tag)}]</color>  {text}", color, who == null ? "" : who.Side == Side.Ally ? "아군" : "적");
         }
 

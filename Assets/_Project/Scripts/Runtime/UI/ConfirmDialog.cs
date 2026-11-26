@@ -51,7 +51,7 @@ namespace ProjectVita.UI
             titleText.text = WindowTitle(titleEn, titleKr);
             messageText.text = message;
             yesLabel.text = yes;
-            if (yesFill != null) yesFill.color = danger ? UITheme.Alert : UITheme.White;
+            if (yesFill != null) yesFill.color = danger ? UITheme.Rust : UITheme.PaperInk;
             panel.transform.SetAsLastSibling();
             panel.Show();
         }
@@ -59,11 +59,9 @@ namespace ProjectVita.UI
         public void Cancel() => Answer(false);
 
         /// <summary>
-        /// 창 제목: 굵은 한글이 먼저, 뒤에 작은 영문 꼬리표(라벤더). 제목 글자는 Michroma라 한글은 대체 폰트(에이투지체)로 그려진다.
-        /// 제목 글자의 자간(영문용)이 한글에는 너무 넓어서 한글 부분만 cspace로 줄인다.
-        /// </summary>
-        public static string WindowTitle(string en, string kr) =>
-            $"<cspace=-0.14em><b>{kr}</b></cspace><space=0.6em><size=50%><color={UITheme.ToHex(UITheme.Lav)}>{en}</color></size>";
+        /// 창 제목: 한글만 쓴다 (영문 꼬리표는 2026-11-26에 뺐다. en은 부르는 쪽 코드를 안 고치려고 남겨 둠).
+                /// </summary>
+        public static string WindowTitle(string en, string kr) => kr;
 
         void Answer(bool yes)
         {

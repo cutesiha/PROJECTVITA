@@ -59,6 +59,8 @@ namespace ProjectVita.Story
         [SerializeField] CanvasGroup choiceDim;
         [Tooltip("고른 뒤 결과를 보여 주는 시간(초)")]
         [SerializeField] float choiceResultTime = 0.65f;
+        [Tooltip("선택지 쪽지가 비뚤게 붙는 각도 (도)")]
+        [SerializeField] float choiceTilt = 0.9f;
 
         [Header("컷인 (#cutin)")]
         [SerializeField] CutInPresenter cutIn;
@@ -69,6 +71,11 @@ namespace ProjectVita.Story
         [SerializeField] Color defaultNameColor = new Color(0.48f, 0.36f, 1f);
         [SerializeField] Color plateColor = new Color(0.23f, 0.09f, 0.50f);
         [SerializeField] Color unknownPlateColor = new Color(0.80f, 0.75f, 1f);
+        [Tooltip("이름표 글자 색 (보통 / 정체불명 화자)")]
+        [SerializeField] Color nameTextColor = new Color(0.08f, 0.07f, 0.055f);
+        [SerializeField] Color unknownNameTextColor = new Color(0.85f, 0.82f, 0.75f);
+        [Tooltip("켜면 이름표 옆 띠를 화자 색으로 칠한다. 끄면 씬에서 정한 색 그대로")]
+        [SerializeField] bool tintAccentBySpeaker = true;
 
         /// <summary>노드에 들어갈 때마다 불린다. 자동 저장에 쓴다.</summary>
         public static event Action<string> NodeEntered;
@@ -254,18 +261,17 @@ namespace ProjectVita.Story
 
             namePlate.SetActive(!narration);
             nameText.text = narration ? string.Empty : speaker;
-            nameText.color = unknown ? UITheme.Ink : UITheme.White;
+            nameText.color = unknown ? unknownNameTextColor : nameTextColor;
             if (nameTagChip != null) nameTagChip.SetActive(!narration && !string.IsNullOrEmpty(tag));
             if (nameTagText != null)
             {
                 nameTagText.text = tag ?? string.Empty;
-                nameTagText.color = unknown ? unknownPlateColor : UITheme.Ink;
+                nameTagText.color = unknown ? unknownNameTextColor : nameTextColor;
             }
-            if (nameChipImage != null) nameChipImage.color = unknown ? UITheme.Ink : UITheme.Lav;
             if (namePlateImage != null) namePlateImage.color = unknown ? unknownPlateColor : plateColor;
             if (namePlateShadow != null) namePlateShadow.effectColor = nameColor;
             if (nameDot != null) nameDot.color = nameColor;
-            if (accentBar != null) accentBar.color = narration ? UITheme.Violet : nameColor;
+            if (accentBar != null && tintAccentBySpeaker) accentBar.color = narration ? UITheme.BoneDim : nameColor;
             if (!narration && speaker != lastSpeaker) SlidePlate();
             lastSpeaker = narration ? null : speaker;
             bodyText.color = narration ? narrationColor : speechColor;
@@ -529,12 +535,20 @@ namespace ProjectVita.Story
                 if (group != null) group.alpha = 0f;
                 // 레이아웃 그룹이 위치를 정하므로 안쪽 판(Slab)을 움직인다.
                 var slab = body.childCount > 0 ? (RectTransform)body.GetChild(0) : null;
-                Tween.Forget(UIAnim.Run(0.34f, t =>
+                float tilt = (i % 2 == 0 ? -1f : 1f) * choiceTilt * (0.6f + 0.2f * ((i * 7) % 3));
+                Tween.Forget(UIAnim.Run(0.26f, t =>
                 {
-                    float x = t < 0.72f ? Mathf.Lerp(760f, -24f, UIAnim.EaseOut(t / 0.72f)) : Mathf.Lerp(-24f, 0f, (t - 0.72f) / 0.28f);
-                    if (slab != null) slab.anchoredPosition = new Vector2(x, slab.anchoredPosition.y);
+                    // 쪽지를 내려찍듯: 살짝 크게, 비뚤게 나타났다가 제자리에 붙는다
+                    float x = Mathf.Lerp(-46f, 0f, UIAnim.EaseOut(t));
+                    if (slab != null)
+                    {
+                        slab.anchoredPosition = new Vector2(x, slab.anchoredPosition.y);
+                        float sc = t < 0.6f ? Mathf.Lerp(1.18f, 0.985f, UIAnim.EaseOut(t / 0.6f)) : Mathf.Lerp(0.985f, 1f, (t - 0.6f) / 0.4f);
+                        slab.localScale = new Vector3(sc, sc, 1f);
+                        slab.localRotation = Quaternion.Euler(0f, 0f, tilt * (1f + (1f - UIAnim.EaseOut(t)) * 3f));
+                    }
                     if (group != null) group.alpha = Mathf.Clamp01(t * 3f);
-                }, token, 0.09f + i * 0.08f));
+                }, token, 0.1f + i * 0.11f));
             }
         }
 
@@ -553,7 +567,7 @@ namespace ProjectVita.Story
                     if (g != null) g.alpha = 1f - t;
                     var body = optionViews[i].Body;
                     var slab = body.childCount > 0 ? (RectTransform)body.GetChild(0) : null;
-                    if (slab != null) slab.anchoredPosition = new Vector2((i == chosen ? -140f : 280f) * e, slab.anchoredPosition.y);
+                    if (slab != null) slab.anchoredPosition = new Vector2((i == chosen ? 0f : 70f) * e, slab.anchoredPosition.y);
                 }
             }, token);
         }

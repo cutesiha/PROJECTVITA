@@ -1,0 +1,4 @@
+﻿임시 배경 사진 (Unsplash 라이선스, 무료 사용 가능). 최종 배경이 오면 지운다.
+ward_office.png : Peter Herrmann  https://unsplash.com/photos/KJuCl53IusU
+ward_hall.png   : Nevin Ruttanaboonta  https://unsplash.com/photos/elfbGr5rIxY
+ward_door.png   : Koen Sweers  https://unsplash.com/photos/RYs4g_FFlAo

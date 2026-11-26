@@ -68,8 +68,9 @@ namespace ProjectVita.UI
 
         void ApplySettings()
         {
-            if (scanlines != null) scanlines.enabled = GameSettings.Scanlines;
-            if (noise != null) noise.enabled = GameSettings.FilmGrain;
+            // 스캔라인과 노이즈는 이제 화면 전체 보정(GrimScreen 셰이더)이 그린다. 여기 그림은 끈다.
+            if (scanlines != null) scanlines.enabled = false;
+            if (noise != null) noise.enabled = false;
             Resize();
         }
 

@@ -1,0 +1,33 @@
+title: GrimPreview_Start
+---
+// 새 UI(대사창, 이름표, 선택지, 화면 보정)를 확인하는 임시 대사다. 스토리와 관계없다.
+// 배경은 Unsplash 임시 사진(ward_office, ward_hall, ward_door), 캐릭터는 빅토리아 초안.
+<<declare $grim_preview_choice = 0>>
+
+<<bg ward_office fade 1>>
+화자가 없는 줄은 나레이션이다. 배경과 노이즈, 비네팅을 확인한다.
+<<show 빅토리아 default center>>
+빅토리아: 대사창과 이름표를 확인하는 임시 대사.
+빅토리아: 긴 대사가 두 줄로 넘어갈 때 줄 간격과 글자 크기가 어떻게 보이는지 확인하려고 문장을 일부러 길게 써 둔다. #face:calm
+빅토리아: 표정을 바꾼다. #face:smile
+???: 이름이 물음표로 시작하면 이름표가 검게 바뀐다.
+<<bg ward_hall fade 0.8>>
+<<face 빅토리아 glow>>
+빅토리아: 배경을 바꿨다.
+-> 첫 번째 선택지
+    <<set $grim_preview_choice = 1>>
+    빅토리아: 첫 번째를 골랐다. #face:smile
+-> 두 번째 선택지
+    <<set $grim_preview_choice = 2>>
+    빅토리아: 두 번째를 골랐다. #face:angry
+-> 세 번째 선택지
+    <<set $grim_preview_choice = 3>>
+    빅토리아: 세 번째를 골랐다. #face:calm
+<<shake 1 0.5>>
+<<bg ward_door cut>>
+<<face 빅토리아 dark>>
+빅토리아: 화면 흔들림과 어두운 표정.
+<<face 빅토리아 dark_smile>>
+빅토리아: 확인 끝.
+<<hide all 0.4>>
+===

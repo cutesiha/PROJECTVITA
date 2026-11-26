@@ -44,7 +44,7 @@ namespace ProjectVita.Battle
             var color = TypeColor(s);
             typeText.text = TypeLabel(s);
             typeText.color = color;
-            if (typeChip != null) typeChip.color = UITheme.VioletLine;
+            if (typeChip != null) typeChip.color = color.WithAlpha(0.16f);
             nameText.text = s.displayName;
             string desc = s.description;
             if (s.power > 0) desc += $" · 위력 {s.power}";
@@ -86,6 +86,6 @@ namespace ProjectVita.Battle
             !string.IsNullOrEmpty(s.type) ? s.type.ToUpperInvariant() : s.power <= 0 ? "보조" : "무속성";
 
         public static Color TypeColor(SkillDef s) =>
-            s.power <= 0 ? UITheme.Lav : string.IsNullOrEmpty(s.type) ? UITheme.Text : UITheme.Violet;
+            s.power <= 0 ? UITheme.PaperInkDim : string.IsNullOrEmpty(s.type) ? UITheme.PaperInk : UITheme.Rust;
     }
 }

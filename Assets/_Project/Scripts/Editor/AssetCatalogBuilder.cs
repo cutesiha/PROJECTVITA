@@ -165,6 +165,7 @@ namespace ProjectVita.EditorTools
                     }
                     var entry = new AssetCatalog.CharacterEntry { id = id, yarnName = row["yarn_name"], nameTag = row["name_tag"] };
                     if (string.IsNullOrEmpty(entry.yarnName)) entry.yarnName = id;
+                    if (float.TryParse(row["stand_scale"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float scale) && scale > 0f) entry.standScale = scale;
                     string color = row["name_color"];
                     if (!string.IsNullOrEmpty(color))
                     {

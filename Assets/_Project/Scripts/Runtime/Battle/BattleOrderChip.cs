@@ -23,17 +23,17 @@ namespace ProjectVita.Battle
             nameText.text = name;
             if (ally)
             {
-                fill.color = now ? UITheme.Deep : UITheme.Panel;
+                fill.color = UITheme.Purple.WithAlpha(now ? 1f : 0f);
                 if (line != null) line.effectColor = now ? UITheme.Violet : UITheme.VioletLine;
                 if (shadow != null) shadow.effectColor = now ? UITheme.Violet : Color.clear;
-                nameText.color = now ? UITheme.White : UITheme.Lav;
+                nameText.color = now ? UITheme.White : UITheme.BoneDim;
             }
             else
             {
-                fill.color = now ? UITheme.White : (Color)new Color32(26, 20, 40, 252); // 반투명이면 Outline 복사본이 비쳐서 불투명하게
+                fill.color = UITheme.Paper.WithAlpha(now ? 1f : 0f);
                 if (line != null) line.effectColor = now ? UITheme.White : UITheme.White.WithAlpha(0.3f);
                 if (shadow != null) shadow.effectColor = now ? UITheme.Ink : Color.clear;
-                nameText.color = now ? UITheme.Ink : UITheme.White;
+                nameText.color = now ? UITheme.PaperInk : UITheme.EnemyName;
             }
             if (body != null) body.localScale = Vector3.one * (now ? 1.1f : 1f);
             if (arrow != null) arrow.SetActive(!first);
