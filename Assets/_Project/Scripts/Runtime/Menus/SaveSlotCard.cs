@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace ProjectVita.Menus
 {
     /// <summary>
-    /// 세이브 슬롯 카드 하나: 썸네일, SLOT 01 / USED, 에피소드(장소), 마지막 대사, 저장 시각, 저장 모드면 OVERWRITE 표시.
+    /// 세이브 슬롯 카드 하나: 썸네일, 슬롯 01 / 빈 칸, 에피소드(장소), 마지막 대사, 저장 시각, 저장 모드면 덮어쓰기 표시.
     /// 불러오기 모드에서 빈 슬롯은 흐리게 보인다.
     /// </summary>
     public sealed class SaveSlotCard : MonoBehaviour
@@ -30,8 +30,8 @@ namespace ProjectVita.Menus
         public void Set(int slot, SaveSystem.SaveData data, Texture texture, bool saveMode, bool interactable)
         {
             bool auto = slot == SaveSystem.AutoSlot;
-            slotText.text = auto ? "AUTO SAVE" : $"SLOT {slot:00}";
-            statusText.text = data != null ? "USED" : "EMPTY";
+            slotText.text = auto ? "자동 저장" : $"슬롯 {slot:00}";
+            statusText.text = data != null ? "" : "빈 칸";
 
             if (data != null)
             {
@@ -48,13 +48,13 @@ namespace ProjectVita.Menus
                 chapterText.color = UITheme.TextDim;
                 previewText.text = saveMode ? (auto ? "자동 저장은 장면이 바뀔 때마다 기록됩니다." : "이 슬롯에 기록합니다.") : "기록 없음";
                 previewText.color = UITheme.TextFaint;
-                timeText.text = saveMode ? "" : "NO DATA";
+                timeText.text = "";
             }
 
             badgeText.gameObject.SetActive(saveMode && data != null && !auto);
             thumbnail.texture = texture;
             thumbnail.color = texture != null ? Color.white : EmptyThumb;
-            thumbnailLabel.text = texture != null ? "" : auto ? "AUTO" : data != null ? "NO IMAGE" : "";
+            thumbnailLabel.text = texture != null || data == null ? "" : "그림 없음";
             button.interactable = interactable;
             // 불러오기 모드의 빈 슬롯, 저장 모드의 자동 저장은 흐리게
             group.alpha = interactable ? 1f : 0.42f;

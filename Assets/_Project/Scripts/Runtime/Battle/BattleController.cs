@@ -20,6 +20,8 @@ namespace ProjectVita.Battle
     /// 끝나면 Battle_Encounter.csv의 승리/패배 노드로 돌아간다. 패배 처리: gameover(타이틀로), retry(다시), continue(패배 노드).
     /// 전투 규칙(비디님 기획)이 오면 BattleCore와 이 화면의 정보 줄을 바꾼다. 지금 화면은 UI 틀이다.
     /// </summary>
+    public enum SkillCutInRule { Never, CostOrStrong, Always }
+
     public sealed class BattleController : MonoBehaviour
     {
         [SerializeField] TextAsset episodesCsv;
@@ -32,16 +34,27 @@ namespace ProjectVita.Battle
         [SerializeField] Image flash;
         [SerializeField] Image hitVignette;
 
+        [Header("피격 연출 세기 (0~1)")]
+        [Tooltip("아군이 맞을 때 가장자리 분홍빛 (보통 / 세게)")]
+        [SerializeField] Vector2 allyHitVignette = new Vector2(0.28f, 0.42f);
+        [Tooltip("적에게 세게 들어갈 때 가장자리 보랏빛")]
+        [SerializeField] float bigHitVignette = 0.32f;
+        [Tooltip("치명타 흰 번쩍임")]
+        [SerializeField] float criticalFlash = 0.28f;
+
         [Header("위쪽")]
         [SerializeField] TMP_Text roundTag;
         [SerializeField] TMP_Text encounterTag;
         [SerializeField] RectTransform orderRoot;
         [SerializeField] BattleOrderChip orderChipTemplate;
 
-        [Header("배너")]
-        [SerializeField] CanvasGroup banner;
-        [SerializeField] TMP_Text bannerTitle;
-        [SerializeField] TMP_Text bannerSub;
+        [Header("배너, 컷인, 분석 창")]
+        [SerializeField] BattleBanners banners;
+        [SerializeField] CutInPresenter cutIn;
+        [Tooltip("아군 스킬 컷인: 안 함 / 비용이 있거나 위력 60 이상 / 모든 스킬")]
+        [SerializeField] SkillCutInRule cutInRule = SkillCutInRule.CostOrStrong;
+        [SerializeField] BattleScanPanel scanPanel;
+        [SerializeField] CanvasGroup targetHint;
 
         [Header("명령")]
         [SerializeField] RectTransform commandZone;
@@ -93,8 +106,9 @@ namespace ProjectVita.Battle
             orderChipTemplate.gameObject.SetActive(false);
             resultPanel.HideInstant();
             flash.color = new Color(1, 1, 1, 0);
-            hitVignette.color = UITheme.Danger.WithAlpha(0f);
-            banner.alpha = 0f;
+            hitVignette.color = UITheme.Alert.WithAlpha(0f);
+            if (banners != null) banners.Shake = s => Shake(s, 0.32f);
+            if (targetHint != null) targetHint.alpha = 0f;
             commandBase = commandZone.anchoredPosition;
             backButton.onClick.AddListener(() => backPressed = true);
             resultButton.onClick.AddListener(() => resultPressed = true);
@@ -127,10 +141,12 @@ namespace ProjectVita.Battle
             {
                 var sprite = AssetCatalog.Instance.FindBackground(encounter.background);
                 if (sprite != null) background.sprite = sprite;
-                background.color = sprite != null ? new Color(0.62f, 0.64f, 0.7f) : background.color; // 카드가 잘 보이게 배경을 조금 어둡게
+                background.color = sprite != null ? new Color(0.6f, 0.58f, 0.7f) : background.color; // 카드가 잘 보이게 배경을 조금 어둡게
             }
             if (!string.IsNullOrEmpty(encounter.bgm)) AudioManager.Instance.PlayBgm(encounter.bgm, 1f);
-            encounterTag.text = encounter.id.ToUpperInvariant();
+            // 조우 id는 개발용 정보라 개발 빌드에서만 보인다
+            encounterTag.text = encounter.id;
+            encounterTag.transform.parent.gameObject.SetActive(Debug.isDebugBuild);
 
             try
             {
@@ -164,12 +180,14 @@ namespace ProjectVita.Battle
             foreach (var u in core.State.Enemies) CreateView(u, enemyTemplate, enemyRow).Intro(new Vector2(0f, 90f), 0.35f + 0.1f * i++);
             i = 0;
             foreach (var u in core.State.Allies) CreateView(u, allyTemplate, allyRow).Intro(new Vector2(0f, -90f), 0.55f + 0.1f * i++);
-            SetLock(true, "ENGAGING");
+            SetLock(true, "교전 준비");
             SlideCommand();
             RefreshOrder(null);
 
+            if (scanPanel != null) scanPanel.Show(core.State.Enemies.FirstOrDefault(), db);
             SetLog("ENGAGE", "적이 나타났다. 행동을 고른다.");
-            await Banner("ENGAGE", $"ENCOUNTER  //  {encounter.id.ToUpperInvariant()}", 1.1f);
+            // ENGAGE 판의 작은 줄: 나타난 적 이름
+            if (banners != null) await banners.Engage(string.Join("  ·  ", core.State.Enemies.Select(u => u.Name)), destroyCancellationToken);
 
             core.Start();
             await Play(core.TakeEvents());
@@ -183,7 +201,7 @@ namespace ProjectVita.Battle
                     if (a != null) actions.Add(a);
                 }
                 currentActor = null;
-                SetLock(true, "COMMAND LOCK  —  행동 진행 중");
+                SetLock(true, "행동 진행 중");
                 core.RunRound(actions);
                 await Play(core.TakeEvents());
             }
@@ -195,6 +213,7 @@ namespace ProjectVita.Battle
             var v = Instantiate(template, parent);
             v.gameObject.SetActive(true);
             v.Bind(u, view => Inspect(view.Unit));
+            v.Hovered += view => { if (scanPanel != null) scanPanel.Show(view.Unit, db); };
             views[u] = v;
             return v;
         }
@@ -254,6 +273,7 @@ namespace ProjectVita.Battle
                 var s = ally.Skills[i];
                 sb.gameObject.SetActive(true);
                 sb.Set(s, i, core.CanUse(ally, s));
+                sb.SetSelected(false);
                 sb.Button.onClick.AddListener(() => pickedSkill = s);
             }
             UIPanelAnim.Stagger((RectTransform)skillButtons[0].transform.parent, destroyCancellationToken, 0f, 0.05f, 0.25f);
@@ -276,9 +296,15 @@ namespace ProjectVita.Battle
         {
             backButton.interactable = true;
             SetLog("TARGET", $"<b>{skill.displayName}</b>  {skill.description}  —  대상을 누른다 (오른쪽 클릭: 취소)");
-            foreach (var b in skillButtons) b.Button.interactable = false;
+            int picked = ally.Skills.IndexOf(skill);
+            for (int i = 0; i < skillButtons.Length; i++)
+            {
+                skillButtons[i].Button.interactable = false;
+                skillButtons[i].SetSelected(i == picked);
+            }
             pickedTarget = null;
             backPressed = false;
+            ShowHint(true);
 
             var valid = core.ValidTargets(ally, skill);
             foreach (var t in valid) views[t].SetSelectable(true, v => pickedTarget = v.Unit);
@@ -286,19 +312,60 @@ namespace ProjectVita.Battle
             while (pickedTarget == null && !backPressed && !auto)
             {
                 var mouse = Mouse.current;
-                if (mouse != null && mouse.rightButton.wasPressedThisFrame && !GamePause.IsPaused) backPressed = true;
+                var kb = Keyboard.current;
+                if (!GamePause.IsPaused && mouse != null && mouse.rightButton.wasPressedThisFrame) backPressed = true;
+                // 같은 숫자 키를 한 번 더 누르면 첫 대상
+                if (kb != null && !GamePause.IsPaused && picked >= 0 && picked < 4 && kb[(Key)((int)Key.Digit1 + picked)].wasPressedThisFrame && valid.Count > 0)
+                    pickedTarget = valid[0];
                 await Awaitable.NextFrameAsync(destroyCancellationToken);
             }
             foreach (var v in views.Values) v.SetSelectable(false, null);
+            ShowHint(false);
+            if (pickedTarget == null) foreach (var b in skillButtons) b.SetSelected(false);
             return pickedTarget;
         }
 
         string CommandHead(Unit ally)
         {
-            string gauges = string.Join("  //  ", ally.Gauges.Select(g => $"{g.Key.ToUpperInvariant()} {g.Value} / {(ally.GaugeMax.TryGetValue(g.Key, out int m) ? m : g.Value)}"));
-            string dim = UITheme.ToHex(UITheme.TextDim);
-            return $"<color={UITheme.ToHex(UITheme.Cyan)}>COMMAND</color>  <color={dim}>//</color>  {ally.Name}  <color={dim}>//</color>  {ally.Def.id.ToUpperInvariant()}" +
-                   (gauges.Length > 0 ? $"  <color={dim}>//</color>  {gauges}" : "");
+            // "아군 A 차례   SP 4 / 6"
+            string lav = UITheme.ToHex(UITheme.Lav), white = UITheme.ToHex(UITheme.White);
+            string gauges = string.Join("   ", ally.Gauges.Select(g =>
+                $"{g.Key.ToUpperInvariant()} <color={lav}>{g.Value} / {(ally.GaugeMax.TryGetValue(g.Key, out int m) ? m : g.Value)}</color>"));
+            return $"<color={white}>{ally.Name}</color> 차례" + (gauges.Length > 0 ? $"     {gauges}" : "");
+        }
+
+        void ShowHint(bool on)
+        {
+            if (targetHint == null) return;
+            float from = targetHint.alpha;
+            Tween.Forget(UIAnim.Run(0.15f, t => { if (targetHint != null) targetHint.alpha = Mathf.Lerp(from, on ? 1f : 0f, t); }, destroyCancellationToken));
+        }
+
+        bool WantsCutIn(BattleEvent e) =>
+            cutIn != null && e.Actor != null && e.Actor.Side == Side.Ally && e.Skill != null && cutInRule switch
+            {
+                SkillCutInRule.Always => true,
+                SkillCutInRule.CostOrStrong => e.Skill.costValue > 0 || e.Skill.power >= 60,
+                _ => false,
+            };
+
+        async Awaitable SkillCutIn(BattleEvent e)
+        {
+            var s = e.Skill;
+            // 위 꼬리표 = 쓰는 사람, 아래 = 위력과 속성 (스킬 id 같은 안쪽 이름은 보이지 않는다)
+            string sub = s.power > 0
+                ? $"위력 {s.power}" + (string.IsNullOrEmpty(s.type) ? "" : $"  ·  {s.type.ToUpperInvariant()}")
+                : (s.description ?? "");
+            await cutIn.Play(new CutInPresenter.Request
+            {
+                tag = e.Actor.Name,
+                line = s.displayName,
+                sub = sub,
+                face = AssetCatalog.Instance.FindBattlePortrait(e.Actor.Def.portraitId),
+                rim = UITheme.Violet,
+                hold = 0.7f,
+                onImpact = () => Shake(0.8f, 0.26f),
+            }, destroyCancellationToken);
         }
 
         // ================================================================ 이벤트 재생
@@ -319,7 +386,7 @@ namespace ProjectVita.Battle
                         if (e.Amount > 1)
                         {
                             RefreshOrder(null);
-                            await Banner($"ROUND {e.Amount:00}", "COMMAND PHASE", 0.75f);
+                            if (banners != null) await banners.Round(e.Amount, destroyCancellationToken);
                         }
                         continue;
                     case BattleEventKind.TurnStarted:
@@ -329,8 +396,9 @@ namespace ProjectVita.Battle
                         continue;
                     case BattleEventKind.SkillUsed:
                         SetLog("SKILL", e.Text, e.Actor);
+                        if (WantsCutIn(e)) await SkillCutIn(e);
                         actor?.Lunge();
-                        await Wait(0.32f);
+                        await Wait(0.3f);
                         break;
                     case BattleEventKind.Missed:
                         SetLog("MISS", e.Text, e.Actor);
@@ -345,9 +413,10 @@ namespace ProjectVita.Battle
                         if (target != null)
                         {
                             target.HealFx();
-                            target.Popup("+" + e.Amount, new Color(0.66f, 1f, 0.85f), BattleUnitView.PopupKind.Heal);
+                            target.Popup("+" + e.Amount, UITheme.Blue, BattleUnitView.PopupKind.Heal);
                             Tween.Forget(target.AnimateHp(e.HpAfter, 0.4f));
                         }
+                        if (scanPanel != null) scanPanel.Refresh();
                         await Wait(0.4f);
                         break;
                     case BattleEventKind.StatusApplied:
@@ -357,8 +426,8 @@ namespace ProjectVita.Battle
                         bool up = e.Kind == BattleEventKind.StatChanged && e.Amount >= 0;
                         bool down = e.Kind == BattleEventKind.StatChanged && e.Amount < 0;
                         string label = e.Kind == BattleEventKind.StatusExpired ? "CLEAR"
-                            : e.Kind == BattleEventKind.StatChanged ? (up ? "UP" : "DOWN") : (e.Status?.displayName ?? "");
-                        var color = up ? UITheme.Cyan : down ? UITheme.Danger : UITheme.Amber;
+                            : e.Kind == BattleEventKind.StatChanged ? $"STAT {(up ? "▲" : "▼")}{Mathf.Abs(e.Amount)}" : (e.Status?.displayName ?? "");
+                        var color = up ? UITheme.Blue : down ? UITheme.Alert : e.Kind == BattleEventKind.StatusExpired ? UITheme.TextFaint : UITheme.Lav;
                         SetLog(e.Kind == BattleEventKind.StatChanged ? (up ? "BUFF" : "DEBUFF") : "STATUS", e.Text, e.Target);
                         target?.Popup(label, color, BattleUnitView.PopupKind.Label, 40f);
                         target?.RefreshInfo();
@@ -410,19 +479,20 @@ namespace ProjectVita.Battle
             {
                 bool allyHit = e.Target.Side == Side.Ally;
                 target.Hit(e.Critical || weak);
-                var color = allyHit ? new Color(1f, 0.82f, 0.6f) : Color.white;
-                target.Popup(e.Amount.ToString(), e.Critical ? UITheme.Amber : color, e.Critical ? BattleUnitView.PopupKind.Critical : BattleUnitView.PopupKind.Damage);
-                if (e.Critical) target.Popup("CRITICAL", UITheme.Amber, BattleUnitView.PopupKind.Label, 70f);
-                else if (weak) target.Popup("WEAK POINT", UITheme.Cyan, BattleUnitView.PopupKind.Label, 70f);
-                else if (resisted) target.Popup("RESISTED", UITheme.TextDim, BattleUnitView.PopupKind.Label, 70f);
+                target.Popup(e.Amount.ToString(), UITheme.White, e.Critical ? BattleUnitView.PopupKind.Critical : BattleUnitView.PopupKind.Damage);
+                if (e.Critical) target.Popup("CRITICAL", UITheme.White, BattleUnitView.PopupKind.Label);
+                else if (weak) target.Popup("WEAK POINT", UITheme.White, BattleUnitView.PopupKind.Label);
+                else if (resisted) target.Popup("RESISTED", UITheme.TextFaint, BattleUnitView.PopupKind.Label);
                 Tween.Forget(target.AnimateHp(e.HpAfter, 0.35f));
-                if (allyHit) PulseVignette(big ? 0.75f : 0.45f);
+                if (allyHit) PulseVignette(big ? allyHitVignette.y : allyHitVignette.x, UITheme.Alert);
+                else if (big) PulseVignette(bigHitVignette, UITheme.Violet);
             }
+            if (scanPanel != null) scanPanel.Refresh();
 
             if (big)
             {
                 Shake(e.Critical ? 1.6f : 1f, e.Critical ? 0.4f : 0.3f);
-                if (e.Critical) Flash(new Color(1f, 1f, 1f, 0.55f));
+                if (e.Critical) Flash(new Color(1f, 1f, 1f, criticalFlash));
                 // 경직: 맞는 순간 잠깐 멈춘 듯이
                 await Awaitable.WaitForSecondsAsync(0.08f, destroyCancellationToken);
             }
@@ -433,28 +503,35 @@ namespace ProjectVita.Battle
 
         async Awaitable ShowResult()
         {
-            SetLock(true, "COMBAT TERMINATED");
+            SetLock(true, "전투 종료");
             currentActor = null;
             bool win = core.Winner == Side.Ally;
             var rule = encounter.loseRule;
             await Wait(0.6f);
 
-            resultEyebrow.text = "COMBAT TERMINATED";
+            // 머리글은 상대 이름 (ENGAGE 배너와 같은 줄)
+            resultEyebrow.text = string.Join("  ·  ", core.State.Enemies.Select(u => u.Name));
             resultTitle.text = win ? "VICTORY" : "DEFEAT";
-            resultTitle.color = win ? UITheme.Cyan : UITheme.Danger;
-            resultSub.text = win ? "적을 모두 쓰러뜨렸다." : rule == LoseRule.GameOver ? "아군이 모두 쓰러졌다. 게임 오버." : "아군이 모두 쓰러졌다.";
-            string dim = UITheme.ToHex(UITheme.TextDim);
-            resultStats[0].text = $"{core.State.Round}\n<size=40%><color={dim}>ROUNDS</color></size>";
-            resultStats[1].text = $"{damageDealt}\n<size=40%><color={dim}>DAMAGE</color></size>";
-            resultStats[2].text = $"{core.State.Allies.Sum(a => Mathf.Max(0, a.Hp))}\n<size=40%><color={dim}>HP LEFT</color></size>";
+            resultTitle.color = win ? UITheme.White : UITheme.Alert;
+            int downAllies = core.State.Allies.Count(a => a.IsDown);
+            resultSub.text = win
+                ? (downAllies == 0 ? "아군 전원 생존" : $"아군 {downAllies}명 쓰러짐")
+                : rule == LoseRule.GameOver ? "패배  —  게임 오버" : "패배";
+            resultStats[0].text = $"{core.State.Round:00}";
+            resultStats[1].text = $"{damageDealt}";
+            resultStats[2].text = $"{core.State.Allies.Sum(a => Mathf.Max(0, a.Hp))} / {core.State.Allies.Sum(a => a.MaxHp)}";
             resultButton.GetComponentInChildren<TMP_Text>().text = win ? "계속" : rule switch
             {
                 LoseRule.GameOver => "타이틀로",
                 LoseRule.Retry => "다시 도전",
                 _ => "계속",
             };
-            if (win) Flash(new Color(0.3f, 0.72f, 1f, 0.25f));
+            if (win) Flash(new Color(0.48f, 0.36f, 1f, 0.3f));
             resultPanel.Show();
+            Tween.Forget(UIFx.Scramble(resultTitle, resultTitle.text, 0.5f, destroyCancellationToken));
+            var glitch = resultTitle.GetComponent<UIGlitch>();
+            if (glitch != null) glitch.Play(0.35f);
+            Shake(1f, 0.26f);
             resultPressed = false;
             while (!resultPressed) await Awaitable.NextFrameAsync(destroyCancellationToken);
             resultPanel.Hide();
@@ -485,20 +562,6 @@ namespace ProjectVita.Battle
             }
         }
 
-        /// <summary>가운데 배너: 큰 글자가 자간이 좁혀지며 나타났다가 사라진다.</summary>
-        async Awaitable Banner(string title, string sub, float hold)
-        {
-            bannerTitle.text = title;
-            bannerSub.text = sub;
-            await UIAnim.Run(0.35f, t =>
-            {
-                banner.alpha = UIAnim.EaseOut(t);
-                bannerTitle.characterSpacing = Mathf.Lerp(70f, 30f, UIAnim.EaseOut(t));
-            }, destroyCancellationToken);
-            await Awaitable.WaitForSecondsAsync(hold, destroyCancellationToken);
-            await UIAnim.Run(0.3f, t => banner.alpha = 1f - t, destroyCancellationToken);
-        }
-
         /// <summary>명령 창이 아래에서 올라온다 (전투 시작).</summary>
         void SlideCommand()
         {
@@ -519,15 +582,37 @@ namespace ProjectVita.Battle
             Tween.Forget(UIAnim.Run(0.2f, t => commandLock.alpha = Mathf.Lerp(from, locked ? 1f : 0f, t), token));
         }
 
+        /// <summary>기록 줄의 태그 (안쪽 이름 → 화면에 보이는 짧은 한국어)</summary>
+        static string TagLabel(string tag) => tag switch
+        {
+            "ENGAGE" => "교전",
+            "COMMAND" => "명령",
+            "TARGET" => "대상",
+            "SKILL" => "스킬",
+            "MISS" => "빗나감",
+            "HIT" => "명중",
+            "WEAK" => "약점",
+            "CRITICAL" => "치명타",
+            "HEAL" => "회복",
+            "BUFF" => "강화",
+            "DEBUFF" => "약화",
+            "STATUS" => "상태",
+            "SKIP" => "넘어감",
+            "DOWN" => "쓰러짐",
+            "END" => "종료",
+            "ERROR" => "오류",
+            _ => "정보",
+        };
+
         void SetLog(string tag, string text, Unit who = null)
         {
             if (string.IsNullOrEmpty(text)) return;
-            logTag.text = tag;
-            logTag.color = tag == "CRITICAL" || tag == "DOWN" || tag == "DEBUFF" ? UITheme.Danger : tag == "WEAK" || tag == "BUFF" ? UITheme.Cyan : UITheme.Amber;
+            logTag.text = TagLabel(tag);
+            logTag.color = tag == "CRITICAL" || tag == "DOWN" || tag == "DEBUFF" ? UITheme.Alert : tag == "WEAK" || tag == "BUFF" ? UITheme.Blue : UITheme.Violet;
             logLine.text = text;
             if (tag == "COMMAND" || tag == "TARGET") return; // 안내 문구는 기록에 남기지 않는다
-            var color = who == null ? UITheme.Periwinkle : who.Side == Side.Ally ? UITheme.Cyan : UITheme.Amber;
-            BattleLog.Add(who?.Name, $"<color={UITheme.ToHex(UITheme.TextDim)}>[{tag}]</color>  {text}", color, who == null ? "" : who.Side == Side.Ally ? "ALLY" : "ENEMY");
+            var color = who == null ? UITheme.Violet : who.Side == Side.Ally ? UITheme.Blue : UITheme.White;
+            BattleLog.Add(who?.Name, $"<color={UITheme.ToHex(UITheme.TextDim)}>[{TagLabel(tag)}]</color>  {text}", color, who == null ? "" : who.Side == Side.Ally ? "아군" : "적");
         }
 
         /// <summary>화면 흔들림: 계단식으로 튀는 글리치 느낌. 세기 1 = 약 12px. 설정에서 끌 수 있다.</summary>
@@ -553,10 +638,11 @@ namespace ProjectVita.Battle
             }, token));
         }
 
-        void PulseVignette(float strength)
+        /// <summary>화면 가장자리 번쩍임: 아군이 맞으면 분홍, 적에게 세게 들어가면 보라.</summary>
+        void PulseVignette(float strength, Color color)
         {
             var token = UIAnim.Restart(ref vignetteCts, destroyCancellationToken);
-            Tween.Forget(UIAnim.Run(0.6f, t => hitVignette.color = UITheme.Danger.WithAlpha(strength * (1f - UIAnim.EaseOut(t))), token));
+            Tween.Forget(UIAnim.Run(0.52f, t => hitVignette.color = color.WithAlpha(strength * (1f - UIAnim.EaseOut(t))), token));
         }
 
         void Flash(Color c)

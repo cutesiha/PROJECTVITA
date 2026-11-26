@@ -62,6 +62,9 @@ namespace ProjectVita.Story
 
         readonly Dictionary<string, Standing> standings = new Dictionary<string, Standing>(StringComparer.OrdinalIgnoreCase);
         string backgroundName = string.Empty;
+
+        /// <summary>지금 배경 이름 (HUD의 LOC 줄에 쓴다). 없으면 빈 문자열.</summary>
+        public string BackgroundName => backgroundName;
         string cgName = string.Empty;
         float vignetteStrength;
         CancellationTokenSource bgCts, cgCts, fadeCts, flashCts, shakeCts, vignetteCts;

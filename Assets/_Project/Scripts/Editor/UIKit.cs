@@ -8,9 +8,10 @@ using UnityEngine.UI;
 namespace ProjectVita.EditorTools
 {
     /// <summary>
-    /// 씬 생성용 UI 부품 (임시 UI 시안 스타일: 모서리가 깎인 패널, 페리윙클 테두리, 모노 라벨, 시안 강조).
+    /// 씬 생성용 UI 부품. 무드 시안(Docs/Dev/UI_Mood/vita_mood.html, 울트라바이올렛)의 모양을 옮긴 것.
+    /// 평소 겹 = 얇은 테두리 판, 작은 모노 라벨. 결정 겹 = 기울어진 판(Slab) + 딱딱한 그림자, 검열 바, 경고 테이프, 도장.
     /// DialogueSetup이 씬을 만들 때 쓴다. 그림은 Art/UI(UIArtGenerator), 색은 UITheme.
-    /// 크기는 1920x1080 기준이다 (시안의 px × 약 1.4).
+    /// 크기는 1920x1080 기준이고 시안의 px 값과 같다.
     /// </summary>
     static class UIKit
     {
@@ -68,6 +69,8 @@ namespace ProjectVita.EditorTools
         public static TextMeshProUGUI Mono(string name, Transform parent, string text, float size, Color color,
             TextAlignmentOptions align, float spacing = 18f, bool medium = false)
         {
+            // 자간을 넓게 벌린 영문 라벨이 곳곳에 있으면 흔한 SF UI처럼 보인다. 시안 값의 절반쯤, 최대 16으로 누른다.
+            spacing = Mathf.Min(spacing * 0.5f, 16f);
             var t = Text(name, parent, text, size, color, align, medium ? UIArtGenerator.MonoMedium : UIArtGenerator.Mono, spacing);
             t.textWrappingMode = TextWrappingModes.NoWrap;
             return t;
@@ -147,6 +150,136 @@ namespace ProjectVita.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        // ================================================================ 무드 시안 부품
+
+        /// <summary>얇은 테두리 판 (평소 겹): 채우기(이 오브젝트) + 1px 테두리(자식 Line).</summary>
+        public static Image FramePanel(string name, Transform parent, Color fill, Color line, bool raycast = false)
+        {
+            var img = Img(name, parent, fill, raycast);
+            var l = Sprite("Line", img.transform, "ui_frame1", line, sliced: true);
+            Stretch(l.rectTransform);
+            return img;
+        }
+
+        /// <summary>
+        /// 기울어진 판 (결정 겹): 단색 + UISkew(위쪽이 오른쪽으로 skew px) + 딱딱한 그림자(Shadow, shadowOffset).
+        /// 그림자 알파가 0이면 마우스를 올렸을 때 나타나게 쓸 수 있다 (UIHoverFx.shadows).
+        /// </summary>
+        public static Image Slab(string name, Transform parent, Color color, float skew, Color? shadow = null, Vector2? shadowOffset = null, bool raycast = false, Color? outline = null)
+        {
+            var img = Img(name, parent, color, raycast);
+            img.gameObject.AddComponent<UISkew>().Skew = skew;
+            if (outline.HasValue)
+            {
+                var o = img.gameObject.AddComponent<Outline>();
+                o.effectColor = outline.Value;
+                o.effectDistance = new Vector2(1.2f, -1.2f);
+                o.useGraphicAlpha = false;
+            }
+            if (shadow.HasValue)
+            {
+                var s = img.gameObject.AddComponent<Shadow>();
+                s.effectColor = shadow.Value;
+                s.effectDistance = shadowOffset ?? new Vector2(10, -10);
+                s.useGraphicAlpha = false;
+            }
+            return img;
+        }
+
+        /// <summary>기울기 각도(도)를 판 높이에 맞는 skew px로 바꾼다. CSS skewX(-14deg) = 14.</summary>
+        public static float SkewFor(float height, float degrees) => height * Mathf.Tan(degrees * Mathf.Deg2Rad);
+
+        public static void Rotate(RectTransform rt, float degrees) => rt.localRotation = Quaternion.Euler(0, 0, degrees);
+
+        /// <summary>판 위의 옅은 하프톤 점 (반복).</summary>
+        public static Image Halftone(Transform parent, float alpha = 0.08f)
+        {
+            var img = Sprite("Halftone", parent, "ui_halftone", Color.white.WithAlpha(alpha));
+            img.type = Image.Type.Tiled;
+            img.pixelsPerUnitMultiplier = 1f;
+            Stretch(img.rectTransform);
+            return img;
+        }
+
+        /// <summary>경고 테이프: 검은 바탕 + 45도 줄무늬 (반복).</summary>
+        public static Image Tape(string name, Transform parent, Color? stripe = null, float stripeScale = 1.4f)
+        {
+            var bg = Img(name, parent, UITheme.Ink);
+            var s = Sprite("Stripes", bg.transform, "ui_stripe", stripe ?? UITheme.Violet);
+            s.type = Image.Type.Tiled;
+            s.pixelsPerUnitMultiplier = 1f / stripeScale;
+            Stretch(s.rectTransform);
+            return bg;
+        }
+
+        public static Image Barcode(string name, Transform parent, Color color) => Sprite(name, parent, "ui_barcode", color);
+
+        /// <summary>도장: 2px 테두리 + 제목 글꼴. 처음에는 투명(CanvasGroup 알파 0)이고 UIFx.StampIn으로 찍는다.</summary>
+        public static RectTransform Stamp(string name, Transform parent, string text, float fontSize, Color color, Vector2 size, float rotation = -8f, Color? fill = null)
+        {
+            var root = Rect(name, parent);
+            root.sizeDelta = size;
+            var group = root.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            if (fill.HasValue)
+            {
+                var bg = Img("Fill", root, fill.Value);
+                Stretch(bg.rectTransform);
+            }
+            var frame = Sprite("Frame", root, "ui_frame", color, sliced: true);
+            Stretch(frame.rectTransform);
+            var t = Display("Text", root, text, fontSize, color, TextAlignmentOptions.Center, 14f);
+            Stretch(t.rectTransform, 6, 2, 6, 2);
+            Rotate(root, rotation);
+            return root;
+        }
+
+        /// <summary>작은 칩: 단색 바탕 + 가운데 모노 글자.</summary>
+        public static Image Chip(string name, Transform parent, string text, Color bg, Color fg, float fontSize = 13f, float spacing = 14f)
+        {
+            var img = Img(name, parent, bg);
+            var t = Mono("Text", img.transform, text, fontSize, fg, TextAlignmentOptions.Center, spacing, medium: true);
+            Stretch(t.rectTransform, 4, 0, 4, 0);
+            return img;
+        }
+
+        /// <summary>네 모서리 꺾쇠 (대상 표시, 창 모서리). inset이 음수면 바깥으로 나간다.</summary>
+        public static RectTransform Brackets(string name, Transform parent, Color color, float length = 34f, float thickness = 4f, float inset = 0f)
+        {
+            var root = Rect(name, parent);
+            Stretch(root, inset, inset, inset, inset);
+            foreach (var (corner, a) in new[] { ("TL", TopLeft), ("TR", TopRight), ("BL", BottomLeft), ("BR", BottomRight) })
+            {
+                var h = Img(corner + "_H", root, color);
+                SetRect(h.rectTransform, a, a, a, Vector2.zero, new Vector2(length, thickness));
+                var v = Img(corner + "_V", root, color);
+                SetRect(v.rectTransform, a, a, a, Vector2.zero, new Vector2(thickness, length));
+            }
+            return root;
+        }
+
+        /// <summary>
+        /// 딱딱한 그림자가 있는 큰 글자 (무드 시안의 text-shadow): 묶음 아래에 그림자 TMP, 위에 본문 TMP.
+        /// 본문 글자가 바뀌면 UITextShadow가 그림자도 바꾼다. 돌려주는 것은 본문.
+        /// </summary>
+        public static TextMeshProUGUI ShadowText(string name, Transform parent, string text, float size, Color color, Color shadowColor,
+            Vector2 offset, TMP_FontAsset font, TextAlignmentOptions align, out RectTransform group, float spacing = 0f)
+        {
+            group = Rect(name, parent);
+            var shadow = Text("Shadow", group, text, size, shadowColor, align, font, spacing);
+            shadow.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(shadow.rectTransform);
+            shadow.rectTransform.anchoredPosition = offset;
+            var main = Text("Text", group, text, size, color, align, font, spacing);
+            main.textWrappingMode = TextWrappingModes.NoWrap;
+            Stretch(main.rectTransform);
+            var sync = group.gameObject.AddComponent<UITextShadow>();
+            SetField(sync, "source", main);
+            SetField(sync, "shadow", shadow);
+            return main;
+        }
+
         // ================================================================ 패널, 버튼
 
         /// <summary>모서리가 깎인 패널 (왼쪽 위, 오른쪽 아래). 채우기(이 오브젝트)와 테두리(자식 Line)를 따로 칠한다. cut = 16, 10, 6</summary>
@@ -180,11 +313,20 @@ namespace ProjectVita.EditorTools
         public static Button Button(string name, Transform parent, string label, float fontSize, float height = 0f, int cut = 10,
             Color? accent = null)
         {
-            var fill = CutPanel(name, parent, cut, Color.white, UITheme.LineDim, raycast: true);
+            var fill = FramePanel(name, parent, Color.white, UITheme.VioletLine, raycast: true);
             var button = fill.gameObject.AddComponent<Button>();
             button.targetGraphic = fill;
-            Colors(button, UITheme.Panel, UITheme.PanelHover, new Color32(30, 36, 50, 250));
+            Colors(button, UITheme.Panel, UITheme.PanelHover, UITheme.Deep);
             if (height > 0f) fill.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
+
+            // 마우스를 올리면 왼쪽부터 진한 보라가 차오른다 (검열 바)
+            var sweep = Img("Sweep", fill.transform, UITheme.Deep);
+            Stretch(sweep.rectTransform);
+            sweep.rectTransform.pivot = new Vector2(0f, 0.5f);
+            sweep.rectTransform.localScale = new Vector3(0f, 1f, 1f);
+            var edge = Img("Edge", fill.transform, UITheme.White.WithAlpha(0f));
+            SetRect(edge.rectTransform, BottomLeft, TopLeft, Left, Vector2.zero, new Vector2(5, 0));
+            fill.transform.Find("Line").SetAsLastSibling(); // 테두리는 차오르는 판 위에
 
             var text = Text("Label", fill.transform, label, fontSize, UITheme.Text, TextAlignmentOptions.Center, spacing: 6f);
             Stretch(text.rectTransform, 20, 4, 20, 4);
@@ -192,14 +334,17 @@ namespace ProjectVita.EditorTools
             var hover = fill.gameObject.AddComponent<UIHoverFx>();
             var line = fill.transform.Find("Line").GetComponent<Image>();
             SetArray(hover, "tint", new Object[] { text });
-            SetValue(hover, "hoverColor", p => p.colorValue = UITheme.TextBright);
+            SetValue(hover, "hoverColor", p => p.colorValue = UITheme.White);
             SetArray(hover, "lineTint", new Object[] { line });
-            SetValue(hover, "lineHoverColor", p => p.colorValue = (accent ?? UITheme.Periwinkle).WithAlpha(0.45f));
+            SetValue(hover, "lineHoverColor", p => p.colorValue = accent ?? UITheme.Violet);
+            SetArray(hover, "sweep", new Object[] { sweep.rectTransform });
+            SetArray(hover, "reveal", new Object[] { edge });
+            edge.color = UITheme.White;
             return button;
         }
 
         /// <summary>
-        /// 아이콘 버튼 (AUTO, SKIP, LOG, MENU): 아이콘 + 작은 모노 라벨. 마우스를 올리면 살짝 떠오르고 아이콘이 시안이 된다.
+        /// 아이콘 버튼 (AUTO, SKIP, LOG, MENU): 모서리가 깎인 판 + 아이콘 + 작은 모노 라벨. 마우스를 올리면 판이 진한 보라로, 아이콘과 글자가 흰색으로.
         /// 자식 Content 안에 Line, Icon, Label이 있다 (DialogueQuickMenu가 이름으로 찾는다).
         /// </summary>
         public static Button IconButton(string name, Transform parent, string icon, string label, Vector2 size)
@@ -210,44 +355,42 @@ namespace ProjectVita.EditorTools
             le.preferredHeight = size.y;
             var button = fill.gameObject.AddComponent<Button>();
             button.targetGraphic = fill;
-            Colors(button, UITheme.Panel, UITheme.PanelHover, new Color32(30, 36, 50, 250));
+            Colors(button, UITheme.Panel, UITheme.Deep, UITheme.Violet);
 
             var content = Rect("Content", fill.transform);
             Stretch(content);
-            var line = Sprite("Line", content, "ui_cut6_line", UITheme.LineDim, sliced: true);
+            var line = Sprite("Line", content, "ui_cut6_line", UITheme.VioletLine, sliced: true);
             Stretch(line.rectTransform);
-            var iconImg = Sprite("Icon", content, icon, UITheme.Periwinkle);
-            Place(iconImg.rectTransform, Top, new Vector2(0, -8), new Vector2(26, 26));
-            var text = Mono("Label", content, label, 13, UITheme.TextDim, TextAlignmentOptions.Center, 12f);
-            SetRect(text.rectTransform, BottomLeft, BottomRight, Bottom, new Vector2(0, 5), new Vector2(0, 18));
+            var iconImg = Sprite("Icon", content, icon, UITheme.Lav);
+            Place(iconImg.rectTransform, Top, new Vector2(0, -10), new Vector2(24, 24));
+            var text = Mono("Label", content, label, 11, UITheme.TextDim, TextAlignmentOptions.Center, 20f);
+            SetRect(text.rectTransform, BottomLeft, BottomRight, Bottom, new Vector2(0, 7), new Vector2(0, 16));
 
             var hover = fill.gameObject.AddComponent<UIHoverFx>();
-            SetArray(hover, "shift", new Object[] { content });
-            SetValue(hover, "shiftBy", p => p.vector2Value = new Vector2(0, 2));
             SetArray(hover, "tint", new Object[] { iconImg, text });
-            SetValue(hover, "hoverColor", p => p.colorValue = UITheme.Cyan);
+            SetValue(hover, "hoverColor", p => p.colorValue = UITheme.White);
             SetArray(hover, "lineTint", new Object[] { line });
-            SetValue(hover, "lineHoverColor", p => p.colorValue = UITheme.Periwinkle.WithAlpha(0.4f));
+            SetValue(hover, "lineHoverColor", p => p.colorValue = UITheme.Violet);
             return button;
         }
 
-        /// <summary>창 오른쪽 위의 닫기(X) 버튼. 마우스를 올리면 빨개진다.</summary>
+        /// <summary>창 오른쪽 위의 닫기(X) 버튼. 마우스를 올리면 분홍빨강.</summary>
         public static Button CloseButton(Transform window)
         {
             var fill = Sprite("CloseButton", window, "ui_cut6_fill", Color.white, sliced: true, raycast: true);
             Place(fill.rectTransform, TopRight, new Vector2(-22, -20), new Vector2(48, 48));
             var button = fill.gameObject.AddComponent<Button>();
             button.targetGraphic = fill;
-            Colors(button, new Color(0, 0, 0, 0), new Color32(224, 82, 82, 22), new Color32(224, 82, 82, 50));
-            var line = Sprite("Line", fill.transform, "ui_cut6_line", UITheme.LineDim, sliced: true);
+            Colors(button, new Color(0, 0, 0, 0), UITheme.Alert.WithAlpha(0.12f), UITheme.Alert.WithAlpha(0.25f));
+            var line = Sprite("Line", fill.transform, "ui_cut6_line", UITheme.VioletLine, sliced: true);
             Stretch(line.rectTransform);
-            var x = Sprite("Icon", fill.transform, "icon_close", UITheme.TextDim);
+            var x = Sprite("Icon", fill.transform, "icon_close", UITheme.Lav);
             Place(x.rectTransform, Center, Vector2.zero, new Vector2(18, 18));
             var hover = fill.gameObject.AddComponent<UIHoverFx>();
             SetArray(hover, "tint", new Object[] { x });
-            SetValue(hover, "hoverColor", p => p.colorValue = UITheme.Danger);
+            SetValue(hover, "hoverColor", p => p.colorValue = UITheme.Alert);
             SetArray(hover, "lineTint", new Object[] { line });
-            SetValue(hover, "lineHoverColor", p => p.colorValue = UITheme.Danger.WithAlpha(0.4f));
+            SetValue(hover, "lineHoverColor", p => p.colorValue = UITheme.Alert.WithAlpha(0.6f));
             return button;
         }
 
@@ -266,7 +409,7 @@ namespace ProjectVita.EditorTools
 
         /// <summary>
         /// 오버레이 창: 화면을 어둡게 덮는 바탕(페이드) + 가운데 창(살짝 올라오며 커짐).
-        /// 창 = 깎인 패널 + 위쪽 그라데이션 선 + 머리(앰버 모노 eyebrow, Michroma 제목 + 한글) + 구분선 + 본문(body).
+        /// 창 = 얇은 테두리 판 + 모서리 꺾쇠 + 위쪽 경고 테이프 조각 + 머리(라벤더 모노 eyebrow, Michroma 제목 + 한글) + 구분선 + 본문(body).
         /// </summary>
         public static Window CreateWindow(Transform canvas, string name, Vector2 size, string eyebrow, string titleEn, string titleKr,
             bool closeButton, float headerHeight = 124f)
@@ -277,22 +420,23 @@ namespace ProjectVita.EditorTools
             overlay.gameObject.AddComponent<CanvasGroup>();
             w.overlay = overlay.rectTransform;
 
-            var win = CutPanel("Window", overlay.transform, 16, UITheme.Panel2, UITheme.Line, raycast: true);
+            var win = FramePanel("Window", overlay.transform, UITheme.Panel2, UITheme.VioletLine, raycast: true);
             Place(win.rectTransform, Center, Vector2.zero, size);
             w.window = win.rectTransform;
+            Brackets("Corners", win.transform, UITheme.Violet, 22f, 3f, -2f);
 
-            var topLine = Sprite("TopLine", win.transform, "ui_grad_h", UITheme.Periwinkle);
-            SetRect(topLine.rectTransform, TopLeft, TopRight, Top, Vector2.zero, new Vector2(-16, 3));
-            topLine.rectTransform.offsetMin = new Vector2(16, topLine.rectTransform.offsetMin.y);
-            topLine.rectTransform.offsetMax = new Vector2(-size.x * 0.35f, 0);
+            var tape = Tape("Tape", win.transform);
+            Place(tape.rectTransform, TopLeft, new Vector2(48, -24), new Vector2(96, 12));
+            var topLine = Img("TopLine", win.transform, UITheme.Violet);
+            Place(topLine.rectTransform, TopLeft, new Vector2(0, 0), new Vector2(Mathf.Min(260f, size.x * 0.3f), 4));
 
-            w.eyebrow = Mono("Eyebrow", win.transform, eyebrow, 15, UITheme.Amber, TextAlignmentOptions.Left, 32f);
-            SetRect(w.eyebrow.rectTransform, TopLeft, TopRight, TopLeft, new Vector2(48, -32), new Vector2(-96, 24));
-            w.title = Display("Title", win.transform, ConfirmDialog.WindowTitle(titleEn, titleKr), 25, Hex("#DFE2EC"), TextAlignmentOptions.Left, 20f);
-            SetRect(w.title.rectTransform, TopLeft, TopRight, TopLeft, new Vector2(48, -62), new Vector2(-120, 42));
+            w.eyebrow = Mono("Eyebrow", win.transform, eyebrow, 14, UITheme.Lav, TextAlignmentOptions.Left, 32f);
+            SetRect(w.eyebrow.rectTransform, TopLeft, TopRight, TopLeft, new Vector2(160, -20), new Vector2(-220, 22));
+            w.title = Display("Title", win.transform, ConfirmDialog.WindowTitle(titleEn, titleKr), 26, UITheme.White, TextAlignmentOptions.Left, 18f);
+            SetRect(w.title.rectTransform, TopLeft, TopRight, TopLeft, new Vector2(48, -58), new Vector2(-120, 44));
 
-            var sep = Img("HeaderLine", win.transform, UITheme.LineDim);
-            SetRect(sep.rectTransform, TopLeft, TopRight, TopLeft, new Vector2(0, -headerHeight), new Vector2(0, 2));
+            var sep = Img("HeaderLine", win.transform, UITheme.VioletLine);
+            SetRect(sep.rectTransform, TopLeft, TopRight, TopLeft, new Vector2(0, -headerHeight), new Vector2(0, 1));
 
             w.body = Rect("Body", win.transform);
             Stretch(w.body, 0, 0, 0, headerHeight + 2);
@@ -306,15 +450,16 @@ namespace ProjectVita.EditorTools
 
         // ================================================================ 설정 부품
 
-        /// <summary>설정 줄: 왼쪽에 한글 이름과 작은 영문, 오른쪽에 조작 부품을 둘 자리(돌려줌).</summary>
+        /// <summary>
+        /// 설정 줄: 왼쪽에 한글 이름(세로 가운데), 오른쪽에 조작 부품을 둘 자리(돌려줌). sub는 오브젝트 이름에만 쓴다.
+        /// (예전에는 이름 아래에 작은 영문을 달았지만, 줄마다 같은 뜻을 두 번 쓰는 것이 군더더기라 뺐다.)
+        /// </summary>
         public static RectTransform SettingRow(Transform parent, string label, string sub, float height = 62f)
         {
             var row = Rect("Row_" + sub, parent);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = height;
-            var l = Text("Label", row, label, 25, UITheme.Text, TextAlignmentOptions.Left, spacing: 8f);
-            SetRect(l.rectTransform, TopLeft, TopLeft, TopLeft, new Vector2(2, -8), new Vector2(380, 32));
-            var s = Mono("Sub", row, sub, 12, UITheme.TextDim, TextAlignmentOptions.Left, 20f);
-            SetRect(s.rectTransform, TopLeft, TopLeft, TopLeft, new Vector2(3, -40), new Vector2(380, 18));
+            var l = Text("Label", row, label, 24, UITheme.Text, TextAlignmentOptions.Left, spacing: 2f);
+            SetRect(l.rectTransform, Left, Left, Left, new Vector2(2, 0), new Vector2(420, 34));
             var slot = Rect("Control", row);
             SetRect(slot, Right, Right, Right, Vector2.zero, new Vector2(320, height));
             return slot;
@@ -324,10 +469,12 @@ namespace ProjectVita.EditorTools
         {
             var row = Rect("Group_" + text, parent);
             row.gameObject.AddComponent<LayoutElement>().preferredHeight = 52;
-            var t = Mono("Label", row, text, 14, UITheme.TextDim, TextAlignmentOptions.BottomLeft, 30f);
-            SetRect(t.rectTransform, BottomLeft, BottomRight, BottomLeft, new Vector2(0, 10), new Vector2(0, 24));
-            var line = Img("Line", row, UITheme.LineDim);
-            SetRect(line.rectTransform, BottomLeft, BottomRight, Bottom, Vector2.zero, new Vector2(0, 2));
+            var mark = Img("Mark", row, UITheme.Violet);
+            SetRect(mark.rectTransform, BottomLeft, BottomLeft, BottomLeft, new Vector2(0, 14), new Vector2(4, 16));
+            var t = Text("Label", row, text, 15, UITheme.Lav, TextAlignmentOptions.BottomLeft, spacing: 2f, bold: true);
+            SetRect(t.rectTransform, BottomLeft, BottomRight, BottomLeft, new Vector2(14, 10), new Vector2(-14, 24));
+            var line = Img("Line", row, UITheme.VioletLine);
+            SetRect(line.rectTransform, BottomLeft, BottomRight, Bottom, Vector2.zero, new Vector2(0, 1));
             return row;
         }
 
@@ -342,14 +489,14 @@ namespace ProjectVita.EditorTools
             // Slider는 Fill과 Handle을 부모 높이에 맞춰 늘린다. 그래서 부모를 막대 두께(3)와 높이 0으로 둔다.
             var fillArea = Rect("FillArea", root);
             SetRect(fillArea, Left, Right, Center, Vector2.zero, new Vector2(0, 3));
-            var fill = Img("Fill", fillArea, UITheme.Periwinkle);
+            var fill = Img("Fill", fillArea, UITheme.Violet);
             fill.rectTransform.sizeDelta = Vector2.zero;
 
             var handleArea = Rect("HandleArea", root);
             SetRect(handleArea, Left, Right, Center, Vector2.zero, Vector2.zero);
-            var handle = Sprite("Handle", handleArea, "ui_diamond", Hex("#DFE2EC"), raycast: true);
+            var handle = Sprite("Handle", handleArea, "ui_diamond", UITheme.Lav, raycast: true);
             handle.rectTransform.sizeDelta = new Vector2(18, 18);
-            var value = Mono("Value", handle.transform, "0", 12, UITheme.TextDim, TextAlignmentOptions.Center, 4f);
+            var value = Mono("Value", handle.transform, "0", 12, UITheme.Lav, TextAlignmentOptions.Center, 4f);
             Place(value.rectTransform, Center, new Vector2(0, 22), new Vector2(80, 18));
 
             var slider = root.gameObject.AddComponent<UnityEngine.UI.Slider>();
@@ -359,8 +506,8 @@ namespace ProjectVita.EditorTools
             slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
             var c = slider.colors;
             c.normalColor = Color.white;
-            c.highlightedColor = UITheme.Cyan * new Color(1.15f, 1.05f, 0.95f, 1f);
-            c.pressedColor = UITheme.Cyan;
+            c.highlightedColor = new Color(1.1f, 1.1f, 1.1f, 1f);
+            c.pressedColor = UITheme.Violet;
             c.selectedColor = Color.white;
             c.fadeDuration = 0.12f;
             slider.colors = c;
@@ -391,51 +538,49 @@ namespace ProjectVita.EditorTools
         // ================================================================ 화면 효과
 
         /// <summary>
-        /// 분위기 효과를 만든다. sceneLayer(배경 위, 인물 아래)에는 육각형과 먼지, fxLayer(화면 위, UI 아래)에는 노이즈, 스캔라인, 비네트.
+        /// 분위기 효과 (무드 시안): fxLayer(화면 위, UI 아래)에 노이즈, 스캔라인, 비네트. sceneLayer는 비워 둔다
+        /// (시안에는 떠다니는 육각형과 먼지가 없다. 넣고 싶으면 ScreenFx의 hexes, dust를 연결한다).
         /// </summary>
         public static ScreenFx CreateScreenFx(RectTransform sceneLayer, RectTransform fxLayer)
         {
-            var hexRoot = Rect("Hexes", sceneLayer);
-            Stretch(hexRoot);
-            var hexes = new[]
-            {
-                HexDeco(hexRoot, new Vector2(173, -184), new Vector2(200, 226), 0.06f),
-                HexDeco(hexRoot, new Vector2(1478, -616), new Vector2(122, 138), 0.09f),
-                HexDeco(hexRoot, new Vector2(614, -691), new Vector2(72, 81), 0.05f),
-            };
-            var dustRoot = Rect("Dust", sceneLayer);
-            Stretch(dustRoot);
-            var dot = Sprite("DustTemplate", dustRoot, "ui_dot", UITheme.PeriwinkleBright.WithAlpha(0f));
-            Place(dot.rectTransform, BottomLeft, Vector2.zero, new Vector2(4, 4));
-            dot.rectTransform.pivot = Center;
-
             var noise = Rect("Noise", fxLayer).gameObject.AddComponent<RawImage>();
             noise.texture = UIArtGenerator.LoadTexture("ui_noise");
-            noise.color = new Color(0, 0, 0, 0.22f); // 어둡게 지글거리는 노이즈 (선형 색공간에서 흰 노이즈는 너무 밝다)
+            noise.color = new Color(0, 0, 0, 0.2f); // 어둡게 지글거리는 노이즈 (선형 색공간에서 흰 노이즈는 너무 밝다)
             noise.raycastTarget = false;
             Stretch(noise.rectTransform);
             var scan = Rect("Scanlines", fxLayer).gameObject.AddComponent<RawImage>();
             scan.texture = UIArtGenerator.LoadTexture("ui_scanline");
-            scan.color = new Color(0, 0, 0, 0.30f);
+            scan.color = new Color(0, 0, 0, 0.32f);
             scan.raycastTarget = false;
             Stretch(scan.rectTransform);
-            var vignette = Sprite("AmbientVignette", fxLayer, "ui_vignette", new Color(0, 0, 0, 0.8f));
+            var vignette = Sprite("AmbientVignette", fxLayer, "ui_vignette", new Color(0, 0, 0, 0.7f));
             Stretch(vignette.rectTransform);
 
             var fx = fxLayer.gameObject.AddComponent<ScreenFx>();
             SetField(fx, "scanlines", scan);
             SetField(fx, "noise", noise);
-            SetArray(fx, "hexes", hexes);
-            SetField(fx, "dustRoot", dustRoot);
-            SetField(fx, "dustTemplate", dot);
             return fx;
         }
 
-        static RectTransform HexDeco(Transform parent, Vector2 pos, Vector2 size, float alpha)
+        /// <summary>
+        /// 시안의 배경 (그림 자리): 위에서 아래로 검정 → 보라 그라데이션, 지평선 빛, 원근 격자 바닥. 진짜 배경 그림이 뜨면 그 아래에 깔린다.
+        /// </summary>
+        public static RectTransform MoodBackdrop(Transform parent)
         {
-            var hex = Sprite("Hex", parent, "ui_hex_line", UITheme.Periwinkle.WithAlpha(alpha));
-            SetRect(hex.rectTransform, TopLeft, TopLeft, Center, pos + new Vector2(size.x / 2, -size.y / 2), size);
-            return hex.rectTransform;
+            var root = Rect("MoodBackdrop", parent);
+            Stretch(root);
+            Stretch(Img("Base", root, UITheme.Bg).rectTransform);
+            var sky = Sprite("Sky", root, "ui_grad_v", UITheme.Ink);
+            Stretch(sky.rectTransform, 0, 300, 0, 0);
+            var glow = Sprite("HorizonGlow", root, "ui_glow", UITheme.Violet.WithAlpha(0.22f));
+            Place(glow.rectTransform, Center, new Vector2(160, -80), new Vector2(2200, 560));
+            var floor = Rect("Floor", root).gameObject.AddComponent<RawImage>();
+            floor.texture = UIArtGenerator.LoadTexture("ui_grid");
+            floor.color = UITheme.Violet.WithAlpha(0.16f);
+            floor.raycastTarget = false;
+            SetRect(floor.rectTransform, BottomLeft, BottomRight, Bottom, new Vector2(0, 0), new Vector2(800, 300));
+            floor.uvRect = new Rect(0, 0, 2720f / 120f, 300f / 60f);
+            return root;
         }
 
         public static Color Hex(string hex) => UITheme.Hex(hex);

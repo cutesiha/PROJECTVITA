@@ -54,7 +54,7 @@ namespace ProjectVita.Menus
             this.mode = mode;
             this.inGame = inGame;
             saveThumbnail = thumbnail;
-            eyebrowText.text = mode == Mode.Save ? "WRITE TO ARCHIVE" : "READ FROM ARCHIVE";
+            eyebrowText.text = mode == Mode.Save ? "저장할 칸을 고른다 · 자동 저장 칸은 덮어쓸 수 없다" : "불러올 기록을 고른다";
             titleText.text = mode == Mode.Save ? ConfirmDialog.WindowTitle("SAVE", "저장") : ConfirmDialog.WindowTitle("LOAD", "불러오기");
             Build();
             panel.Show();
@@ -102,14 +102,14 @@ namespace ProjectVita.Menus
             if (mode == Mode.Save)
             {
                 if (SaveSystem.Exists(slot) && confirm != null)
-                    confirm.Show("CONFIRM", "OVERWRITE", "덮어쓰기", $"슬롯 {slot:00}의 기록을 <b>덮어씁니다</b>.", "덮어쓰기", false, () => DoSave(slot));
+                    confirm.Show("", "OVERWRITE", "덮어쓰기", $"슬롯 {slot:00}의 기록을 <b>덮어씁니다</b>.", "덮어쓰기", false, () => DoSave(slot));
                 else
                     DoSave(slot);
             }
             else
             {
                 if (inGame && confirm != null)
-                    confirm.Show("CONFIRM", "LOAD", "불러오기", "이 기록을 불러옵니다.\n지금 진행은 <b>저장되지 않습니다</b>.", "불러오기", false, () => DoLoad(slot));
+                    confirm.Show("", "LOAD", "불러오기", "이 기록을 불러옵니다.\n지금 진행은 <b>저장되지 않습니다</b>.", "불러오기", false, () => DoLoad(slot));
                 else
                     DoLoad(slot);
             }

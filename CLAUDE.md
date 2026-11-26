@@ -29,7 +29,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 커밋 전 Dynamic 폰트 비우기 | `Tools > Project Vita > Dynamic 폰트 비우기 (커밋 전)` |
 | 씬 생성 (Yarn Project, 리소스 목록, CSV 임포트, 씬 4개, 빌드 씬) | `Tools > Project Vita > 씬 생성 (Title, Story, Exploration, Battle)`. **씬 4개를 지우고 처음부터 다시 만든다. 사용자가 Unity에서 직접 고친 내용이 전부 사라지므로, 사용자가 요청할 때만 실행한다.** 씬의 기준은 이제 씬 파일 자체다 (`Scripts/Editor/DialogueSetup.cs`는 처음 만들 때 쓴 생성기) |
 | 리소스 목록 갱신 | 자동 (Art, Audio 폴더나 `Characters.csv`가 바뀌면 `Resources/AssetCatalog.asset`이 저절로 갱신됨). 수동: `Tools > Project Vita > 리소스 목록 갱신` |
-| 임시 그림과 소리 만들기 | `Tools > Project Vita > 임시 그림과 소리 만들기`. 목록은 `Scripts/Editor/PlaceholderArt.cs`. **이미 있는 파일은 건너뛴다** (최종 아트를 덮어쓰지 않음) |
+| 임시 그림과 소리 만들기 | `Tools > Project Vita > 임시 그림과 소리 만들기`. 목록은 `Scripts/Editor/PlaceholderArt.cs`. **이미 있는 파일은 건너뛴다** (최종 아트를 덮어쓰지 않음). 임시 그림의 모양을 바꾼 뒤에는 `임시 그림 다시 그리기`: 왼쪽 아래 첫 픽셀이 표식 색(86,73,84)인 파일(=이 도구가 그린 임시 그림)만 다시 그린다 |
 | 임시 UI 그림 만들기 | `Tools > Project Vita > 임시 UI 그림 만들기` (씬 생성이 먼저 부른다). `Art/UI/*.png`(깎인 패널 9-slice, 아이콘, 육각형, 스캔라인 등, 흰색)와 UI 폰트 에셋. 이미 있는 파일은 건너뛴다. 두부님 UI 아트는 같은 파일 이름으로 덮어쓴다 |
 | 에피소드 표 검사 | `Tools > Project Vita > 에피소드 표 검사` (start_node 노드 존재, next_episode, 씬 등록 확인) |
 | 대사 플레이 | `Title` 씬에서 Play → `처음부터` (표의 첫 에피소드) 또는 오른쪽 `에피소드 선택 (개발용)`. `Story` 씬을 바로 Play하면 `StoryDirector.fallbackEpisodeId` (비면 첫 에피소드) |
@@ -86,6 +86,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   | `<<title>>` | - | 타이틀로 |
 
   - 캐릭터는 id(`Protagonist`)나 Yarn 화자 이름(`주인공`) 둘 다 된다. 표정, 배경, 소리 이름은 파일 이름이다.
+  - 줄 태그 `#cutin`: 그 줄을 컷인(기울어진 보라 띠 + 큰 대사 + 얼굴)으로 먼저 보여 주고 대사창에 띄운다. 얼굴 = 캐릭터의 `cutin` 표정(`Art/Characters/{id}/{id}_cutin.png`), 없으면 실루엣. 화자 이름이 `?`로 시작하면 눈을 검열 바로 가린다. 스킵 중에는 건너뛴다.
   - 등록되지 않은 명령은 Yarn이 일반 로그만 남기므로, `StoryPresenter.RunCommand`가 경고를 띄운다.
 - 작가 가이드는 `Docs/`에 있다 `(TBD)`. 문법이 바뀌면 같이 고친다.
 - **Yarn 함정**
@@ -108,13 +109,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - `SaveSystem`: 자동 저장(슬롯 0. 노드에 들어갈 때마다, 탐색은 장소에 들어갈 때, 지도, 조사 후)과 수동 슬롯 1~7(썸네일 PNG). 에피소드, 노드(또는 장소), 변수, 무대, BGM을 저장한다. 수동 저장은 마지막 자동 저장 시점(`LastSnapshot`)을 복사하므로, **불러오면 그 노드(장소)의 처음부터** 시작한다. 전투 중에는 저장할 수 없다.
   - `EpisodeFlow.Resume(save)`: 이어하기, 슬롯 불러오기, 핫리로드가 모두 이 함수로 들어온다 (변수, 대사 기록, 스킵 초기화 후 씬 로드).
   - `DevOverlay`: 에피소드, 노드, 최근 명령을 왼쪽 위에 표시한다. F1로 숨기고, 메뉴가 열려 있으면 저절로 숨는다(썸네일에도 안 찍힘). F5는 지금 노드 다시 시작. Development Build가 아니면 꺼진다.
-- **UI** (`ui` 브랜치, 2026-11-18. 다른 AI가 만든 HTML 시안 `dystopia-vn-ui.html`을 옮긴 임시 UI. 디스토피아 톤: 짙은 검정, 페리윙클 테두리, 시안 강조, 앰버 경고, 모노 라벨, CRT 스캔라인)
-  - 배치와 값은 씬에서 사용자가 직접 조정한다. 색은 `Runtime/UI/UITheme`(코드 상수), 처음 생성할 때 쓴 부품은 `Editor/UIKit`(깎인 패널, 버튼, 아이콘 버튼, 창, 슬라이더, 스위치, 화면 효과)과 `Editor/DialogueSetup`. 그림은 `Art/UI`(`Editor/UIArtGenerator`가 만든다).
-  - 폰트: 한글은 에이투지체 (본문 Medium = TMP 기본, 이름/제목 Bold = `UIKit.Text(..., bold: true)`), 영문 라벨 IBM Plex Mono(`UIKit.Mono`, 섞인 한글은 Medium), 제목 Michroma(`UIKit.Display`, 섞인 한글은 Bold). 창 제목 "SETTINGS 설정"은 `ConfirmDialog.WindowTitle`.
-  - 실행 중 부품(`Runtime/UI/`): `UIPanelAnim`(창 열기/닫기: 바탕 페이드 + 창이 올라오며 커짐 + 자식 차례로 페이드), `UIHoverFx`(마우스 올림: 나타나기, 밀리기, 색, 테두리, 자간), `UIToggleSwitch`, `ConfirmDialog`(예/아니오, 씬마다 하나), `UIToast`(아래 알림), `ScreenFx`(스캔라인, 노이즈, 비네트, 육각형, 먼지), `HudPanel`(왼쪽 위 REC + 에피소드). 메뉴는 일시정지 중에 열리므로 애니메이션은 모두 실제 시간(`UIAnim.Run`).
-  - 대사창: 아래에서 올라오고 끝나면 내려간다. 이름표 = [식별 칩] + 육각 점 + 이름 (칩은 `Characters.csv`의 `name_tag`가 있을 때만), 왼쪽 막대는 화자 색, LOG 번호, 타이핑 커서, CLICK ▸. 오른쪽 위 AUTO/SKIP/LOG(대사 중에만)/MENU.
+- **UI** (`ui` 브랜치, 2026-11-22 무드 시안으로 전면 교체. 기준 = `Docs/Dev/UI_Mood/vita_mood.html`, 브라우저로 열면 움직임까지 보인다. 1920x1080 좌표가 Unity와 같다)
+  - 방향 (사용자, 비디님 확정): 사이버펑크 HUD + 약간 페르소나 느낌. **두 겹 규칙**: 평소(HUD, 대사창, HP, 분석 창)는 얇은 선과 작은 모노 라벨로 조용하게, 결정과 클라이맥스(메뉴 커서, 선택지, 에피소드 카드, 컷인, ENGAGE, 라운드, 결과)만 굵고 기울어진 판(+ 딱딱한 그림자)으로. **검열 바 모티프**(페르소나의 오려 붙인 글자 대신): 메뉴 커서, 화면 전환, 고르지 않은 선택지, 쓰러진 적 이름, 정체불명 화자의 눈.
+  - 색 = "보라 1 울트라바이올렛" (`Runtime/UI/UITheme`): 진한 보라 `Deep` = 판/커서, 푸른 보라 `Violet` = 선/강조/그림자, 라벤더 `Lav` = 작은 라벨, 파랑 `Blue` = 아군 정보/정체불명 화자, 흰색 = 적(뒤집힌 색)과 큰 글자, `Alert`(분홍빨강) = 피해 숫자/피격/REC에만. 옛 이름(Cyan, Amber, Periwinkle, Danger)은 새 색의 별칭이다. 주인공 이름표 색 #7B5CFF, ??? #3FA7FF.
+  - 부품: 생성은 `Editor/UIKit`(`Slab` 기울어진 판 = UISkew + Outline + Shadow, `FramePanel` 얇은 테두리 판, `Tape` 경고 테이프, `Halftone`, `Barcode`, `Stamp` 도장, `Chip`, `Brackets` 꺾쇠, `ShadowText` 그림자 글자, `MoodBackdrop` 그림이 없을 때의 보라 배경)과 `Editor/DialogueSetup`. 그림은 `Art/UI`(`UIArtGenerator`: 하프톤, 줄무늬, 바코드, 테두리, 빛, 실루엣 `ui_sil_stand`/`ui_sil_bust`/`ui_construct`, 타이틀 키 비주얼 자리 `title_kv`).
+  - 실행 중 부품(`Runtime/UI/`): `UIHoverFx`(마우스 올림: 나타나기, 밀리기, 색, 테두리, 자간 + **sweep**(왼쪽부터 차오르는 판) + **shadows**(판 그림자) + `SetForced`(선택 고정)), `UIFx`(Scramble 해독, StampIn 도장, Shake, Redacted 검열 바 = TMP mark), `UIGlitch`(파랑/보라 복사본이 띠 단위로 어긋남, interval이면 자동), `UITextShadow`, `CutInPresenter`(대사 `#cutin`과 전투 스킬이 같이 씀), `UIPanelAnim`, `UIToggleSwitch`, `ConfirmDialog`, `UIToast`, `ScreenFx`(스캔라인, 노이즈, 비네트), `HudPanel`(REC + "EP.00 // 에피소드" + "LOC ████ — 배경 이름"). 애니메이션은 모두 실제 시간(`UIAnim.Run`).
+  - **"AI 티" 안 나게 (2026-11-22 다듬기, 사용자 요청)**: 뜻 없는 SF 장식(2진수, 바코드, 시계, 코드 번호, ACCESSING FILE 같은 영문 머리글, 줄 번호 LOG 000)은 두지 않는다. 화면 글자는 한국어로 쓸모 있는 정보만(최근 저장, 상대 이름, 조작 키, 아군 생존 수). 안쪽 id(ALLY_A, 스킬 id, 장소 id)는 `Debug.isDebugBuild`일 때만 보인다. 한국어 글자는 한국어 폰트(`K.Text`)로, 자간 0~6 (모노 폰트에 한국어를 넣으면 자간이 벌어진다). 영문 모노 라벨은 자간을 시안의 절반(`K.Mono`가 자동). 창 제목은 굵은 한국어 + 작은 영문 꼬리표(`ConfirmDialog.WindowTitle`). 같은 뜻을 한국어와 영어로 두 번 쓰지 않는다(설정 줄, 일시정지 항목의 영문 부제 뺌).
+  - 화면 전환(`Core/ScreenFader`): 기울어진 검열 바 7줄이 왼쪽부터 덮고 오른쪽으로 걷힌다 (글자 없음). 코드로 만드는 오브젝트라 모양은 파일 안 상수에서 고친다.
+  - 타이틀(`Menus/TitleMenu`): 판이 미끄러져 들어오고 → 키 비주얼 → 로고 해독(VITA, 6초마다 글리치) → 메뉴가 차례로 → 검열 바 커서(마우스, ↑↓, Enter)와 도장. 왼쪽 아래 조작 안내, 오른쪽 아래 최근 기록(자동 저장의 에피소드 · 장소, 시각). 개발용 에피소드 목록은 오른쪽 위 `DEV` 버튼으로 연다 (Esc 닫기). 장식(시계, 2진수, 동기화 막대, `TitleDecor`)은 지웠다. 키 비주얼 일러스트가 오면 `Art/UI/title_kv.png`를 덮어쓰고 `TitleCanvas/Intro/KeyVisual/Body` 색을 흰색으로, Rim은 끄거나 둔다.
+  - 대사창: 얇은 테두리 판(평소 겹). 이름표 = 기울어진 진한 보라 판 + [칩] + 굵은 이름, 판 그림자 = 화자 색, 화자가 바뀌면 미끄러져 들어온다. ???(이름이 ?로 시작)는 밝은 판 + 검은 글자. 오른쪽 위 AUTO/SKIP/LOG/MENU, 오른쪽 아래 ▸(다음).
+  - 선택지(`Story/ChoiceOptionView`): 오른쪽이 어두워지고 뒤판이 깔린 뒤 선택지가 날아든다. 고르면 흰 판 + SELECTED, 나머지는 REDACTED. `StoryPresenter.choiceResultTime`(0.65초) 동안 보여 준다.
+  - 에피소드 카드(`Story/EpisodeTitleCard`): 에피소드를 처음 시작할 때만(이어하기, 전투 복귀, 핫리로드 제외). EPISODE {행 번호} + display_name + CLASSIFIED 도장 → 검열 바로 덮으며 사라짐. 끄려면 `showOnEpisodeStart`.
   - 설정: 텍스트 속도, 오토 속도, 읽은 대사만 스킵, 스캔라인, 노이즈, 화면 흔들림(끄면 `<<shake>>`와 전투 흔들림 없음), 전체 화면, BGM, 효과음.
-  - 시안의 HUD 중 신호/배터리 수치는 세계관 설정이 필요해서 뺐다 (비디님 확인 후). 창 위의 영문 문구(SIGNAL INTERRUPTED 등)는 시안 그대로의 임시 문구다.
+  - 시안의 HUD 중 신호/배터리 수치는 세계관 설정이 필요해서 뺐다. 검열 바 모티프는 임시이고 세계관 단어는 쓰지 않았다.
+  - 씬은 2026-11-22에 씬 생성 메뉴 대신 **제자리 수정**(MCP)으로 바꿨다. 생성기 코드(DialogueSetup, UIKit, ExplorationUIBuilder)도 같은 모양으로 고쳐 두었다.
 - **편의 기능** (4-7, `Scripts/Runtime/Story/`, `Menus/`)
   - `DialogueModes`: 오토(A, 설정의 오토 속도), 스킵(Tab, **읽은 대사만**. 처음 보는 대사, 선택지, 대화 끝, 씬 전환에서 멈춤), 빨리감기(Ctrl 누르는 동안, 안 읽은 대사도. 선택지에서 멈춤). 스킵 중에는 `GamePause.SetSpeed(6)`으로 트윈과 `<<wait>>`도 빨라진다. 오토는 씬이 바뀌어도 유지, 타이틀에서 꺼짐.
   - `ReadLines`: 읽은 줄 = Yarn 줄 id + 본문 해시. 작가가 대사를 고치면 그 줄은 다시 "안 읽음"이 된다. 게임 전체에 하나 (`read_lines.json`).
@@ -137,11 +145,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - enter_node는 처음 들어갈 때 한 번만. once 오브젝트는 조사 후 사라짐. encounter_id가 있으면 대사 뒤 [전투 시작] 버튼(또는 Enter)을 눌러 전투.
   - 에피소드의 unity_scene이 Exploration이면 start_node를 먼저 실행하고 지도를 보여 준다. 나갈 때는 대사에서 `<<episode>>`, `<<explore>>`, `<<battle>>`, `<<title>>`.
   - 화면 (`ui` 브랜치, 다른 AI의 시안 `explore-b-click.html`):
-    - 마커: `ExplorationHotspot`. CSV area 가운데에 육각형 + 마름모 + 맥동 테두리를 두고, 마우스를 올리면 이름표가 나온다. 상태는 보통(시안), 위험(encounter_id가 있음, 앰버), 조사함(흐림) 세 가지.
-    - 지도: `ExplorationMapPanel`. 장소 화면 위에 창으로 뜬다 (MAP 버튼, M, 일시정지 메뉴의 "지도". Esc나 X로 닫음). 노드(`ExplorationMapNode`)는 씬의 `ExplorationMap/Window/Body/Board/Nodes`에 장소마다 미리 놓여 있고 `locationId`로 이어진다. **위치는 씬에서 끌어서 옮긴다.** 새 장소는 노드를 복제해서 locationId를 적는다 (안 놓으면 자동 배치). 지금 장소(HERE)에서 다른 장소로 점선이 뻗는다. 안 가 본 곳은 NEW.
+    - 마커: `ExplorationHotspot`. CSV area 가운데에 육각형 + 마름모 + 맥동 테두리를 두고, 마우스를 올리면 이름표(한국어)가 나온다. 상태는 보통(보라/라벤더), 위험(encounter_id가 있음, 분홍빨강), 조사함(흐림) 세 가지. 탐색 화면은 무드 시안에 없어서 공용 부품과 두 겹 규칙으로 맞췄다.
+    - 지도: `ExplorationMapPanel`. 장소 화면 위에 창으로 뜬다 (MAP 버튼, M, 일시정지 메뉴의 "지도". Esc나 X로 닫음). 노드(`ExplorationMapNode`)는 씬의 `ExplorationMap/Window/Body/Board/Nodes`에 장소마다 미리 놓여 있고 `locationId`로 이어진다. **위치는 씬에서 끌어서 옮긴다.** 새 장소는 노드를 복제해서 locationId를 적는다 (안 놓으면 자동 배치). 지금 장소("현재 위치")에서 다른 장소로 점선이 뻗는다. 안 가 본 곳은 NEW. 노드 아래 영문 id는 개발 빌드에서만.
     - 이동: `ExplorationTravelFx` (어두워짐 + "이동 중 — 장소" + 막대, 어두운 동안 배경 교체) → "도착" 알림.
-    - `ExplorationCallouts`: 조사하는 동안 대사창 오른쪽 위에 [SCAN] 이름(위험이면 [WARNING]), 전투가 있는 대상이면 대사 뒤 ENEMY ENGAGED [▸ 전투 시작].
-    - HUD 둘째 줄은 "에피소드 // 장소" (`HudPanel.SetLocation`). 왼쪽 아래 조작 안내.
+    - `ExplorationCallouts`: 조사하는 동안 대사창 오른쪽 위에 [조사] 이름(위험이면 [경고]), 전투가 있는 대상이면 대사 뒤 "적과 마주쳤다" + 흰 기울어진 판 [▸ 전투 시작](분홍 그림자, 마우스를 올리면 진한 보라 판이 차오름). 이 부분만 다시 만들려면 `ExplorationUIBuilder.RebuildCallouts()`.
+    - HUD 둘째 줄은 "에피소드 // 장소" (`HudPanel.SetLocation`). 왼쪽 아래 조작 안내 ("클릭 조사 · M 지도").
     - 시안과 다른 점: 조사 결과는 팝업 대신 대사창에 나온다 (캐릭터, 선택지, 연출 명령을 그대로 쓰려고). 자원 바(물, 식량, 부품, 데이터)와 이동 비용, 잠긴 장소 표시는 기획이 없어서 뺐다. 시안의 세계관 단어(먼지세계 등)는 쓰지 않았다.
     - 처음 만든 코드는 `Editor/ExplorationUIBuilder` (`ApplyToExplorationScene`은 기존 씬에서 탐색 UI만 다시 만든다. 손으로 고친 탐색 UI가 사라지므로 요청할 때만).
   - 세이브: 장소에 들어갈 때와 조사 후 (scene=Exploration, location). 이어하기는 그 장소로.
@@ -152,8 +160,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - 효과 문법: `Damage(power)` `FixedDamage(n)` `PercentDamage(n)` `Heal(n%)` `ApplyStatus(id,턴,확률%)` `RemoveStatus(id)` `ModifyStat(stat,단계)` `ChangeGauge(id,양)` `SkipTurn()`을 `;`로 잇는다. 앞에 `self:`(사용자), `other:`(OnHit의 공격자). 쉼표가 있으니 CSV 칸을 따옴표로 감싼다.
   - 스킬 비용 = 게이지(`cost_kind`), 게이지 처음 값은 같은 이름의 스탯. 상태이상 트리거: turn_start, turn_end, on_hit, on_act.
   - `BattleController` + `BattleUnitView`: 이벤트를 순서대로 재생한다. 스킬은 클릭 또는 숫자 키, 대상은 클릭, 오른쪽 클릭이나 뒤로 버튼으로 취소. 개발 빌드에 자동 전투 버튼.
-  - 화면 (`ui` 브랜치, 다른 AI의 시안 `battle.html`을 3 대 3 뼈대에 맞게 옮김. **전투 기획 전의 UI 틀이라 규칙이 오면 바뀔 수 있다**): 위 = HUD + ROUND/조우 칩, 행동 순서 줄(속도순, 지금 행동 강조), LOG/MENU. 가운데 = 적 카드(그림 큼), 아군 카드. 아래 = 전투 기록 한 줄 + 명령 창(스킬 카드 4칸: 타입 칩, 이름, 설명, 비용, 숫자 키 / 능력치, 전투 기록, 뒤로, 자동 / 행동 중에는 COMMAND LOCK 덮개).
-  - 연출: 시작 배너(ENGAGE)와 카드 등장, 라운드 배너, 돌진, 피격(그림 흰 번쩍임 + 카드 붉은 기 + 밀려남 + 데미지 숫자 튀어오름), HP 붉은 잔상이 늦게 따라옴, 세게 맞으면 화면 흔들림 + 경직, 치명타 흰 플래시, 아군 피격 시 화면 가장자리 붉게, CRITICAL/WEAK POINT/RESISTED, 쓰러짐(바래며 가라앉음), 결과 창(VICTORY/DEFEAT, 라운드, 준 피해, 남은 HP).
+  - 화면 (무드 시안. **전투 기획 전의 UI 틀이라 규칙이 오면 바뀔 수 있다**): 위 = HUD + ROUND/조우 칩, 가운데 행동 순서 줄(기울어진 칩, 아군 어두운 판 / 적 흰 테두리, 지금 행동은 꽉 찬 판), LOG/MENU. 왼쪽 = 적 분석 창(`BattleScanPanel`: TYPE/WEAK/RESIST/HP, 카드에 마우스를 올리면 바뀜), 아군 카드 세로(얼굴, 파란 HP, 게이지 마름모, 행동 중이면 오른쪽으로 나오고 ACTIVE 탭). 가운데 위 = 적 카드(큰 그림 칸, 흰 이름판, 흰 HP). 아래 오른쪽 = 전투 기록 한 줄 + 명령 창(기울어진 스킬 카드 4칸: 숫자 키, 타입 칩, 비용 마름모, 이름, 설명 / 능력치, 전투 기록, 뒤로, 자동 / COMMAND LOCK 덮개).
+  - 연출: ENGAGE 배너(`BattleBanners`: 경고 테이프 두 줄 + 흰 판 + 글리치 → 브라운관 꺼지듯 접힘)와 카드 등장, ROUND 배너, 아군 스킬 컷인(`cutInRule`: 비용이 있거나 위력 60 이상), 돌진, 피격(흰 번쩍임 + 흔들림 + 피해 숫자 = 흰 글자 + 분홍 그림자), HP 붉은 잔상, 세게 맞으면 흔들림 + 경직 + 보라 가장자리, 아군 피격 시 분홍 가장자리, 판 태그(CRITICAL/WEAK POINT/RESISTED/STAT ▲), 쓰러지면 이름판이 NEUTRALIZED 검열 바로 덮임, 대상 고르기 중 꺾쇠 + TARGET + 아래 안내, 결과 창(기울어진 보라 판, VICTORY/DEFEAT 해독 + 글리치, ROUNDS/DAMAGE DEALT/PARTY HP).
   - `BattleStatusPanel`(능력치 창): 카드 클릭(또는 오른쪽 클릭), 능력치 버튼, I 키. 능력치 줄은 `Battle_Stat.csv`의 행마다 만들어진다 (기본값 → 지금 값, 단계, 전체 유닛 최고값 기준 막대). 상태이상, 상성(약점/내성, `Battle_TypeChart.csv`), 스킬.
   - `BattleLog`: 전투 기록. 대사 기록 창(`BacklogPanel`, `battleSource`)을 그대로 쓴다. 스킬 타입 색(보조/무속성/속성)은 임시라 기획이 오면 데이터로 뺀다.
   - 패배 처리 `lose_rule`: gameover(타이틀로), retry(다시), continue(lose_node). 전투 그림: `Art/Battle/{portrait_id}.png`, 없으면 같은 id 캐릭터의 기본 표정.
@@ -179,7 +187,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **새 .yarn 파일은 Yarn Project에 저절로 안 들어간다** (Yarn Spinner 3.3.2. 기존 파일 수정은 반영됨). `Editor/YarnProjectAutoRefresh.cs`가 Dialogue 폴더의 .yarn 추가/삭제/이동 때 프로젝트를 다시 임포트한다.
 - ScriptableObject 클래스는 **클래스 이름과 같은 파일**에 둔다. 다른 파일에 있으면 에셋이 스크립트를 잃는다 (`m_Script: {fileID: 0}`).
 - `EditorApplication.delayCall`은 에디터에 포커스가 없으면 돌지 않을 때가 있다. 리소스 목록과 CSV 자동 갱신은 Unity로 돌아오면 돈다. 꼭 바로 해야 하는 것은 후처리기 안에서 직접 한다.
-- UI는 선형 색공간에서 섞인다. **밝은 반투명(선, 강조, 노이즈)은 브라우저보다 훨씬 진하게, 어두운 반투명 판은 훨씬 비쳐 보인다.** HTML/CSS 값을 옮길 때 판은 알파 0.98 이상, 선과 강조는 절반쯤으로, 노이즈는 흰색 대신 검은색으로 쓴다 (`UITheme` 참고). 자식 Image는 항상 부모 위에 그려지니, 카드 테두리는 `Outline` 효과나 테두리 그림으로 만든다.
+- UI는 선형 색공간에서 섞인다. **밝은 반투명(선, 강조, 노이즈)은 브라우저보다 훨씬 진하게, 어두운 반투명 판은 훨씬 비쳐 보인다.** HTML/CSS 값을 옮길 때 판은 알파 0.98 이상, 선과 강조는 절반쯤으로, 노이즈는 흰색 대신 검은색으로 쓴다 (`UITheme` 참고). **겹쳐 뜨는 창의 바탕은 알파 1** (0.99여도 어두운 판 위에서는 뒤 창의 글자가 비친다. `UITheme.Panel2`). 자식 Image는 항상 부모 위에 그려지니, 카드 테두리는 `Outline` 효과나 테두리 그림으로 만든다.
+- **HTML 시안을 옮길 때**: CSS `rotate(14deg)`는 시계 방향이라 Unity에서는 `-14`도다. CSS `skewX(-14deg)`(위가 오른쪽)는 `UISkew` 양수 = `UIKit.SkewFor(높이, 14)` px. `box-shadow` 딱딱한 그림자는 uGUI `Shadow`(effectDistance (x, -y)), 판 테두리는 `Outline`. 효과 순서는 컴포넌트 순서라 UISkew → Outline → Shadow로 붙인다.
+- 기울어진(회전한) 판 안을 자를 때는 `RectMask2D`가 아니라 `Mask`를 쓴다. RectMask2D는 축에 맞는 사각형으로만 자른다 (컷인 띠).
+- 움직이는 판을 레이아웃 그룹 안에 둘 때는 투명한 누름 판(레이아웃 자리, Button)을 두고 그 첫 자식(Slab)을 움직인다 (선택지, 스킬 카드). 누름 판 자체를 움직이면 마우스가 들락거리며 깜빡인다.
 - uGUI `Slider`는 Fill과 Handle을 부모(FillArea, HandleArea) 높이에 맞춰 늘린다. 얇은 막대는 부모 높이를 막대 두께로, 손잡이는 부모 높이를 0으로 둔다 (`UIKit.Slider`).
 - 레이아웃 그룹 안의 자식은 위치를 애니메이션하면 레이아웃과 싸운다. 차례로 나타나기는 CanvasGroup 알파만 바꾸고, 움직임은 레이아웃 밖의 자식(Content 등)에 준다. 카드를 흐리게 하는 알파도 등장 애니메이션과 겹치지 않게 안쪽 CanvasGroup에 둔다.
 - **Yarn 명령의 float 기본값**: Yarn Spinner 3.3.2 소스 제너레이터가 `float time = 0.6f`를 `0.6`(double)로 옮겨 써서 컴파일 에러가 난다. 소수 기본값은 `-1`(`StoryCommands.Auto`)로 두고 메서드 안에서 바꾼다. 정수 기본값은 괜찮다.

@@ -31,18 +31,19 @@ namespace ProjectVita.Exploration
         [SerializeField] Image labelLine;
 
         [Header("색 (선형 색공간이라 반투명 값은 작게 둔다)")]
-        [SerializeField] Color ringColor = new Color(0.48f, 0.51f, 0.65f, 0.06f);
-        [SerializeField] Color ringHoverColor = new Color(0.30f, 0.72f, 1f, 0.12f);
-        [SerializeField] Color iconColor = new Color(0.60f, 0.64f, 0.78f);
-        [SerializeField] Color pulseColor = new Color(0.30f, 0.72f, 1f, 0.35f);
-        [SerializeField] Color glowColor = new Color(0.30f, 0.72f, 1f, 0.16f);
-        [SerializeField] Color labelColor = new Color(0.60f, 0.64f, 0.78f);
-        [SerializeField] Color labelLineColor = new Color(0.48f, 0.51f, 0.65f, 0.10f);
+        // 무드 시안 팔레트: 보통 = 푸른 보라와 라벤더, 위험 = 분홍빨강, 조사함 = 흐린 보라
+        [SerializeField] Color ringColor = new Color(0.48f, 0.36f, 1f, 0.08f);
+        [SerializeField] Color ringHoverColor = new Color(0.48f, 0.36f, 1f, 0.2f);
+        [SerializeField] Color iconColor = new Color(0.80f, 0.75f, 1f);
+        [SerializeField] Color pulseColor = new Color(0.48f, 0.36f, 1f, 0.45f);
+        [SerializeField] Color glowColor = new Color(0.48f, 0.36f, 1f, 0.2f);
+        [SerializeField] Color labelColor = new Color(0.80f, 0.75f, 1f);
+        [SerializeField] Color labelLineColor = new Color(0.48f, 0.36f, 1f, 0.14f);
         [Tooltip("위험(전투가 있는 대상)의 강조 색")]
-        [SerializeField] Color dangerColor = new Color(0.91f, 0.53f, 0.23f);
+        [SerializeField] Color dangerColor = new Color(1f, 0.30f, 0.49f);
         [Tooltip("조사한 대상의 마름모와 이름 색")]
-        [SerializeField] Color doneColor = new Color(0.35f, 0.38f, 0.48f);
-        [SerializeField] Color devAreaColor = new Color(0.48f, 0.51f, 0.65f, 0.015f);
+        [SerializeField] Color doneColor = new Color(0.30f, 0.27f, 0.41f);
+        [SerializeField] Color devAreaColor = new Color(0.48f, 0.36f, 1f, 0.02f);
 
         [Header("움직임")]
         [Tooltip("맥동 한 번의 길이 (초)")]

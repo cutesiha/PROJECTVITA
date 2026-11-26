@@ -26,19 +26,20 @@ namespace ProjectVita.Exploration
         [SerializeField] Image badgeIcon;
 
         [Header("색 (선형 색공간이라 반투명 값은 작게 둔다)")]
-        [SerializeField] Color fillColor = new Color(0.48f, 0.51f, 0.65f, 0.10f);
-        [SerializeField] Color lineColor = new Color(0.48f, 0.51f, 0.65f, 0.38f);
-        [SerializeField] Color hoverFillColor = new Color(0.48f, 0.51f, 0.65f, 0.20f);
-        [SerializeField] Color hoverLineColor = new Color(0.60f, 0.64f, 0.78f, 1f);
-        [SerializeField] Color currentFillColor = new Color(0.30f, 0.72f, 1f, 0.10f);
-        [SerializeField] Color currentLineColor = new Color(0.30f, 0.72f, 1f, 1f);
-        [SerializeField] Color nameColor = new Color(0.79f, 0.80f, 0.84f);
-        [SerializeField] Color nameHoverColor = new Color(0.93f, 0.94f, 0.96f);
-        [SerializeField] Color currentNameColor = new Color(0.30f, 0.72f, 1f);
-        [SerializeField] Color subColor = new Color(0.42f, 0.45f, 0.53f);
-        [SerializeField] Color hereColor = new Color(0.91f, 0.53f, 0.23f);
-        [SerializeField] Color newColor = new Color(0.30f, 0.72f, 1f);
-        [SerializeField] string hereLabel = "HERE";
+        // 무드 시안 팔레트: 지금 장소 = 진한 보라 판 + 흰 이름, NEW = 파랑
+        [SerializeField] Color fillColor = new Color(0.48f, 0.36f, 1f, 0.10f);
+        [SerializeField] Color lineColor = new Color(0.48f, 0.36f, 1f, 0.38f);
+        [SerializeField] Color hoverFillColor = new Color(0.48f, 0.36f, 1f, 0.22f);
+        [SerializeField] Color hoverLineColor = new Color(0.80f, 0.75f, 1f, 1f);
+        [SerializeField] Color currentFillColor = new Color(0.23f, 0.09f, 0.50f, 0.85f);
+        [SerializeField] Color currentLineColor = new Color(0.48f, 0.36f, 1f, 1f);
+        [SerializeField] Color nameColor = new Color(0.86f, 0.84f, 0.95f);
+        [SerializeField] Color nameHoverColor = new Color(0.96f, 0.95f, 1f);
+        [SerializeField] Color currentNameColor = new Color(0.96f, 0.95f, 1f);
+        [SerializeField] Color subColor = new Color(0.55f, 0.52f, 0.67f);
+        [SerializeField] Color hereColor = new Color(0.80f, 0.75f, 1f);
+        [SerializeField] Color newColor = new Color(0.25f, 0.65f, 1f);
+        [SerializeField] string hereLabel = "현재 위치";
         [SerializeField] string newLabel = "NEW";
         [SerializeField] float hoverTime = 0.2f;
 
@@ -62,7 +63,8 @@ namespace ProjectVita.Exploration
             onPick = pick;
             name = "Node_" + loc.id;
             if (nameText != null) nameText.text = loc.displayName;
-            if (subText != null) subText.text = loc.id.Replace('_', ' ').ToUpperInvariant();
+            // 영문 id는 개발 빌드에서만 (출시 화면에는 이름만)
+            if (subText != null) subText.text = Debug.isDebugBuild ? loc.id.Replace('_', ' ').ToUpperInvariant() : "";
             if (badge != null)
             {
                 badge.text = current ? hereLabel : visited ? "" : newLabel;

@@ -23,8 +23,8 @@ namespace ProjectVita.Exploration
         [SerializeField] Button closeButton;
 
         [Header("선")]
-        [SerializeField] Color lineColor = new Color(0.48f, 0.51f, 0.65f, 0.26f);
-        [SerializeField] Color lineActiveColor = new Color(0.30f, 0.72f, 1f, 0.55f);
+        [SerializeField] Color lineColor = new Color(0.48f, 0.36f, 1f, 0.26f);
+        [SerializeField] Color lineActiveColor = new Color(0.80f, 0.75f, 1f, 0.6f);
         [Tooltip("점선 한 마디(선 + 빈칸)의 길이 (px)")]
         [SerializeField] float dashPeriod = 18f;
         [Tooltip("선이 육각형 안으로 들어가지 않게 양 끝에서 비우는 길이 (px)")]

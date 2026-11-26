@@ -10,8 +10,8 @@ namespace ProjectVita.Exploration
 {
     /// <summary>
     /// 대사창 위에 뜨는 탐색 표시 두 가지 (임시 UI 시안의 조사 창 머리와 전투 시작 버튼을 대사창에 맞게 옮긴 것).
-    /// - 조사 머리표: 조사하는 동안 [SCAN] 이름. 전투가 있는 대상이면 [WARNING]과 붉은 테두리.
-    /// - 전투 시작: 전투가 있는 대상의 대사가 끝나면 ENEMY ENGAGED + [▸ 전투 시작]. 누르거나 Enter를 치면 전투로 간다.
+    /// - 조사 머리표: 조사하는 동안 [조사] 이름. 전투가 있는 대상이면 [경고]와 붉은 테두리.
+    /// - 전투 시작: 전투가 있는 대상의 대사가 끝나면 "적과 마주쳤다" + 흰 판 [▸ 전투 시작]. 누르거나 Enter를 치면 전투로 간다.
     /// 오브젝트는 켜 둔 채로 알파만 바꾼다.
     /// </summary>
     public sealed class ExplorationCallouts : MonoBehaviour
@@ -21,12 +21,12 @@ namespace ProjectVita.Exploration
         [SerializeField] TMP_Text scanEyebrow;
         [SerializeField] TMP_Text scanName;
         [SerializeField] Image scanLine;
-        [SerializeField] string scanLabel = "SCAN";
-        [SerializeField] string warningLabel = "WARNING";
-        [SerializeField] Color scanColor = new Color(0.91f, 0.53f, 0.23f);
-        [SerializeField] Color warningColor = new Color(0.88f, 0.32f, 0.32f);
-        [SerializeField] Color scanLineColor = new Color(0.48f, 0.51f, 0.65f, 0.24f);
-        [SerializeField] Color warningLineColor = new Color(0.88f, 0.32f, 0.32f, 0.45f);
+        [SerializeField] string scanLabel = "조사";
+        [SerializeField] string warningLabel = "경고";
+        [SerializeField] Color scanColor = new Color(0.80f, 0.75f, 1f);
+        [SerializeField] Color warningColor = new Color(1f, 0.30f, 0.49f);
+        [SerializeField] Color scanLineColor = new Color(0.48f, 0.36f, 1f, 0.3f);
+        [SerializeField] Color warningLineColor = new Color(1f, 0.30f, 0.49f, 0.5f);
 
         [Header("전투 시작")]
         [SerializeField] CanvasGroup battleCta;

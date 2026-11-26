@@ -19,6 +19,9 @@ title: Example_Start
 <<move 주인공 left>>
 <<show ??? default right>>
 ???: 이름에는 물음표도 쓸 수 있다. 말하는 사람만 밝아지고 나머지는 어두워진다.
+// ── 컷인: 대사 끝에 #cutin을 붙이면 그 줄을 크게 한 번 보여 준 뒤 대사창에 띄운다 (중요한 대사에만)
+// 이름이 ?로 시작하면 눈을 검열 바로 가린다. 얼굴 그림은 Art/Characters/{id}/{id}_cutin.png (없으면 실루엣)
+???: 거기, 누구 있어? #cutin
 주인공: 이번에는 내가 말하고 있다. #face:smile
 <<face 주인공 default>>
 나레이션일 때는 모두 원래 밝기로 돌아온다.

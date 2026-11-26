@@ -13,12 +13,14 @@ using Yarn.Unity;
 namespace ProjectVita.Story
 {
     /// <summary>
-    /// 대사창과 선택지를 보여 주는 Yarn Presenter.
-    /// - 대사창: 대화가 시작되면 아래에서 부드럽게 올라오고, 끝나면 내려가며 사라진다.
-    /// - 이름표: [식별 칩] + 이름 (캐릭터 색). 칩은 Characters.csv의 name_tag가 있을 때만. 나레이션이면 이름표를 숨기고 본문 색을 바꾼다.
+    /// 대사창과 선택지를 보여 주는 Yarn Presenter. 모양은 무드 시안(Docs/Dev/UI_Mood)을 따른다.
+    /// - 대사창: 대화가 시작되면 아래에서 부드럽게 올라오고, 끝나면 내려가며 사라진다. 평소 겹이라 조용하게.
+    /// - 이름표: 기울어진 진한 보라 판 + [식별 칩] + 이름, 판 그림자 = 캐릭터 색. 칩은 Characters.csv의 name_tag가 있을 때만.
+    ///   이름이 ?로 시작하면(???) 정체불명 모양(밝은 판, 검은 글자). 나레이션이면 이름표를 숨기고 본문 색을 바꾼다.
     /// - 타이핑 효과와 깜빡이는 커서: 진행 중에 클릭하면 끝까지 바로 보이고, 한 번 더 누르면 다음 줄
     /// - 대사 끝의 #face:표정 태그를 화자 스탠딩에 적용, 말하는 사람만 밝게
-    /// - 선택지: 클릭 또는 숫자 키
+    /// - 대사 끝의 #cutin 태그: 그 줄을 컷인으로 먼저 보여 준다 (얼굴 그림 = 캐릭터의 cutin 표정, 없으면 실루엣)
+    /// - 선택지(결정 겹): 뒤에 기울어진 판이 깔리고 선택지가 오른쪽에서 날아든다. 고르면 흰 판 + SELECTED, 나머지는 검열 바.
     /// - 4-7: 대사 기록(Backlog), 읽은 대사 기록(ReadLines), 오토/스킵/빨리감기(DialogueModes)
     /// 일시정지(메뉴) 중에는 입력을 받지 않는다.
     /// </summary>
@@ -28,9 +30,13 @@ namespace ProjectVita.Story
         [SerializeField] GameObject dialogueBox;
         [SerializeField] CanvasGroup boxGroup;
         [SerializeField] GameObject namePlate;
-        [Tooltip("식별 칩 바탕 (캐릭터 색)")]
+        [SerializeField] CanvasGroup namePlateGroup;
+        [Tooltip("이름표 판 (기울어진 진한 보라)")]
         [SerializeField] Image namePlateImage;
+        [Tooltip("이름표 판 그림자 (캐릭터 색)")]
+        [SerializeField] Shadow namePlateShadow;
         [SerializeField] GameObject nameTagChip;
+        [SerializeField] Image nameChipImage;
         [SerializeField] TMP_Text nameTagText;
         [SerializeField] Image nameDot;
         [SerializeField] TMP_Text nameText;
@@ -42,13 +48,27 @@ namespace ProjectVita.Story
         [SerializeField] RectTransform nextArrow;
 
         [Header("선택지")]
+        [Tooltip("선택지가 쌓이는 곳 (기울어진 묶음 안)")]
         [SerializeField] RectTransform optionsRoot;
-        [SerializeField] Button optionTemplate;
+        [SerializeField] ChoiceOptionView optionTemplate;
+        [Tooltip("선택지 묶음 전체 (판, 머리글, 선택지). 선택지가 있을 때만 켠다")]
+        [SerializeField] GameObject choiceRoot;
+        [Tooltip("뒤에 깔리는 기울어진 판. 오른쪽에서 미끄러져 들어온다")]
+        [SerializeField] RectTransform choiceBackdrop;
+        [SerializeField] CanvasGroup choiceHeader;
+        [SerializeField] CanvasGroup choiceDim;
+        [Tooltip("고른 뒤 결과를 보여 주는 시간(초)")]
+        [SerializeField] float choiceResultTime = 0.65f;
+
+        [Header("컷인 (#cutin)")]
+        [SerializeField] CutInPresenter cutIn;
 
         [Header("색")]
-        [SerializeField] Color speechColor = new Color(0.79f, 0.80f, 0.84f);
-        [SerializeField] Color narrationColor = new Color(0.61f, 0.63f, 0.71f);
-        [SerializeField] Color defaultNameColor = new Color(0.48f, 0.51f, 0.65f);
+        [SerializeField] Color speechColor = new Color(0.86f, 0.84f, 0.95f);
+        [SerializeField] Color narrationColor = new Color(0.66f, 0.62f, 0.80f);
+        [SerializeField] Color defaultNameColor = new Color(0.48f, 0.36f, 1f);
+        [SerializeField] Color plateColor = new Color(0.23f, 0.09f, 0.50f);
+        [SerializeField] Color unknownPlateColor = new Color(0.80f, 0.75f, 1f);
 
         /// <summary>노드에 들어갈 때마다 불린다. 자동 저장에 쓴다.</summary>
         public static event Action<string> NodeEntered;
@@ -56,15 +76,23 @@ namespace ProjectVita.Story
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => NodeEntered = null;
 
-        readonly List<Button> optionButtons = new List<Button>();
-        RectTransform boxRect;
-        Vector2 boxBase, arrowBase;
+        readonly List<ChoiceOptionView> optionViews = new List<ChoiceOptionView>();
+        RectTransform boxRect, plateRect;
+        Vector2 boxBase, arrowBase, plateBase, backdropBase;
         bool nextVisible, typing;
-        CancellationTokenSource boxCts;
+        string lastSpeaker;
+        CancellationTokenSource boxCts, plateCts;
 
         void Awake()
         {
             if (optionTemplate != null) optionTemplate.gameObject.SetActive(false);
+            if (choiceRoot != null) choiceRoot.SetActive(false);
+            if (choiceBackdrop != null) backdropBase = choiceBackdrop.anchoredPosition;
+            if (namePlate != null)
+            {
+                plateRect = (RectTransform)namePlate.transform;
+                plateBase = plateRect.anchoredPosition;
+            }
             if (dialogueBox != null)
             {
                 boxRect = (RectTransform)dialogueBox.transform;
@@ -102,6 +130,7 @@ namespace ProjectVita.Story
         public override YarnTask OnDialogueStartedAsync(CancellationToken token)
         {
             namePlate.SetActive(false);
+            lastSpeaker = null;
             nameText.text = string.Empty;
             bodyText.text = string.Empty;
             if (metaText != null) metaText.text = string.Empty;
@@ -198,13 +227,47 @@ namespace ProjectVita.Story
             var nameColor = character != null ? character.nameColor : defaultNameColor;
             string text = line.TextWithoutCharacterName.Text;
             string tag = character?.nameTag;
+            bool unknown = !narration && speaker.StartsWith("?");
+
+            // 컷인: 대사창에 띄우기 전에 크게 한 번 (스킵 중에는 건너뜀)
+            if (cutIn != null && HasTag(line.Metadata, "cutin") && !DialogueModes.Skipping)
+            {
+                namePlate.SetActive(false);
+                bodyText.text = string.Empty;
+                SetNext(false, instant: true);
+                Sprite face = null;
+                if (character != null && character.HasExpression("cutin")) face = character.GetExpression("cutin", out _);
+                await cutIn.Play(new CutInPresenter.Request
+                {
+                    tag = speaker,
+                    line = StripTags(text),
+                    sub = tag ?? string.Empty,
+                    face = face,
+                    eyes = unknown,
+                    rim = nameColor,
+                    onImpact = () => StoryStage.Current?.Shake(0.4f, 0.26f),
+                    skip = AdvancePressed,
+                }, token.NextContentToken);
+                if (this == null || token.IsNextContentRequested) return;
+                lastSpeaker = null; // 이름표가 다시 미끄러져 들어오게
+            }
+
             namePlate.SetActive(!narration);
             nameText.text = narration ? string.Empty : speaker;
+            nameText.color = unknown ? UITheme.Ink : UITheme.White;
             if (nameTagChip != null) nameTagChip.SetActive(!narration && !string.IsNullOrEmpty(tag));
-            if (nameTagText != null) nameTagText.text = tag ?? string.Empty;
-            if (namePlateImage != null) namePlateImage.color = nameColor;
+            if (nameTagText != null)
+            {
+                nameTagText.text = tag ?? string.Empty;
+                nameTagText.color = unknown ? unknownPlateColor : UITheme.Ink;
+            }
+            if (nameChipImage != null) nameChipImage.color = unknown ? UITheme.Ink : UITheme.Lav;
+            if (namePlateImage != null) namePlateImage.color = unknown ? unknownPlateColor : plateColor;
+            if (namePlateShadow != null) namePlateShadow.effectColor = nameColor;
             if (nameDot != null) nameDot.color = nameColor;
-            if (accentBar != null) accentBar.color = narration ? UITheme.Periwinkle : nameColor;
+            if (accentBar != null) accentBar.color = narration ? UITheme.Violet : nameColor;
+            if (!narration && speaker != lastSpeaker) SlidePlate();
+            lastSpeaker = narration ? null : speaker;
             bodyText.color = narration ? narrationColor : speechColor;
             bodyText.text = text;
             SetNext(false, instant: true);
@@ -214,7 +277,7 @@ namespace ProjectVita.Story
             bool wasRead = ReadLines.IsRead(key);
             ReadLines.Mark(key);
             Backlog.AddLine(narration ? null : speaker, text, nameColor, tag);
-            if (metaText != null) metaText.text = $"LOG.{Backlog.LineCount:000}";
+            if (metaText != null) metaText.text = $"LOG {Backlog.LineCount:000}";
 
             // 스킵은 읽은 대사만 넘긴다 (설정에서 바꿀 수 있음). 처음 보는 대사에서 멈춘다. Ctrl 빨리감기는 계속 넘긴다.
             if (DialogueModes.Skip && !wasRead && GameSettings.SkipReadOnly && !DialogueModes.FastForwardHeld) DialogueModes.SetSkip(false);
@@ -342,6 +405,35 @@ namespace ProjectVita.Story
             return false;
         }
 
+        /// <summary>이름표가 왼쪽에서 미끄러져 들어온다 (화자가 바뀔 때).</summary>
+        void SlidePlate()
+        {
+            if (plateRect == null) return;
+            var token = UIAnim.Restart(ref plateCts, destroyCancellationToken);
+            Tween.Forget(UIAnim.Run(0.22f, t =>
+            {
+                float x = t < 0.7f ? Mathf.Lerp(-50f, 6f, UIAnim.EaseOut(t / 0.7f)) : Mathf.Lerp(6f, 0f, (t - 0.7f) / 0.3f);
+                plateRect.anchoredPosition = plateBase + new Vector2(x, 0f);
+                if (namePlateGroup != null) namePlateGroup.alpha = Mathf.Clamp01(t * 2.5f);
+            }, token));
+        }
+
+        /// <summary>값 없는 줄 태그(#cutin)가 있는지. "cutin:..."처럼 값이 붙어도 된다.</summary>
+        static bool HasTag(string[] metadata, string key)
+        {
+            if (metadata == null) return false;
+            foreach (var raw in metadata)
+            {
+                if (string.IsNullOrEmpty(raw)) continue;
+                var tag = raw.TrimStart('#');
+                if (tag.Equals(key, StringComparison.OrdinalIgnoreCase) || tag.StartsWith(key + ":", StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        static readonly System.Text.RegularExpressions.Regex TagPattern = new System.Text.RegularExpressions.Regex("<[^>]*>");
+        static string StripTags(string s) => string.IsNullOrEmpty(s) ? s : TagPattern.Replace(s, string.Empty);
+
         /// <summary>줄 태그에서 "key:값"을 찾는다. Yarn은 #을 뗀 채로 넘겨준다.</summary>
         static string FindTag(string[] metadata, string key)
         {
@@ -373,26 +465,26 @@ namespace ProjectVita.Story
                 // 조건(<<if>>)이 맞지 않는 선택지는 숨긴다.
                 if (!option.IsAvailable) continue;
 
-                var button = Instantiate(optionTemplate, optionsRoot);
-                button.gameObject.SetActive(true);
-                button.name = $"Option_{shown.Count + 1}";
-                var label = button.GetComponentInChildren<TMP_Text>(true);
-                label.text = $"<color={UITheme.ToHex(UITheme.Cyan)}>{shown.Count + 1:00}</color>   {option.Line.TextWithoutCharacterName.Text}";
+                var view = Instantiate(optionTemplate, optionsRoot);
+                view.gameObject.SetActive(true);
+                view.name = $"Option_{shown.Count + 1}";
+                view.Set(shown.Count, option.Line.TextWithoutCharacterName.Text);
 
                 var captured = option;
-                button.onClick.AddListener(() =>
+                view.Button.onClick.AddListener(() =>
                 {
-                    if (!GamePause.IsPaused) selected = captured;
+                    if (!GamePause.IsPaused && selected == null) selected = captured;
+                    EventSystem.current?.SetSelectedGameObject(null);
                 });
-                optionButtons.Add(button);
+                optionViews.Add(view);
                 shown.Add(option);
             }
 
             // 고를 수 있는 선택지가 없으면 null을 돌려준다. DialogueRunner가 선택지 다음으로 그냥 넘어간다.
             if (shown.Count == 0) return null;
 
-            // 선택지가 위에서부터 차례로 나타난다.
-            UIPanelAnim.Stagger(optionsRoot, destroyCancellationToken, 0f, 0.06f, 0.25f);
+            var anim = destroyCancellationToken;
+            ShowChoices(true, anim);
 
             await YarnTask.Yield();
             while (selected == null && this != null && !token.NextContentToken.IsCancellationRequested)
@@ -401,9 +493,69 @@ namespace ProjectVita.Story
                 if (selected == null) await YarnTask.Yield();
             }
 
+            // 결정 연출: 고른 칸은 흰 판 + SELECTED, 나머지는 검열 바. 스킵 중이면 바로 넘어간다.
+            if (selected != null && this != null && !DialogueModes.Skipping)
+            {
+                int index = shown.IndexOf(selected);
+                for (int i = 0; i < optionViews.Count; i++)
+                    if (i != index) optionViews[i].Redact(anim);
+                if (index >= 0 && index < optionViews.Count) await optionViews[index].Choose(anim);
+                if (this != null) await UIAnim.Run(choiceResultTime, _ => { }, anim);
+                if (this != null) await HideChoices(index, anim);
+            }
+
             if (this != null) ClearOptions();
             if (selected != null) Backlog.AddChoice(selected.Line.TextWithoutCharacterName.Text);
             return selected;
+        }
+
+        /// <summary>선택지 등장: 화면이 어두워지고, 뒤판이 오른쪽에서 미끄러져 들어오고, 선택지가 차례로 날아든다.</summary>
+        void ShowChoices(bool on, CancellationToken token)
+        {
+            if (choiceRoot != null) choiceRoot.SetActive(true);
+            if (choiceHeader != null) choiceHeader.alpha = 0f;
+            if (choiceDim != null) Tween.Forget(UIAnim.Run(0.2f, t => choiceDim.alpha = t, token));
+            if (choiceBackdrop != null)
+                Tween.Forget(UIAnim.Run(0.3f, t =>
+                {
+                    float x = t < 0.75f ? Mathf.Lerp(1300f, -30f, UIAnim.EaseOut(t / 0.75f)) : Mathf.Lerp(-30f, 0f, (t - 0.75f) / 0.25f);
+                    choiceBackdrop.anchoredPosition = backdropBase + new Vector2(x, 0f);
+                }, token));
+            if (choiceHeader != null) Tween.Forget(UIAnim.Run(0.22f, t => choiceHeader.alpha = t, token, 0.08f));
+            for (int i = 0; i < optionViews.Count; i++)
+            {
+                var body = optionViews[i].Body;
+                var group = optionViews[i].GetComponent<CanvasGroup>();
+                if (group != null) group.alpha = 0f;
+                // 레이아웃 그룹이 위치를 정하므로 안쪽 판(Slab)을 움직인다.
+                var slab = body.childCount > 0 ? (RectTransform)body.GetChild(0) : null;
+                Tween.Forget(UIAnim.Run(0.34f, t =>
+                {
+                    float x = t < 0.72f ? Mathf.Lerp(760f, -24f, UIAnim.EaseOut(t / 0.72f)) : Mathf.Lerp(-24f, 0f, (t - 0.72f) / 0.28f);
+                    if (slab != null) slab.anchoredPosition = new Vector2(x, slab.anchoredPosition.y);
+                    if (group != null) group.alpha = Mathf.Clamp01(t * 3f);
+                }, token, 0.09f + i * 0.08f));
+            }
+        }
+
+        async Awaitable HideChoices(int chosen, CancellationToken token)
+        {
+            float bx = choiceBackdrop != null ? choiceBackdrop.anchoredPosition.x : 0f;
+            await UIAnim.Run(0.24f, t =>
+            {
+                float e = UIAnim.EaseIn(t);
+                if (choiceDim != null) choiceDim.alpha = 1f - t;
+                if (choiceHeader != null) choiceHeader.alpha = 1f - t;
+                if (choiceBackdrop != null) choiceBackdrop.anchoredPosition = new Vector2(Mathf.Lerp(bx, backdropBase.x + 1400f, e), choiceBackdrop.anchoredPosition.y);
+                for (int i = 0; i < optionViews.Count; i++)
+                {
+                    var g = optionViews[i].GetComponent<CanvasGroup>();
+                    if (g != null) g.alpha = 1f - t;
+                    var body = optionViews[i].Body;
+                    var slab = body.childCount > 0 ? (RectTransform)body.GetChild(0) : null;
+                    if (slab != null) slab.anchoredPosition = new Vector2((i == chosen ? -140f : 280f) * e, slab.anchoredPosition.y);
+                }
+            }, token);
         }
 
         /// <summary>숫자 키 1~9 (키패드 포함)로 선택지를 고른다.</summary>
@@ -421,9 +573,11 @@ namespace ProjectVita.Story
 
         void ClearOptions()
         {
-            foreach (var b in optionButtons)
-                if (b != null) Destroy(b.gameObject);
-            optionButtons.Clear();
+            foreach (var v in optionViews)
+                if (v != null) Destroy(v.gameObject);
+            optionViews.Clear();
+            if (choiceRoot != null) choiceRoot.SetActive(false);
+            if (choiceBackdrop != null) choiceBackdrop.anchoredPosition = backdropBase;
         }
 
         // ------------------------------------------------------------ 명령

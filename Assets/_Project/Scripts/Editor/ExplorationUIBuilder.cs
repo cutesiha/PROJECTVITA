@@ -27,8 +27,9 @@ namespace ProjectVita.EditorTools
         const string LayerName = "ExplorationLayer";
         const string MapName = "ExplorationMap";
 
-        static readonly Color BattleText = UITheme.Hex("#F0CFA8");
-        static readonly Color BattleTextHover = UITheme.Hex("#FFDFB8");
+        /// <summary>왼쪽 아래 조작 안내. 키 이름만 라벤더로.</summary>
+        internal static readonly string HintText =
+            $"<color={UITheme.ToHex(UITheme.Lav)}>클릭</color>  조사      <color={UITheme.ToHex(UITheme.Lav)}>M</color>  지도";
 
         /// <summary>
         /// 열려 있는 Exploration 씬의 탐색 UI만 다시 만들고 저장한다. 다른 오브젝트(대사창, HUD, 메뉴)는 건드리지 않는다.
@@ -56,6 +57,26 @@ namespace ProjectVita.EditorTools
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[Setup] Exploration 씬의 탐색 UI를 새로 만들었다.");
+        }
+
+        /// <summary>
+        /// 열려 있는 Exploration 씬에서 조사 머리표와 전투 시작 버튼(Callouts)만 새로 만든다. 지도, 마커 등 다른 탐색 UI는 그대로 둔다.
+        /// </summary>
+        public static void RebuildCallouts()
+        {
+            var scene = EditorSceneManager.GetActiveScene();
+            if (scene.path != ScenePath) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var controller = Object.FindFirstObjectByType<ExplorationController>(FindObjectsInactive.Include);
+            var old = (ExplorationCallouts)new SerializedObject(controller).FindProperty("callouts").objectReferenceValue;
+            var layer = old.transform.parent;
+            int index = old.transform.GetSiblingIndex();
+            Object.DestroyImmediate(old.gameObject);
+            var c = CreateCallouts(layer);
+            c.transform.SetSiblingIndex(index);
+            K.SetField(controller, "callouts", c);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[Setup] Exploration 씬의 조사 머리표와 전투 시작 버튼을 새로 만들었다.");
         }
 
         /// <summary>탐색 UI를 만들고 ExplorationController(없으면 추가)에 연결한다. episodesCsv가 null이면 기존 값을 둔다.</summary>
@@ -186,7 +207,8 @@ namespace ProjectVita.EditorTools
             fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var labelGroup = label.gameObject.AddComponent<CanvasGroup>();
             labelGroup.blocksRaycasts = false;
-            var text = K.Mono("Text", label.transform, "이름", 15, UITheme.PeriwinkleBright, TextAlignmentOptions.Center, 14f);
+            var text = K.Text("Text", label.transform, "이름", 17, UITheme.Lav, TextAlignmentOptions.Center, spacing: 2f);
+            text.textWrappingMode = TextWrappingModes.NoWrap;
 
             var h = area.gameObject.AddComponent<ExplorationHotspot>();
             K.SetField(h, "area", area);
@@ -214,7 +236,8 @@ namespace ProjectVita.EditorTools
             layout.childControlWidth = layout.childControlHeight = true;
             var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            K.Mono("Text", panel.transform, "마커를 클릭해 조사  ·  MAP으로 장소 이동", 14, UITheme.TextDim, TextAlignmentOptions.Left, 10f);
+            var hintText = K.Text("Text", panel.transform, HintText, 15, UITheme.TextDim, TextAlignmentOptions.Left, spacing: 1f);
+            hintText.textWrappingMode = TextWrappingModes.NoWrap;
             var group = panel.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             return group;
@@ -228,11 +251,11 @@ namespace ProjectVita.EditorTools
             var group = root.gameObject.AddComponent<CanvasGroup>();
             var dim = K.Img("Dim", root, UITheme.Bg.WithAlpha(0.94f), raycast: true);
             K.Stretch(dim.rectTransform);
-            var text = K.Mono("Text", root, "이동 중", 16, UITheme.PeriwinkleBright, TextAlignmentOptions.Center, 30f);
+            var text = K.Text("Text", root, "이동 중", 19, UITheme.Lav, TextAlignmentOptions.Center, spacing: 4f, bold: true);
             K.Place(text.rectTransform, K.Center, new Vector2(0, 84), new Vector2(1200, 26));
             var rail = K.Img("Bar", root, UITheme.Rail);
             K.Place(rail.rectTransform, K.Center, new Vector2(0, 52), new Vector2(308, 3));
-            var fill = K.Img("Fill", rail.transform, UITheme.Cyan);
+            var fill = K.Img("Fill", rail.transform, UITheme.Violet);
             fill.rectTransform.anchorMin = Vector2.zero;
             fill.rectTransform.anchorMax = Vector2.one;
             fill.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -269,57 +292,53 @@ namespace ProjectVita.EditorTools
             tagLayout.childForceExpandWidth = tagLayout.childForceExpandHeight = false;
             var tagFit = tag.gameObject.AddComponent<ContentSizeFitter>();
             tagFit.horizontalFit = tagFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var eyebrow = K.Mono("Eyebrow", tag.transform, "SCAN", 14, UITheme.Amber, TextAlignmentOptions.Left, 30f);
+            var eyebrow = K.Text("Eyebrow", tag.transform, "조사", 15, UITheme.Lav, TextAlignmentOptions.Left, spacing: 2f, bold: true);
             var name = K.Text("Name", tag.transform, "이름", 22, UITheme.TextBright, TextAlignmentOptions.Left, spacing: 6f, bold: true);
             name.textWrappingMode = TextWrappingModes.NoWrap;
             tag.gameObject.AddComponent<CanvasGroup>();
 
-            // ---- 전투 시작
+            // ---- 전투 시작 (결정 겹: 흰 기울어진 판 + 분홍 그림자. 마우스를 올리면 진한 보라 판이 왼쪽부터 차오른다)
             var cta = K.Rect("BattleCta", root);
-            K.SetRect(cta, K.BottomRight, K.BottomRight, new Vector2(1, 0), anchorPos, new Vector2(400, 56));
+            K.SetRect(cta, K.BottomRight, K.BottomRight, new Vector2(1, 0), anchorPos, new Vector2(400, 60));
             var ctaLayout = cta.gameObject.AddComponent<HorizontalLayoutGroup>();
-            ctaLayout.spacing = 20;
+            ctaLayout.spacing = 26;
             ctaLayout.childAlignment = TextAnchor.MiddleRight;
             ctaLayout.childControlWidth = ctaLayout.childControlHeight = true;
             ctaLayout.childForceExpandWidth = ctaLayout.childForceExpandHeight = false;
             var ctaFit = cta.gameObject.AddComponent<ContentSizeFitter>();
             ctaFit.horizontalFit = ctaFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            K.Mono("Label", cta, "ENEMY ENGAGED", 13, UITheme.Amber, TextAlignmentOptions.Right, 30f);
+            var ctaLabel = K.Text("Label", cta, "적과 마주쳤다", 17, UITheme.Alert, TextAlignmentOptions.Right, spacing: 2f, bold: true);
+            ctaLabel.textWrappingMode = TextWrappingModes.NoWrap;
 
-            var fill = K.CutPanel("Button", cta, 10, Color.white, UITheme.Amber.WithAlpha(0.5f), raycast: true);
-            var button = fill.gameObject.AddComponent<Button>();
-            button.targetGraphic = fill;
-            K.Colors(button, UITheme.Panel, UITheme.PanelHover, new Color32(40, 30, 24, 250));
-            var line = fill.transform.Find("Line").GetComponent<Image>();
-            line.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            var grad = K.Sprite("Tint", fill.transform, "ui_grad_h", UITheme.Amber.WithAlpha(0.12f));
-            grad.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            K.Stretch(grad.rectTransform, 2, 2, 2, 2);
-            grad.transform.SetSiblingIndex(0);
-            var glow = K.Sprite("HoverTint", fill.transform, "ui_grad_h", UITheme.Amber.WithAlpha(0.14f));
-            glow.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            K.Stretch(glow.rectTransform, 2, 2, 2, 2);
-            glow.transform.SetSiblingIndex(1);
-            var fillLayout = fill.gameObject.AddComponent<HorizontalLayoutGroup>();
-            fillLayout.padding = new RectOffset(34, 40, 14, 14);
-            fillLayout.spacing = 14;
-            fillLayout.childAlignment = TextAnchor.MiddleCenter;
-            fillLayout.childControlWidth = fillLayout.childControlHeight = true;
-            fillLayout.childForceExpandWidth = fillLayout.childForceExpandHeight = false;
-            var arrowSlot = K.Rect("ArrowSlot", fill.transform);
-            var arrowLe = arrowSlot.gameObject.AddComponent<LayoutElement>();
-            arrowLe.preferredWidth = 12;
-            arrowLe.preferredHeight = 16;
-            var arrow = K.Sprite("Arrow", arrowSlot, "ui_tri", UITheme.Amber);
-            K.Place(arrow.rectTransform, K.Center, Vector2.zero, new Vector2(14, 16));
-            var label = K.Text("Text", fill.transform, "전투 시작", 22, BattleText, TextAlignmentOptions.Center, spacing: 20f, bold: true);
+            // 누름 판(투명, 레이아웃 자리)과 그 첫 자식 Slab. 판 자체를 움직이면 마우스가 들락거린다.
+            var hit = K.Img("Button", cta, Color.clear, raycast: true);
+            var hitLe = hit.gameObject.AddComponent<LayoutElement>();
+            hitLe.preferredWidth = 250;
+            hitLe.preferredHeight = 60;
+            var button = hit.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = hit;
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            float skew = K.SkewFor(60, 14);
+            var slab = K.Slab("Slab", hit.transform, UITheme.White, skew, UITheme.Alert, new Vector2(8, -8));
+            K.Stretch(slab.rectTransform);
+            var sweep = K.Img("Sweep", slab.transform, UITheme.Deep);
+            sweep.gameObject.AddComponent<ProjectVita.Core.UISkew>().Skew = skew;
+            K.Stretch(sweep.rectTransform);
+            sweep.rectTransform.pivot = new Vector2(0, 0.5f);
+            sweep.rectTransform.localScale = new Vector3(0, 1, 1);
+            var arrow = K.Sprite("Arrow", slab.transform, "ui_tri", UITheme.Ink);
+            K.Place(arrow.rectTransform, K.Left, new Vector2(40, 0), new Vector2(14, 16));
+            var label = K.Text("Text", slab.transform, "전투 시작", 24, UITheme.Ink, TextAlignmentOptions.Center, spacing: 6f, bold: true);
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            var hover = fill.gameObject.AddComponent<UIHoverFx>();
-            K.SetArray(hover, "reveal", new Object[] { glow });
-            K.SetArray(hover, "tint", new Object[] { label });
-            K.SetValue(hover, "hoverColor", p => p.colorValue = BattleTextHover);
-            K.SetArray(hover, "lineTint", new Object[] { line });
-            K.SetValue(hover, "lineHoverColor", p => p.colorValue = UITheme.Amber);
+            K.Stretch(label.rectTransform, 40, 0, 0, 0);
+            var hover = hit.gameObject.AddComponent<UIHoverFx>();
+            K.SetArray(hover, "sweep", new Object[] { sweep.rectTransform });
+            K.SetArray(hover, "tint", new Object[] { label, arrow });
+            K.SetValue(hover, "hoverColor", p => p.colorValue = UITheme.White);
+            K.SetArray(hover, "shift", new Object[] { slab.rectTransform });
+            K.SetValue(hover, "shiftBy", p => p.vector2Value = new Vector2(-6, 4));
+            K.SetValue(hover, "time", p => p.floatValue = 0.16f);
             cta.gameObject.AddComponent<CanvasGroup>();
 
             var c = root.gameObject.AddComponent<ExplorationCallouts>();
@@ -342,10 +361,9 @@ namespace ProjectVita.EditorTools
         static ExplorationMapPanel CreateMap(Transform canvas)
         {
             var size = new Vector2(1150, 840);
-            var w = K.CreateWindow(canvas, MapName, size, "SURFACE CHART", "MAP", "지도", closeButton: true);
+            var w = K.CreateWindow(canvas, MapName, size, "", "MAP", "지도", closeButton: true);
 
-            var hint = K.Mono("Hint", w.body, "장소를 고르면 그곳으로 이동한다.\n조건을 채우면 새 장소가 나타난다.", 14, UITheme.TextDim, TextAlignmentOptions.TopLeft, 8f);
-            hint.lineSpacing = 30;
+            var hint = K.Text("Hint", w.body, "장소를 고르면 그곳으로 이동한다.  M 또는 Esc로 닫는다.", 16, UITheme.TextDim, TextAlignmentOptions.TopLeft, spacing: 1f);
             K.SetRect(hint.rectTransform, K.TopLeft, K.TopRight, K.TopLeft, new Vector2(50, -26), new Vector2(-100, 54));
 
             var board = K.Rect("Board", w.body);
@@ -358,8 +376,6 @@ namespace ProjectVita.EditorTools
             K.Stretch(grid.rectTransform);
             var frame = K.Sprite("Frame", board, "ui_cut6_line", UITheme.LineDim, sliced: true);
             K.Stretch(frame.rectTransform);
-            var corner = K.Mono("Caption", board, "SURFACE — AREA CHART", 12, UITheme.TextFaint, TextAlignmentOptions.Left, 30f);
-            K.Place(corner.rectTransform, K.TopLeft, new Vector2(22, -18), new Vector2(500, 18));
 
             var lines = K.Rect("Lines", board);
             K.Stretch(lines);
@@ -412,7 +428,7 @@ namespace ProjectVita.EditorTools
             K.Place(name.rectTransform, K.Center, new Vector2(0, -60), new Vector2(240, 30));
             var sub = K.Mono("Sub", fill.transform, locationId.Replace('_', ' ').ToUpperInvariant(), 11, UITheme.TextDim, TextAlignmentOptions.Center, 16f);
             K.Place(sub.rectTransform, K.Center, new Vector2(0, -86), new Vector2(280, 18));
-            var badge = K.Mono("Badge", fill.transform, "", 13, UITheme.Amber, TextAlignmentOptions.Center, 22f);
+            var badge = K.Text("Badge", fill.transform, "", 14, UITheme.Lav, TextAlignmentOptions.Center, spacing: 2f, bold: true);
             K.Place(badge.rectTransform, K.Center, new Vector2(0, 56), new Vector2(200, 20));
             var badgeIcon = K.Sprite("BadgeIcon", fill.transform, "ui_diamond", UITheme.Amber);
             K.Place(badgeIcon.rectTransform, K.Center, new Vector2(-40, 56), new Vector2(11, 11));

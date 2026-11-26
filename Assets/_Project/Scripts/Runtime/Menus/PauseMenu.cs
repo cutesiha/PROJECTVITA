@@ -52,13 +52,13 @@ namespace ProjectVita.Menus
             loadButton.onClick.AddListener(() => slots.Open(SaveSlotPanel.Mode.Load, true, null));
             slots.Loaded += () => panel.Hide(); // 씬이 바뀔 때까지 일시정지는 그대로 둔다
             settingsButton.onClick.AddListener(() => settings.Open());
-            titleButton.onClick.AddListener(() => confirm.Show("CONFIRM", "TO TITLE", "타이틀로",
+            titleButton.onClick.AddListener(() => confirm.Show("", "TO TITLE", "타이틀로",
                 "타이틀 화면으로 돌아갑니다.\n마지막 저장 이후의 진행은 <b>저장되지 않습니다</b>.", "타이틀로", true, () =>
                 {
                     Close();
                     EpisodeFlow.GoTitle();
                 }));
-            quitButton.onClick.AddListener(() => confirm.Show("CONFIRM", "QUIT GAME", "종료",
+            quitButton.onClick.AddListener(() => confirm.Show("", "QUIT GAME", "종료",
                 "정말 <b>게임을 종료</b>하시겠습니까?", "종료", true, QuitGame.Quit));
         }
 

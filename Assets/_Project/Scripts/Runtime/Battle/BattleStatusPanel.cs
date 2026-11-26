@@ -85,7 +85,7 @@ namespace ProjectVita.Battle
         void Fill(Unit u, BattleDatabase db)
         {
             bool ally = u.Side == Side.Ally;
-            var accent = ally ? UITheme.Cyan : UITheme.Amber;
+            var accent = ally ? UITheme.Blue : UITheme.White;
 
             var sprite = AssetCatalog.Instance.FindBattlePortrait(u.Def.portraitId);
             portrait.sprite = sprite;
@@ -94,14 +94,14 @@ namespace ProjectVita.Battle
             portraitLabel.text = sprite != null ? "" : u.Def.id;
             accentBar.color = accent;
             nameText.text = u.Name;
-            subText.text = u.Def.id.ToUpperInvariant();
+            subText.text = Debug.isDebugBuild ? u.Def.id.ToUpperInvariant() : ""; // 안쪽 id는 개발 빌드에서만
             sideText.text = ally ? "ALLY" : "ENEMY";
             sideText.color = accent;
             typeText.text = string.IsNullOrEmpty(u.Def.type) ? "TYPE  —" : $"TYPE  {u.Def.type.ToUpperInvariant()}";
 
             hpFill.anchorMax = new Vector2(u.HpRatio, 1f);
             hpFill.offsetMax = Vector2.zero;
-            hpFill.GetComponent<Image>().color = BattleUnitView.HpColor(u.HpRatio);
+            hpFill.GetComponent<Image>().color = u.HpRatio <= 0.25f ? UITheme.Alert : ally ? UITheme.Blue : UITheme.White;
             hpText.text = $"{Mathf.Max(0, u.Hp)} / {u.MaxHp}";
 
             // 능력치 (Battle_Stat.csv 순서)

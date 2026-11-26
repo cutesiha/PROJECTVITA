@@ -76,21 +76,21 @@ namespace ProjectVita.Story
             Paint(skipButton, DialogueModes.Skip);
         }
 
-        /// <summary>켜진 버튼: 바탕은 옅은 시안, 테두리와 아이콘, 글자는 시안.</summary>
+        /// <summary>켜진 버튼: 바탕은 진한 보라, 테두리는 푸른 보라, 아이콘과 글자는 흰색.</summary>
         static void Paint(Button button, bool on)
         {
             // 바탕 색은 버튼의 상태 색(ColorBlock)이 정한다. 바탕 그림은 흰색이다.
             var colors = button.colors;
-            colors.normalColor = colors.selectedColor = on ? new Color32(18, 44, 66, 244) : UITheme.Panel;
-            colors.highlightedColor = on ? new Color32(24, 58, 86, 248) : UITheme.PanelHover;
+            colors.normalColor = colors.selectedColor = on ? UITheme.Deep : UITheme.Panel;
+            colors.highlightedColor = on ? UITheme.Violet : UITheme.Deep;
             button.colors = colors;
             var line = button.transform.Find("Content/Line")?.GetComponent<Image>();
-            if (line != null) line.color = on ? UITheme.CyanLine : UITheme.LineDim;
+            if (line != null) line.color = on ? UITheme.Violet : UITheme.VioletLine;
             var hover = button.GetComponent<UIHoverFx>();
             var icon = button.transform.Find("Content/Icon")?.GetComponent<Image>();
             var label = button.transform.Find("Content/Label")?.GetComponent<TMP_Text>();
-            var iconColor = on ? UITheme.Cyan : UITheme.Periwinkle;
-            var labelColor = on ? UITheme.Cyan : UITheme.TextDim;
+            var iconColor = on ? UITheme.White : UITheme.Lav;
+            var labelColor = on ? UITheme.White : UITheme.TextDim;
             if (icon != null)
             {
                 icon.color = iconColor;

@@ -30,10 +30,11 @@ namespace ProjectVita.EditorTools
             { "ui_cut16_fill", 20 }, { "ui_cut16_line", 20 },
             { "ui_cut10_fill", 14 }, { "ui_cut10_line", 14 },
             { "ui_cut6_fill", 9 }, { "ui_cut6_line", 9 },
+            { "ui_frame", 6 }, { "ui_frame1", 3 },
         };
 
-        /// <summary>반복(타일)해서 쓰는 그림. RawImage의 uvRect로 반복한다.</summary>
-        static readonly HashSet<string> Repeat = new HashSet<string> { "ui_scanline", "ui_noise", "ui_dash", "ui_grid" };
+        /// <summary>반복(타일)해서 쓰는 그림. RawImage의 uvRect나 Image의 Tiled로 반복한다.</summary>
+        static readonly HashSet<string> Repeat = new HashSet<string> { "ui_scanline", "ui_noise", "ui_dash", "ui_grid", "ui_halftone", "ui_stripe" };
 
         [MenuItem("Tools/Project Vita/임시 UI 그림 만들기", priority = 21)]
         public static void GenerateFromMenu()
@@ -197,6 +198,63 @@ namespace ProjectVita.EditorTools
                 return r;
             });
 
+            // ---- 무드 시안 v0.1 (2026-11-22): 굵은 판, 검열 바, 테이프, 하프톤, 바코드, 그림 자리 실루엣
+            // 하프톤 점 (판 위에 옅게 깐다, 12px마다 점 하나)
+            Make("ui_halftone", () => Raster.Gradient(12, 12, (x, y) =>
+                Mathf.Clamp01(1.9f - Vector2.Distance(new Vector2(x * 11f, y * 11f), new Vector2(5.5f, 5.5f)))));
+            // 경고 테이프 줄무늬 (45도, 반복). 검은 바탕 위에 보라로 칠한다.
+            Make("ui_stripe", () =>
+            {
+                var r = new Raster(32, 32);
+                r.FillPolygon(new[] { new Vector2(0, 32), new Vector2(16, 32), new Vector2(32, 16), new Vector2(32, 0) });
+                r.FillPolygon(new[] { new Vector2(0, 0), new Vector2(0, 16), new Vector2(16, 0) });
+                return r;
+            });
+            // 바코드 (장식)
+            Make("ui_barcode", () =>
+            {
+                var rnd = new System.Random(4127);
+                var r = new Raster(240, 40);
+                float x = 0;
+                while (x < 240)
+                {
+                    float w = 1 + rnd.Next(4);
+                    r.FillPolygon(new[] { new Vector2(x, 0), new Vector2(x + w, 0), new Vector2(x + w, 40), new Vector2(x, 40) });
+                    x += w + 1 + rnd.Next(3);
+                }
+                return r;
+            });
+            // 테두리: 도장, 칩 (2px), 얇은 판 테두리 (1px)
+            Make("ui_frame", () => { var r = new Raster(24, 24); r.StrokePolyline(new[] { new Vector2(1.5f, 1.5f), new Vector2(22.5f, 1.5f), new Vector2(22.5f, 22.5f), new Vector2(1.5f, 22.5f) }, 3f, true); return r; });
+            Make("ui_frame1", () => Raster.Gradient(8, 8, (x, y) => x < 0.01f || y < 0.01f || x > 0.99f || y > 0.99f ? 1f : 0f));
+            // 넓은 빛 번짐 (타이틀 바탕)
+            Make("ui_glow", () => Raster.Gradient(128, 128, (x, y) =>
+            {
+                float d = Vector2.Distance(new Vector2(x, y), new Vector2(0.5f, 0.5f)) * 2f;
+                return Mathf.SmoothStep(0f, 1f, 1f - Mathf.Clamp01(d));
+            }));
+            // 그림 자리 실루엣: 서 있는 사람(타이틀 키 비주얼), 상반신(컷인, 아군 카드), 인조 생물(적 카드)
+            Make("ui_sil_stand", () => Silhouette(300, 900, StandingShape()));
+            Make("ui_sil_bust", () => Silhouette(400, 400, BustShape()));
+            Make("ui_construct", () =>
+            {
+                var r = new Raster(300, 300);
+                r.StrokePolyline(Hex6(150, 150, 124), 3f, true);
+                r.StrokePolyline(Hex6(150, 150, 74), 2.4f, true);
+                r.StrokeArc(new Vector2(150, 150), 40f, 0f, 360f, 3f);
+                r.Stroke(new Vector2(42, 120), new Vector2(8, 100), 2.6f);
+                r.Stroke(new Vector2(42, 180), new Vector2(8, 200), 2.6f);
+                r.Stroke(new Vector2(258, 120), new Vector2(292, 100), 2.6f);
+                r.Stroke(new Vector2(258, 180), new Vector2(292, 200), 2.6f);
+                r.Stroke(new Vector2(120, 274), new Vector2(110, 299), 2.6f);
+                r.Stroke(new Vector2(180, 274), new Vector2(190, 299), 2.6f);
+                var core = Raster.Gradient(300, 300, (x, y) => Mathf.Clamp01(18.5f - Vector2.Distance(new Vector2(x * 299f, y * 299f), new Vector2(150, 150))));
+                r.Merge(core);
+                return r;
+            });
+            // 타이틀 키 비주얼 자리. 일러스트가 오면 같은 이름으로 덮어쓰고, 씬의 TitleCanvas/KeyVisual/Body 색을 흰색으로 바꾼다.
+            Make("title_kv", () => Silhouette(300, 900, StandingShape()));
+
             if (made > 0) AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             return made;
         }
@@ -256,6 +314,44 @@ namespace ProjectVita.EditorTools
             };
         }
 
+        /// <summary>정육각형 (꼭짓점이 위)</summary>
+        static Vector2[] Hex6(float cx, float cy, float r)
+        {
+            var pts = new Vector2[6];
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (-90f + 60f * i) * Mathf.Deg2Rad;
+                pts[i] = new Vector2(cx + Mathf.Cos(a) * r, cy + Mathf.Sin(a) * r);
+            }
+            return pts;
+        }
+
+        static Raster Silhouette(int w, int h, (Vector2 center, Vector2 radius, Vector2[] body) shape)
+        {
+            var r = new Raster(w, h);
+            r.FillEllipse(shape.center, shape.radius);
+            r.FillPolygon(shape.body);
+            return r;
+        }
+
+        /// <summary>서 있는 사람 (300x900): 머리 + 몸통, 팔, 다리 한 덩어리</summary>
+        static (Vector2, Vector2, Vector2[]) StandingShape() => (new Vector2(150, 96), new Vector2(56, 66), new[]
+        {
+            new Vector2(128, 152), new Vector2(172, 152), new Vector2(176, 192), new Vector2(236, 204), new Vector2(258, 238),
+            new Vector2(278, 470), new Vector2(268, 494), new Vector2(248, 496), new Vector2(230, 302), new Vector2(224, 302),
+            new Vector2(230, 520), new Vector2(214, 890), new Vector2(168, 890), new Vector2(156, 560), new Vector2(144, 560),
+            new Vector2(132, 890), new Vector2(86, 890), new Vector2(70, 520), new Vector2(76, 302), new Vector2(70, 302),
+            new Vector2(52, 496), new Vector2(32, 494), new Vector2(22, 470), new Vector2(42, 238), new Vector2(64, 204),
+            new Vector2(124, 192),
+        });
+
+        /// <summary>상반신 (400x400)</summary>
+        static (Vector2, Vector2, Vector2[]) BustShape() => (new Vector2(200, 148), new Vector2(86, 102), new[]
+        {
+            new Vector2(170, 236), new Vector2(230, 236), new Vector2(238, 284), new Vector2(330, 298), new Vector2(370, 348),
+            new Vector2(392, 400), new Vector2(8, 400), new Vector2(30, 348), new Vector2(70, 298), new Vector2(162, 284),
+        });
+
         static Vector2[] Hex(float w, float h, float inset)
         {
             float cx = w * 0.5f, i = inset;
@@ -311,6 +407,25 @@ namespace ProjectVita.EditorTools
                         if (inside > 0) Put(x, y, inside / (float)(ss * ss));
                     }
                 }
+            }
+
+            public void FillEllipse(Vector2 c, Vector2 radius)
+            {
+                for (int y = 0; y < h; y++)
+                    for (int x = 0; x < w; x++)
+                    {
+                        // 가장자리를 1px 부드럽게
+                        var d = new Vector2((x + 0.5f - c.x) / radius.x, (y + 0.5f - c.y) / radius.y);
+                        float k = (1f - d.magnitude) * Mathf.Min(radius.x, radius.y);
+                        if (k > -1f) Put(x, y, Mathf.Clamp01(k + 0.5f));
+                    }
+            }
+
+            /// <summary>다른 그림을 겹친다 (진한 쪽).</summary>
+            public void Merge(Raster other)
+            {
+                for (int i = 0; i < a.Length && i < other.a.Length; i++)
+                    if (other.a[i] > a[i]) a[i] = other.a[i];
             }
 
             public void Stroke(Vector2 p0, Vector2 p1, float width)

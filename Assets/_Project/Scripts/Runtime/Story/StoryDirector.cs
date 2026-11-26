@@ -17,6 +17,8 @@ namespace ProjectVita.Story
         [SerializeField] DialogueRunner runner;
         [SerializeField] StoryStage stage;
         [SerializeField] TextAsset episodesCsv;
+        [Tooltip("에피소드를 처음 시작할 때 보이는 카드. 비우면 카드 없이 바로 시작한다.")]
+        [SerializeField] EpisodeTitleCard titleCard;
 
         [Tooltip("타이틀을 거치지 않고 이 씬을 바로 플레이했을 때 시작할 episode_id. 비우면 Episodes.csv의 첫 에피소드.")]
         [SerializeField] string fallbackEpisodeId = "";
@@ -78,6 +80,13 @@ namespace ProjectVita.Story
             var storage = GameVariables.Storage;
             storage.Program = runner.YarnProject.Program;
             runner.VariableStorage = storage;
+
+            // 에피소드를 처음 시작할 때만 시작 카드 (이어하기, 전투 복귀, 핫리로드는 제외)
+            if (titleCard != null && resume == null && string.IsNullOrEmpty(pendingNode))
+            {
+                await titleCard.Play(episode, table.Episodes.IndexOf(episode), destroyCancellationToken);
+                if (this == null || EpisodeFlow.IsLoading) return;
+            }
 
             bool finished = false;
             try
