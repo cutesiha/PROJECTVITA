@@ -7,3 +7,10 @@ keycard,corridor,떨어진 카드,ExploreExample_Keycard,,true,880 700 200 120,
 note,corridor,벽의 메모,ExploreExample_Note,$keycard_seen,false,380 260 280 220,
 guard,lab,경비 인조 생물,ExploreExample_Guard,not $guard_defeated,false,780 200 380 560,Lab_Guard
 exit_door,lab,출구,ExploreExample_Exit,$guard_defeated,false,1480 240 300 520,
+ch1_tracks,ch1_gate,바닥의 흔적,Ch1_02_Tracks,,false,300 640 420 220,
+ch1_board,ch1_gate,안내판,Ch1_02_Board,,false,1280 240 300 360,
+ch1_pack,ch1_hall,크리처 무리,Ch1_02_Pack,not $ch1_pack_defeated,false,780 260 380 520,Demo_Ch1_Pack
+ch1_scratch,ch1_hall,벽의 자국,Ch1_02_Scratch,,false,260 280 300 300,
+ch1_cabinet,ch1_room,서류함,Ch1_02_Cabinet,,false,240 300 320 420,
+ch1_thing,ch1_room,움직이는 것,Ch1_02_Thing,not $ch1_boss_defeated,false,820 220 380 560,Demo_Ch1_Boss
+ch1_leave,ch1_room,돌아가는 길,Ch1_02_Leave,$ch1_boss_defeated,false,1480 240 300 520,

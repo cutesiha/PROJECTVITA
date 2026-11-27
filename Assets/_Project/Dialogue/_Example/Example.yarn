@@ -8,7 +8,7 @@ title: Example_Start
 <<declare $met_stranger = false>>
 
 <<bg ruins_night fade 1>>
-<<bgm calm_ominous 2>>
+<<bgm story_dread 2>>
 이 줄을 고치고 Unity로 돌아와 다시 플레이하면, 바뀐 대사가 나온다.
 화자가 없는 줄은 나레이션이다. 이름표가 숨는다.
 
@@ -61,7 +61,7 @@ CG는 이렇게 뜬다. off로 끈다.
 <<fade in 0.6>>
 아무도 없다.
 <<fade out 0.4 white>>
-<<bgm tension 1>>
+<<bgm battle_heavy 1>>
 <<show 주인공 default center 0>>
 <<fade in 0.6>>
 흰색으로 페이드했다. BGM도 바뀌었다.

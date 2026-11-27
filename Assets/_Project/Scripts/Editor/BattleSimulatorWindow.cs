@@ -18,6 +18,7 @@ namespace ProjectVita.EditorTools
         int encounterIndex;
         int iterations = 1000;
         bool greedyAllies;
+        TurnMode turnMode;
         int seed = 12345;
         string result = "";
         string csv = "";
@@ -39,6 +40,7 @@ namespace ProjectVita.EditorTools
             encounterIndex = Mathf.Clamp(EditorGUILayout.Popup("조우", encounterIndex, names), 0, names.Length - 1);
             iterations = Mathf.Clamp(EditorGUILayout.IntField("반복 횟수", iterations), 1, 100000);
             greedyAllies = EditorGUILayout.Popup("아군 AI", greedyAllies ? 1 : 0, new[] { "랜덤 (가중치)", "탐욕" }) == 1;
+            turnMode = (TurnMode)EditorGUILayout.Popup("차례 방식", (int)turnMode, new[] { "라운드 (속도순)", "행동 순서 줄 (Timeline)" });
             seed = EditorGUILayout.IntField("시드", seed);
 
             EditorGUILayout.Space();
@@ -58,7 +60,7 @@ namespace ProjectVita.EditorTools
 
         void Run(BattleDatabase db, EncounterDef enc)
         {
-            var summary = Simulate(db, enc, iterations, greedyAllies, seed);
+            var summary = Simulate(db, enc, iterations, greedyAllies, seed, turnMode);
             result = summary.ToText();
             csv = summary.ToCsv();
             Debug.Log("[시뮬레이터]\n" + result);
@@ -122,7 +124,7 @@ namespace ProjectVita.EditorTools
             public int Downs;
         }
 
-        public static Summary Simulate(BattleDatabase db, EncounterDef enc, int iterations, bool greedyAllies, int seed)
+        public static Summary Simulate(BattleDatabase db, EncounterDef enc, int iterations, bool greedyAllies, int seed, TurnMode mode = TurnMode.Round)
         {
             var summary = new Summary { Encounter = enc.id };
             var rng = new System.Random(seed);
@@ -130,6 +132,7 @@ namespace ProjectVita.EditorTools
             {
                 var rules = BattleRules.Default();
                 if (greedyAllies) rules.AllyAI = new GreedyAI();
+                rules.Mode = mode;
                 var core = BattleCore.FromEncounter(db, enc, rules, rng.Next(), out var error);
                 summary.Error ??= error;
                 core.Start();

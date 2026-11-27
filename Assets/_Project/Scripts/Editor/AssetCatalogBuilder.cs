@@ -28,6 +28,7 @@ namespace ProjectVita.EditorTools
         public const string BgmDir = "Assets/_Project/Audio/BGM";
         public const string SfxDir = "Assets/_Project/Audio/SFX";
         public const string CharactersCsvPath = "Assets/_Project/Data/Characters.csv";
+        public const string VolumeCsvPath = "Assets/_Project/Data/Audio_Volume.csv";
 
         static readonly string[] WatchedDirs = { BackgroundsDir, CGDir, CharactersDir, BattleArtDir, BgmDir, SfxDir };
 
@@ -59,7 +60,7 @@ namespace ProjectVita.EditorTools
         {
             if (rebuildQueued) return;
             bool relevant = imported.Concat(deleted).Concat(moved).Concat(movedFrom)
-                .Any(p => IsUnder(p, WatchedDirs) || p == CharactersCsvPath);
+                .Any(p => IsUnder(p, WatchedDirs) || p == CharactersCsvPath || p == VolumeCsvPath);
             if (!relevant) return;
 
             rebuildQueued = true;
@@ -87,6 +88,7 @@ namespace ProjectVita.EditorTools
 
             catalog.backgrounds = CollectSprites(BackgroundsDir, "배경");
             catalog.cgs = CollectSprites(CGDir, "CG");
+            volumes = null; // 표를 다시 읽는다
             catalog.bgm = CollectAudio(BgmDir, "BGM");
             catalog.sfx = CollectAudio(SfxDir, "효과음");
             catalog.characters = CollectCharacters();
@@ -123,6 +125,23 @@ namespace ProjectVita.EditorTools
             return list.OrderBy(e => e.name).ToList();
         }
 
+        static Dictionary<string, float> volumes;
+
+        /// <summary>Data/Audio_Volume.csv의 배율 (name, volume). 곡마다 녹음 크기가 달라서 맞춘다.</summary>
+        static float Volume(string name)
+        {
+            if (volumes == null)
+            {
+                volumes = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+                var csv = AssetDatabase.LoadAssetAtPath<TextAsset>(VolumeCsvPath);
+                if (csv != null)
+                    foreach (var row in CsvTable.Parse("Audio_Volume", csv.text).Rows)
+                        if (row["name"].Length > 0 && float.TryParse(row["volume"], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v))
+                            volumes[row["name"]] = Mathf.Clamp01(v);
+            }
+            return volumes.TryGetValue(name, out float vol) ? vol : 1f;
+        }
+
         static List<AssetCatalog.AudioEntry> CollectAudio(string dir, string label)
         {
             var list = new List<AssetCatalog.AudioEntry>();
@@ -139,7 +158,7 @@ namespace ProjectVita.EditorTools
                     Debug.LogWarning($"[Catalog] {label} 이름 '{name}'이 겹친다: {path}. 앞의 것을 쓴다.");
                     continue;
                 }
-                list.Add(new AssetCatalog.AudioEntry { name = name, clip = clip });
+                list.Add(new AssetCatalog.AudioEntry { name = name, clip = clip, volume = Volume(name) });
             }
             return list.OrderBy(e => e.name).ToList();
         }

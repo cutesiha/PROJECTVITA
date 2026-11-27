@@ -7,9 +7,19 @@
 title: ExploreExample_Start
 ---
 <<declare $guard_defeated = false>>
-<<bgm calm_ominous 1>>
+<<declare $explore_example = false>>
+<<set $explore_example to true>>
+<<bgm explore_passage 1>>
 탐색 예시다. 지도에서 장소를 고르고, 화면의 물건이나 사람을 클릭해 본다.
 처음에는 폐허 입구만 갈 수 있다. 한 번 들어가면 복도가 열린다.
+// ── 퀘스트, 결속, 영입 (오른쪽 위 "퀘스트" 버튼이나 Q로 확인. 인물 기록은 C)
+<<quest start Ch1_Prodigal>>
+<<quest start Ch2_LegendBroadcast>>
+<<quest done Ch2_LegendBroadcast>>
+<<quest start Ch2_SignalSource>>
+<<bond 이반 15>>
+<<bond 비비안 40>>
+퀘스트 두 개를 받았고, 이반과 비비안의 결속이 올랐다. 오른쪽 위의 퀘스트 버튼으로 확인한다.
 ===
 
 title: ExploreExample_Entrance
@@ -39,7 +49,7 @@ title: ExploreExample_Stranger
 
 title: ExploreExample_Keycard
 ---
-<<sfx impact 0.5>>
+<<sfx item_get 0.8>>
 바닥에서 출입 카드를 주웠다.
 지도에 연구실이 나타났다. 벽에 메모도 보인다.
 ===

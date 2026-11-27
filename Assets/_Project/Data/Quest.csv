@@ -1,0 +1,37 @@
+﻿quest_id,display_name,chapter,special,recruit,noncombat,next
+퀘스트 id. 영어 숫자 _,화면에 보이는 이름,등장하는 챕터,특별 서브 퀘스트(클리어하면 특별한 이벤트)면 1,이 퀘스트로 영입하는 서브 캐릭터 id. 연속 퀘스트는 마지막 단계에 적는다,비전투 퀘스트면 1,연속 퀘스트의 다음 단계 quest_id
+영어 숫자 _,자유,숫자,1 또는 빈칸,character_id 또는 빈칸,1 또는 빈칸,quest_id 또는 빈칸
+Ch1_Prodigal,돌아온 탕아,1,1,,,
+Ch1_FluffyCrack,"복슬복슬, 빠직빠직",1,,,1,
+Ch1_Precious,소중한 것,1,,,,
+Ch1_HugMe,안아줘요!,1,1,,,
+Ch1_GetMeOut,제발 지옥같은 여기서 날 꺼내줘,1,1,,,
+Ch2_Traces,흔적 찾기,2,,,1,
+Ch2_Dinner,저녁거리를 구해봅시다,2,1,,,
+Ch2_LegendBroadcast,전설의 방송,2,1,,,Ch2_SignalSource
+Ch2_SignalSource,전파의 근원을 찾아서,2,1,Suzie,,
+Ch2_PhotoRestore,사진 복원,2,,,1,
+Ch3_Outlaws,사막의 무법자들,3,1,,,Ch3_Jungle
+Ch3_Jungle,약육강식,3,1,,,Ch3_Proof
+Ch3_Proof,증명,3,1,,,Ch3_ForUs
+Ch3_ForUs,우리에게 있어서,3,1,Marika,,
+Ch3_SquishyRescue,말랑이 구출 작전,3,,,,
+Ch3_DirtyWork,Dirty Work(1986),3,,,,
+Ch3_DesertNight,사막의 밤,3,1,,1,
+Ch3_LongNight,"밤은 길어, 이 친구야.",3,,,1,
+Ch4_Stranded,낙오,4,1,,,Ch4_FishPossibility
+Ch4_FishPossibility,가능성을 낚다,4,1,,,Ch4_SplashOrchestra
+Ch4_SplashOrchestra,첨벙과 풍덩이 만들어내는 오케스트라,4,1,Darren,,
+Ch4_BadCooking,맛없는 요리,4,,,1,
+Ch4_GoingHome,집으로 돌아갈 준비,4,,,,Ch4_Packing
+Ch4_Packing,이삿짐 싸기,4,,,,
+Ch4_Swindler,야 이 사기꾼아,4,,,,
+Ch4_HappyDream,행복한 꿈 속에서,4,,,1,
+Ch5_Reunion,해후,5,1,,1,Ch5_TruthGame
+Ch5_TruthGame,진실 게임,5,1,,1,
+Ch5_Bonding,친목 다지기,5,,,1,
+Ch5_ForUs,우리에게 있어서,5,,,,
+Ch5_NeedHelp,도움 필요하지 않아?,5,1,,,Ch5_ReallyHelp
+Ch5_ReallyHelp,"잠시만, 나 진짜 도움 된다고!",5,1,,,Ch5_Yahoo
+Ch5_Yahoo,야호!!!!!!!!!!,5,1,,,
+Ch5_LastJob,마지막 한 탕,5,,,,

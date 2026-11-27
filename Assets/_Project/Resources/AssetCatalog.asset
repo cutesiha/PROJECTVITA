@@ -29,17 +29,166 @@ MonoBehaviour:
   - name: flashback_01
     sprite: {fileID: 21300000, guid: 887a5e7eb6efb0742a64c937d31dac1c, type: 3}
   bgm:
-  - name: calm_ominous
-    clip: {fileID: 8300000, guid: f26511e4fb8aa56409a614cd5fcc1533, type: 3}
-  - name: tension
-    clip: {fileID: 8300000, guid: e28bb9e10cf93bb4a8e15be7cb7fbb30, type: 3}
+  - name: amb_depths
+    clip: {fileID: 8300000, guid: 7c06e239893360b4ba99fa19d170d763, type: 3}
+    volume: 1
+  - name: battle_heavy
+    clip: {fileID: 8300000, guid: c93dfeed9cfc5024581e6eb57e3e9006, type: 3}
+    volume: 0.62
+  - name: explore_passage
+    clip: {fileID: 8300000, guid: 9af5c2b4f6cf1db41bfe305d72a73e2e, type: 3}
+    volume: 0.5
+  - name: story_dread
+    clip: {fileID: 8300000, guid: 789a611f8dc16944484fceb358c8f697, type: 3}
+    volume: 1
+  - name: story_horror
+    clip: {fileID: 8300000, guid: 1ced25f17407c2640a9c69fed723bb9b, type: 3}
+    volume: 0.85
+  - name: title_menu
+    clip: {fileID: 8300000, guid: ccfe77d04798b264eb0bbf6a56145ef4, type: 3}
+    volume: 1
   sfx:
+  - name: bark_pop
+    clip: {fileID: 8300000, guid: f3d963182afe9654ab2ff1e1c9acb8d3, type: 3}
+    volume: 1
+  - name: battle_buff
+    clip: {fileID: 8300000, guid: 9a8fc28eb270dd14abfefcf9fe237459, type: 3}
+    volume: 1
+  - name: battle_debuff
+    clip: {fileID: 8300000, guid: 4bda93c9167b38d428fefa41e6e0a282, type: 3}
+    volume: 1
+  - name: battle_down
+    clip: {fileID: 8300000, guid: d3ee64e35eea74441b1c0302240f58b9, type: 3}
+    volume: 1
+  - name: battle_engage
+    clip: {fileID: 8300000, guid: 339adca5c6ec8e64e800e97206c382bb, type: 3}
+    volume: 1
+  - name: battle_evade
+    clip: {fileID: 8300000, guid: 6c58eef19c3b890499ff20e0c8ed66bd, type: 3}
+    volume: 1
+  - name: battle_heal
+    clip: {fileID: 8300000, guid: c2761afbce37f964e9fad06e7cf215ad, type: 3}
+    volume: 1
+  - name: battle_miss
+    clip: {fileID: 8300000, guid: a0d0f1a47b1187a48ba5fcd98b0a6b72, type: 3}
+    volume: 1
+  - name: battle_revive
+    clip: {fileID: 8300000, guid: 763ecf6064912d649939e412f4e85305, type: 3}
+    volume: 1
+  - name: battle_round
+    clip: {fileID: 8300000, guid: f39bfb8986d37974499433606d5bcffd, type: 3}
+    volume: 1
+  - name: battle_shield
+    clip: {fileID: 8300000, guid: 32e01dd0b1a470d4b8051d9e96b607da, type: 3}
+    volume: 1
+  - name: battle_swing
+    clip: {fileID: 8300000, guid: d3893d192b4d2e64c81d24ea0d0b88dc, type: 3}
+    volume: 1
+  - name: battle_taunt
+    clip: {fileID: 8300000, guid: c934881be2400494db32af496f876187, type: 3}
+    volume: 1
+  - name: battle_turn
+    clip: {fileID: 8300000, guid: a6c43a9616df1dc4696077f53a7e141c, type: 3}
+    volume: 1
+  - name: explore_door
+    clip: {fileID: 8300000, guid: 462d8fe7970fd4149b298707a78c3692, type: 3}
+    volume: 1
+  - name: explore_map
+    clip: {fileID: 8300000, guid: 92062b42629f8784ba2cdd6cfb6c1cc0, type: 3}
+    volume: 1
+  - name: explore_search
+    clip: {fileID: 8300000, guid: bbae6eeb9058df04f910ad6bebbd4aea, type: 3}
+    volume: 1
   - name: footsteps
     clip: {fileID: 8300000, guid: 64b0adc8d6e85fe448366859f0561f30, type: 3}
+    volume: 1
   - name: footsteps_far
     clip: {fileID: 8300000, guid: 669d1708d69bf3d428f916f5cef4058a, type: 3}
+    volume: 1
+  - name: glitch
+    clip: {fileID: 8300000, guid: 864848a738186c049970ce8f7f8de3bc, type: 3}
+    volume: 1
+  - name: glitch_soft
+    clip: {fileID: 8300000, guid: fc7ffcd489cb110439addfd130e2415d, type: 3}
+    volume: 1
+  - name: hit_crit
+    clip: {fileID: 8300000, guid: e7c11102050f577419791b48dc01acaa, type: 3}
+    volume: 1
+  - name: hit_heavy
+    clip: {fileID: 8300000, guid: 9c5ed785077cb2344b4c3d7f335fa068, type: 3}
+    volume: 1
+  - name: hit_light
+    clip: {fileID: 8300000, guid: 9d8dc4e8f9b656649a4d2474276166e3, type: 3}
+    volume: 1
+  - name: hit_shield
+    clip: {fileID: 8300000, guid: e5097dec6cbeb6b46bdc39efec077e42, type: 3}
+    volume: 1
   - name: impact
-    clip: {fileID: 8300000, guid: db6db8eab232ef04fbc4810fb1105e85, type: 3}
+    clip: {fileID: 8300000, guid: 475b1c2c7f863b44e8c1fe1c230ba995, type: 3}
+    volume: 1
+  - name: item_get
+    clip: {fileID: 8300000, guid: c505b2f0d7c75074d97efa9a884cd44b, type: 3}
+    volume: 1
+  - name: light_flicker
+    clip: {fileID: 8300000, guid: 2ad6c5a793f2d5149b4e61af95da5407, type: 3}
+    volume: 1
+  - name: screen_wipe
+    clip: {fileID: 8300000, guid: 733b201904a1c2d4c993902d26c7e3f0, type: 3}
+    volume: 1
+  - name: step_1
+    clip: {fileID: 8300000, guid: b007e941dd3f5ea4989003762432a184, type: 3}
+    volume: 1
+  - name: step_2
+    clip: {fileID: 8300000, guid: 1f26a0b07de4e6348852370aedf5be30, type: 3}
+    volume: 1
+  - name: step_3
+    clip: {fileID: 8300000, guid: 0336316fb55da1640b7ec782b63239bc, type: 3}
+    volume: 1
+  - name: step_4
+    clip: {fileID: 8300000, guid: a2408c47a4bd98143a646934540c92cf, type: 3}
+    volume: 1
+  - name: sting_lose
+    clip: {fileID: 8300000, guid: 0f67fb4598906ca42bf819861288572d, type: 3}
+    volume: 1
+  - name: sting_win
+    clip: {fileID: 8300000, guid: 50b456e901aab7a4c870102828f5d032, type: 3}
+    volume: 1
+  - name: type_tick
+    clip: {fileID: 8300000, guid: 8455a796b5669a04a91b77deab200a3d, type: 3}
+    volume: 1
+  - name: ui_back
+    clip: {fileID: 8300000, guid: 642e6e76a376cff448dfe7100ccbdb86, type: 3}
+    volume: 1
+  - name: ui_choice_show
+    clip: {fileID: 8300000, guid: 5cbe114fe9e422f45bf920a1cc80c9a8, type: 3}
+    volume: 1
+  - name: ui_click
+    clip: {fileID: 8300000, guid: f04ca02d127434244b356a7dd99df423, type: 3}
+    volume: 1
+  - name: ui_close
+    clip: {fileID: 8300000, guid: eb27d77ecc7b37d4dbb15f39037d573d, type: 3}
+    volume: 1
+  - name: ui_error
+    clip: {fileID: 8300000, guid: 2ce2a8bd01a9b304fbe75287e7d7558b, type: 3}
+    volume: 1
+  - name: ui_hover
+    clip: {fileID: 8300000, guid: 97127f2cccb167649bfdc74146bfa3e1, type: 3}
+    volume: 1
+  - name: ui_open
+    clip: {fileID: 8300000, guid: c8dc1e5503f24ff45bc7023aed69875a, type: 3}
+    volume: 1
+  - name: ui_page
+    clip: {fileID: 8300000, guid: 2e20c9b92dc4c6f4da30cf9b337018ce, type: 3}
+    volume: 1
+  - name: ui_stamp
+    clip: {fileID: 8300000, guid: 7567e60253cec22479df76f843c4fb5f, type: 3}
+    volume: 1
+  - name: ui_toast
+    clip: {fileID: 8300000, guid: afb01a39b14c2b543b90246a0505922e, type: 3}
+    volume: 1
+  - name: ui_toggle
+    clip: {fileID: 8300000, guid: 471e9d0b1a1e50742901c40f6fc3b0b1, type: 3}
+    volume: 1
   characters:
   - id: Protagonist
     yarnName: "\uC8FC\uC778\uACF5"
@@ -61,6 +210,66 @@ MonoBehaviour:
     expressions:
     - name: default
       sprite: {fileID: 21300000, guid: 1d30cf0a10598f049b790236cc2c9ce2, type: 3}
+  - id: Tiana
+    yarnName: "\uD2F0\uC544\uB098"
+    nameColor: {r: 0.7254902, g: 0.6627451, b: 0.5411765, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
+  - id: Gabriel
+    yarnName: "\uAC00\uBE0C\uB9AC\uC5D8"
+    nameColor: {r: 0.7607843, g: 0.5411765, b: 0.33333334, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
+  - id: Ivan
+    yarnName: "\uC774\uBC18"
+    nameColor: {r: 0.5568628, g: 0.6039216, b: 0.65882355, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
+  - id: Vivian
+    yarnName: "\uBE44\uBE44\uC548"
+    nameColor: {r: 0.84705883, g: 0.69803923, b: 0.3529412, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
+  - id: Hosea
+    yarnName: "\uD638\uC81C\uC544"
+    nameColor: {r: 0.8784314, g: 0.8627451, b: 0.8117647, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
+  - id: Ronnie
+    yarnName: "\uB85C\uB2C8"
+    nameColor: {r: 0.5764706, g: 0.627451, b: 0.47843137, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
+  - id: Suzie
+    yarnName: "\uC218\uC9C0"
+    nameColor: {r: 0.7176471, g: 0.6392157, b: 0.7882353, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
+  - id: Benjamin
+    yarnName: "\uBCA4\uC790\uBBFC"
+    nameColor: {r: 0.6901961, g: 0.5529412, b: 0.41568628, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
+  - id: Marika
+    yarnName: "\uB9C8\uB9AC\uCE74"
+    nameColor: {r: 0.7882353, g: 0.6039216, b: 0.43137255, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
+  - id: Darren
+    yarnName: "\uB370\uB7F0"
+    nameColor: {r: 0.6039216, g: 0.6392157, b: 0.6039216, a: 1}
+    nameTag: 
+    standScale: 1
+    expressions: []
   - id: Victoria
     yarnName: "\uBE45\uD1A0\uB9AC\uC544"
     nameColor: {r: 0.6901961, g: 0.27450982, b: 0.22745098, a: 1}
@@ -90,6 +299,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 1a0c0b5c392f5734db8a02fe8bdc7d3a, type: 3}
   - name: Ally_C
     sprite: {fileID: 21300000, guid: 99d0a5f21d62d304a94d740292d6fc41, type: 3}
+  - name: back_placeholder
+    sprite: {fileID: 21300000, guid: 8143da06ab8454840a2de9d3f61216ab, type: 3}
   - name: Enemy_Construct_1
     sprite: {fileID: 21300000, guid: ea2731e64ff359049b7419a9c7153e7f, type: 3}
   - name: Enemy_Construct_2

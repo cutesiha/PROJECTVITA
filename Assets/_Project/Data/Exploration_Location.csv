@@ -1,6 +1,9 @@
 ﻿location_id,display_name,background,enter_node,unlock_if
 장소 id. 영어 숫자 _,지도와 화면에 보이는 이름,배경 이름 (Art/Backgrounds 파일 이름),처음 들어갈 때 한 번 실행할 Yarn 노드. 비우면 없음,지도에 나타나는 조건 (Yarn식). 비우면 항상
 영어 숫자 _,자유,배경 이름,Yarn 노드 이름 또는 빈칸,예: $key_seen / not $door_open / $day >= 2
-ruins_entrance,폐허 입구,ward_door,ExploreExample_Entrance,
+ruins_entrance,폐허 입구,ward_door,ExploreExample_Entrance,$explore_example
 corridor,복도,ward_hall,,$ruins_entrance_visited
 lab,연구실,ward_office,ExploreExample_LabEnter,$keycard_seen
+ch1_gate,외곽 병동 입구,ward_door,Ch1_02_Gate,$ch1_field
+ch1_hall,병동 복도,ward_hall,Ch1_02_Hall,$ch1_field and $ch1_gate_visited
+ch1_room,안쪽 사무실,ward_office,Ch1_02_Room,$ch1_field and $ch1_pack_defeated

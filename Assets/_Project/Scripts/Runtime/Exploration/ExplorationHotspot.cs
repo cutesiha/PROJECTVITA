@@ -73,11 +73,21 @@ namespace ProjectVita.Exploration
             rt.pivot = new Vector2(0f, 1f);
             rt.anchoredPosition = new Vector2(def.area.x, -def.area.y);
             rt.sizeDelta = new Vector2(def.area.width, def.area.height);
-            label.text = Debug.isDebugBuild ? $"{def.displayName}  <size=80%><alpha=#66>{def.id}</size>" : def.displayName;
             if (labelBox != null) labelBase = labelBox.anchoredPosition;
-            if (area != null) area.color = Debug.isDebugBuild ? devAreaColor : Color.clear;
+            ApplyDev();
             SetState(State.Normal);
         }
+
+        /// <summary>개발용 표시 (클릭 영역, 이름 옆 id). 개발 빌드에서만, 캡처 모드(F10)에서는 숨긴다.</summary>
+        void ApplyDev()
+        {
+            if (Def == null) return;
+            bool dev = UI.CaptureMode.DevVisible;
+            label.text = dev ? $"{Def.displayName}  <size=80%><alpha=#66>{Def.id}</size>" : Def.displayName;
+            if (area != null) area.color = dev ? devAreaColor : Color.clear;
+        }
+
+        void OnEnable() => UI.CaptureMode.Changed += ApplyDev;
 
         /// <summary>장소에 들어올 때 차례로 나타나기 (delay초 뒤 커지며 페이드 인).</summary>
         public void Appear(float delay)
@@ -112,6 +122,7 @@ namespace ProjectVita.Exploration
 
         void OnDisable()
         {
+            UI.CaptureMode.Changed -= ApplyDev;
             hover = false;
             hoverT = 0f;
             Apply();

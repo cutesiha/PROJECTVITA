@@ -27,6 +27,12 @@ namespace ProjectVita.UI
         [SerializeField] float staggerStep = 0.035f;
         [SerializeField] float staggerTime = 0.22f;
 
+        [Tooltip("창이 열릴 때 소리 (Audio/SFX 파일 이름. 비우면 소리 없음)")]
+        [SerializeField] string openSound = "ui_open";
+        [Tooltip("창이 닫힐 때 소리")]
+        [SerializeField] string closeSound = "ui_close";
+        [Range(0f, 1f)] [SerializeField] float soundVolume = 0.6f;
+
         CanvasGroup group;
         Vector2 windowBase;
         bool initialized;
@@ -56,6 +62,7 @@ namespace ProjectVita.UI
         public void Show()
         {
             Init();
+            if (!IsShown) Core.AudioManager.Instance.PlaySfx(openSound, soundVolume);
             IsShown = true;
             gameObject.SetActive(true);
             group.blocksRaycasts = true;
@@ -85,6 +92,7 @@ namespace ProjectVita.UI
                 IsShown = false;
                 return;
             }
+            Core.AudioManager.Instance.PlaySfx(closeSound, soundVolume);
             IsShown = false;
             group.blocksRaycasts = false;
             group.interactable = false;

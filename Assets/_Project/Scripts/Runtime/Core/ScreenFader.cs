@@ -111,6 +111,7 @@ namespace ProjectVita.Core
             if (!on && cover <= 0.001f) return;
             blocker.raycastTarget = true;
             GrimScreen.Pulse(on ? CoverPulse : RevealPulse);
+            if (on) AudioManager.Instance.PlaySfx("screen_wipe", 0.45f);
             float start = cover;
             float total = Mathf.Max(0.12f, time);
             await UIAnim.Run(total, t =>

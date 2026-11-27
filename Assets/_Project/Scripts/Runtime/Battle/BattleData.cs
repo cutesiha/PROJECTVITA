@@ -11,7 +11,7 @@ namespace ProjectVita.Battle
 
     public enum Side { Ally, Enemy }
 
-    public enum TargetRule { SingleEnemy, AllEnemies, Self, SingleAlly, AllAllies }
+    public enum TargetRule { SingleEnemy, AllEnemies, Self, SingleAlly, AllAllies, SingleDownAlly }
 
     public enum StatusTrigger { OnTurnStart, OnTurnEnd, OnHit, OnAct }
 
@@ -81,6 +81,18 @@ namespace ProjectVita.Battle
             }
             return list;
         }
+    }
+
+    /// <summary>전투 대사 한 줄 (Battle_Bark.csv)</summary>
+    [Serializable]
+    public sealed class BarkDef
+    {
+        public string unitId;
+        /// <summary>BattleBarks의 상황 이름 (encounter, attack, hit ...)</summary>
+        public string situation;
+        /// <summary>ally_death에서 쓰러진 유닛 id. 비어 있으면 누구에게나</summary>
+        public string about;
+        public string text;
     }
 
     [Serializable]

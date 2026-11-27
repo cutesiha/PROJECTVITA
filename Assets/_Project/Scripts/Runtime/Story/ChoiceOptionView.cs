@@ -27,6 +27,8 @@ namespace ProjectVita.Story
         [SerializeField] CanvasGroup stampGroup;
 
         [SerializeField] Color chosenText = new Color(0.02f, 0.01f, 0.04f);
+        [Tooltip("고를 때 도장 소리 (Audio/SFX)")]
+        [SerializeField] string chooseSound = "ui_stamp";
 
         public Button Button => button;
         public RectTransform Body => (RectTransform)transform;
@@ -45,6 +47,7 @@ namespace ProjectVita.Story
         public async Awaitable Choose(CancellationToken token)
         {
             GrimScreen.Pulse(0.5f);
+            AudioManager.Instance.PlaySfx(chooseSound, 0.9f);
             if (hover != null) hover.SetForced(true);
             if (button != null) button.interactable = false;
             if (labelText != null) labelText.color = chosenText;

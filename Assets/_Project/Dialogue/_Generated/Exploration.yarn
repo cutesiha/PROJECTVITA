@@ -6,10 +6,20 @@ title: Generated_Exploration
 <<declare $ruins_entrance_visited = false>>
 <<declare $corridor_visited = false>>
 <<declare $lab_visited = false>>
+<<declare $ch1_gate_visited = false>>
+<<declare $ch1_hall_visited = false>>
+<<declare $ch1_room_visited = false>>
 <<declare $rubble_seen = false>>
 <<declare $stranger_seen = false>>
 <<declare $keycard_seen = false>>
 <<declare $note_seen = false>>
 <<declare $guard_seen = false>>
 <<declare $exit_door_seen = false>>
+<<declare $ch1_tracks_seen = false>>
+<<declare $ch1_board_seen = false>>
+<<declare $ch1_pack_seen = false>>
+<<declare $ch1_scratch_seen = false>>
+<<declare $ch1_cabinet_seen = false>>
+<<declare $ch1_thing_seen = false>>
+<<declare $ch1_leave_seen = false>>
 ===

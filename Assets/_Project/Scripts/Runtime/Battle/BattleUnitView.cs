@@ -142,6 +142,9 @@ namespace ProjectVita.Battle
             // 상태 칩: 상태이상(라벤더), 능력 단계(파랑 +, 분홍 -)
             if (statusTemplate == null) return;
             var items = new List<(string, Color)>();
+            if (Unit.Shield > 0) items.Add(($"보호막 {Unit.Shield}", UITheme.Paper));
+            if (Unit.EvadeCharges > 0) items.Add(($"회피 {Unit.EvadeCharges}", UITheme.Paper));
+            if (Unit.TauntTurns > 0) items.Add(($"도발 {Unit.TauntTurns}", UITheme.Rust));
             foreach (var s in Unit.Statuses) items.Add(($"{s.Def.displayName} {s.TurnsLeft}", UITheme.Lav));
             foreach (var st in Unit.Stages)
                 if (st.Value != 0) items.Add(($"{st.Key.ToUpperInvariant()} {(st.Value > 0 ? "+" : "")}{st.Value}", st.Value > 0 ? UITheme.Blue : UITheme.Alert));
@@ -333,6 +336,40 @@ namespace ProjectVita.Battle
                 portrait.color = Color.Lerp(portraitBase, new Color(0.3f, 0.3f, 0.33f), e);
                 if (placeholder != null) placeholder.color = placeholder.color.WithAlpha(Mathf.Lerp(1f, 0.35f, e));
                 if (downBar != null) downBar.localScale = new Vector3(UIAnim.EaseInOut(Mathf.Clamp01(t * 2f)), 1f, 1f);
+            }, token));
+        }
+
+        /// <summary>부활: 쓰러진 모습이 되돌아오고 검열 바가 걷힌다.</summary>
+        public void Revive()
+        {
+            var token = UIAnim.Restart(ref moveCts, destroyCancellationToken);
+            float fromAlpha = group.alpha;
+            var fromColor = portrait.color;
+            var fromPos = body.anchoredPosition;
+            var basePos = bodyBase + activeOffset * activeK;
+            float fromBar = downBar != null ? downBar.localScale.x : 0f;
+            Tween.Forget(UIAnim.Run(0.6f, t =>
+            {
+                float e = UIAnim.EaseOut(t);
+                group.alpha = Mathf.Lerp(fromAlpha, 1f, e);
+                body.anchoredPosition = Vector2.Lerp(fromPos, basePos, e);
+                portrait.color = Color.Lerp(fromColor, portraitBase, e);
+                if (placeholder != null) placeholder.color = placeholder.color.WithAlpha(Mathf.Lerp(0.35f, 1f, e));
+                if (downBar != null) downBar.localScale = new Vector3(Mathf.Lerp(fromBar, 0f, e), 1f, 1f);
+            }, token));
+        }
+
+        /// <summary>회피: 옆으로 빠졌다가 돌아온다.</summary>
+        public void Dodge()
+        {
+            var token = UIAnim.Restart(ref moveCts, destroyCancellationToken);
+            var basePos = bodyBase + activeOffset * activeK;
+            float dir = ally ? -1f : 1f;
+            Tween.Forget(UIAnim.Run(0.35f, t =>
+            {
+                float k = Mathf.Sin(t * Mathf.PI);
+                body.anchoredPosition = basePos + new Vector2(46f * dir * k, 0f);
+                group.alpha = 1f - 0.35f * k;
             }, token));
         }
 

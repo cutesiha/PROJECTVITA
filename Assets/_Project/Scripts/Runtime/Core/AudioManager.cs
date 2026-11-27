@@ -29,6 +29,7 @@ namespace ProjectVita.Core
         }
 
         AudioSource bgmA, bgmB, sfx;
+        float gainA = 1f, gainB = 1f; // 곡마다 맞춘 배율 (Data/Audio_Volume.csv)
         float levelA, levelB; // 페이드 진행값 (0~1). 실제 음량 = 진행값 × 설정 음량
         AudioSource current;
         CancellationTokenSource bgmCts;
@@ -58,8 +59,8 @@ namespace ProjectVita.Core
 
         void ApplyVolumes()
         {
-            bgmA.volume = levelA * GameSettings.BgmVolume;
-            bgmB.volume = levelB * GameSettings.BgmVolume;
+            bgmA.volume = levelA * gainA * GameSettings.BgmVolume;
+            bgmB.volume = levelB * gainB * GameSettings.BgmVolume;
         }
 
         /// <summary>BGM을 바꾼다. 같은 곡이 이미 나오고 있으면 그대로 둔다.</summary>
@@ -82,6 +83,7 @@ namespace ProjectVita.Core
             var from = current;
             var to = current == bgmA ? bgmB : bgmA;
             to.clip = clip;
+            if (to == bgmA) gainA = AssetCatalog.Instance.BgmVolume(name); else gainB = AssetCatalog.Instance.BgmVolume(name);
             SetLevel(to, 0f);
             to.Play();
             current = to;
@@ -118,18 +120,27 @@ namespace ProjectVita.Core
         {
             if (s == bgmA) levelA = level;
             else if (s == bgmB) levelB = level;
-            s.volume = level * GameSettings.BgmVolume;
+            s.volume = level * (s == bgmA ? gainA : gainB) * GameSettings.BgmVolume;
         }
 
+        readonly System.Collections.Generic.HashSet<string> missingSfx = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
+        readonly System.Collections.Generic.Dictionary<AudioClip, float> lastPlayed = new System.Collections.Generic.Dictionary<AudioClip, float>();
+
+        /// <summary>효과음. 이름이 비면 아무것도 안 한다. 같은 소리가 아주 짧은 사이에 겹치면(0.03초) 한 번만 낸다.</summary>
         public void PlaySfx(string name, float volume = 1f)
         {
+            if (string.IsNullOrEmpty(name)) return;
             var clip = AssetCatalog.Instance.FindSfx(name);
             if (clip == null)
             {
-                Debug.LogWarning($"[Audio] 효과음 '{name}'이 없다. Audio/SFX 폴더에 {name}.wav/.ogg/.mp3를 넣는다.");
+                // 같은 이름은 한 번만 경고한다 (버튼 소리처럼 자주 나는 것이 콘솔을 덮지 않게)
+                if (missingSfx.Add(name)) Debug.LogWarning($"[Audio] 효과음 '{name}'이 없다. Audio/SFX 폴더에 {name}.wav/.ogg/.mp3를 넣는다.");
                 return;
             }
-            sfx.PlayOneShot(clip, Mathf.Clamp01(volume) * GameSettings.SfxVolume);
+            float now = Time.unscaledTime;
+            if (lastPlayed.TryGetValue(clip, out float last) && now - last < 0.03f) return;
+            lastPlayed[clip] = now;
+            sfx.PlayOneShot(clip, Mathf.Clamp01(volume) * AssetCatalog.Instance.SfxVolume(name) * GameSettings.SfxVolume);
         }
     }
 }

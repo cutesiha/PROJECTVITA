@@ -30,6 +30,9 @@ namespace ProjectVita.Menus
         [Tooltip("대사 기록. 전투 씬에는 없다.")]
         [SerializeField] BacklogPanel backlog;
         [SerializeField] ConfirmDialog confirm;
+        [Tooltip("자료집 (인물, 전투 스킬, 안내서). 없으면 버튼을 숨긴다")]
+        [SerializeField] Button archiveButton;
+        [SerializeField] ArchivePanel archive;
         [Tooltip("Esc로 먼저 닫을 다른 창 (IClosablePanel). 전투의 능력치 창 등")]
         [SerializeField] MonoBehaviour[] extraPanels;
 
@@ -52,6 +55,11 @@ namespace ProjectVita.Menus
             loadButton.onClick.AddListener(() => slots.Open(SaveSlotPanel.Mode.Load, true, null));
             slots.Loaded += () => panel.Hide(); // 씬이 바뀔 때까지 일시정지는 그대로 둔다
             settingsButton.onClick.AddListener(() => settings.Open());
+            if (archiveButton != null)
+            {
+                archiveButton.gameObject.SetActive(archive != null);
+                archiveButton.onClick.AddListener(() => archive?.Open());
+            }
             titleButton.onClick.AddListener(() => confirm.Show("", "TO TITLE", "타이틀로",
                 "타이틀 화면으로 돌아갑니다.\n마지막 저장 이후의 진행은 <b>저장되지 않습니다</b>.", "타이틀로", true, () =>
                 {
@@ -76,6 +84,7 @@ namespace ProjectVita.Menus
 
             if (confirm != null && confirm.IsOpen) confirm.Cancel();
             else if (CloseExtraPanel()) { }
+            else if (archive != null && archive.IsOpen) archive.Close();
             else if (slots.IsOpen) slots.Close();
             else if (settings.IsOpen) settings.Close();
             else if (backlog != null && backlog.IsOpen) backlog.Close();
@@ -141,6 +150,7 @@ namespace ProjectVita.Menus
         {
             if (confirm != null && confirm.IsOpen) confirm.Cancel();
             if (slots.IsOpen) slots.Close();
+            if (archive != null && archive.IsOpen) archive.Close();
             if (settings.IsOpen) settings.Close();
             if (backlog != null && backlog.IsOpen) backlog.Close();
             panel.Hide();

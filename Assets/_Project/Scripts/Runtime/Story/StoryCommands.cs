@@ -20,6 +20,35 @@ namespace ProjectVita.Story
         // ------------------------------------------------------------ 배경, CG
 
         /// <summary>&lt;&lt;bg 이름 [cut|fade|wipe] [시간]&gt;&gt;. none이면 배경을 지운다.</summary>
+        /// <summary>
+        /// &lt;&lt;join 캐릭터&gt;&gt;: 캐릭터를 파티에 넣고($party_{id} = true), 먼저 있던 동료와의 합류 대화 노드 이름을 $join_talk에 넣는다.
+        /// 바로 다음 줄에 &lt;&lt;detour {$join_talk}&gt;&gt;를 쓰면 그 대화가 나오고 돌아온다. 맞는 대화가 없으면 빈 노드(Join_None)다.
+        /// 합류 대화 노드 이름은 Join_{먼저 있던 id}_{합류한 id} (Dialogue/Party/JoinTalk.yarn).
+        /// </summary>
+        [YarnCommand("join")]
+        public static void Join(string character)
+        {
+            var catalog = AssetCatalog.Instance;
+            var who = catalog.FindCharacter(character);
+            if (who == null)
+            {
+                Debug.LogWarning($"[대사] <<join {character}>>: Data/Characters.csv에 없는 캐릭터다.");
+                return;
+            }
+            var storage = GameVariables.Storage;
+            var runner = UnityEngine.Object.FindFirstObjectByType<DialogueRunner>();
+            var talks = new List<string>();
+            foreach (var member in catalog.characters)
+            {
+                if (member == who) continue;
+                if (!storage.TryGetValue<bool>("$party_" + member.id, out bool inParty) || !inParty) continue;
+                string node = $"Join_{member.id}_{who.id}";
+                if (runner != null && runner.Dialogue.NodeExists(node)) talks.Add(node);
+            }
+            storage.SetValue("$party_" + who.id, true);
+            storage.SetValue("$join_talk", talks.Count > 0 ? talks[UnityEngine.Random.Range(0, talks.Count)] : "Join_None");
+        }
+
         [YarnCommand("bg")]
         public static async YarnTask Bg(string name, string transition = "fade", float time = Auto)
         {
@@ -157,10 +186,14 @@ namespace ProjectVita.Story
             if (known == null)
             {
                 known = new HashSet<string> { "wait", "stop" };
-                foreach (var m in typeof(StoryCommands).GetMethods(BindingFlags.Public | BindingFlags.Static))
+                // 명령이 들어 있는 클래스 전부 (퀘스트, 결속, 영입은 GameProgress에 있다)
+                foreach (var type in new[] { typeof(StoryCommands), typeof(GameProgress) })
                 {
-                    var attr = m.GetCustomAttribute<YarnCommandAttribute>();
-                    if (attr != null) known.Add(string.IsNullOrEmpty(attr.Name) ? m.Name : attr.Name);
+                    foreach (var m in type.GetMethods(BindingFlags.Public | BindingFlags.Static))
+                    {
+                        var attr = m.GetCustomAttribute<YarnCommandAttribute>();
+                        if (attr != null) known.Add(string.IsNullOrEmpty(attr.Name) ? m.Name : attr.Name);
+                    }
                 }
             }
             return known.Contains(commandName);

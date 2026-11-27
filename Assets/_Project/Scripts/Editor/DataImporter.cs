@@ -30,7 +30,8 @@ namespace ProjectVita.EditorTools
         const string GeneratedYarnPath = "Assets/_Project/Dialogue/_Generated/Exploration.yarn";
 
         static readonly string[] KnownEffects =
-            { "damage", "fixeddamage", "percentdamage", "heal", "applystatus", "removestatus", "modifystat", "changegauge", "skipturn" };
+            { "damage", "fixeddamage", "percentdamage", "heal", "applystatus", "removestatus", "modifystat", "changegauge", "skipturn",
+              "shield", "taunt", "evade", "revive", "turnshift" };
 
         static bool queued;
 
@@ -230,7 +231,7 @@ namespace ProjectVita.EditorTools
                 if (string.IsNullOrEmpty(s.displayName)) s.displayName = s.id;
                 s.target = ParseEnum(row["target"], where, report, TargetRule.SingleEnemy,
                     ("single_enemy", TargetRule.SingleEnemy), ("all_enemy", TargetRule.AllEnemies), ("self", TargetRule.Self),
-                    ("single_ally", TargetRule.SingleAlly), ("all_ally", TargetRule.AllAllies));
+                    ("single_ally", TargetRule.SingleAlly), ("all_ally", TargetRule.AllAllies), ("single_down_ally", TargetRule.SingleDownAlly));
                 s.effects = ParseEffects(s.effectsText, where, report);
                 foreach (var e in s.effects)
                     if (Bare(e.name) == "applystatus" && db.Status(e.Arg(0)) == null)
@@ -320,6 +321,24 @@ namespace ProjectVita.EditorTools
                 if (enc.loseRule == LoseRule.Continue && string.IsNullOrEmpty(enc.loseNode)) report.Warn($"{where}: lose_rule이 continue인데 lose_node가 비어 있다.");
                 CheckNode(enc.loseNode, nodes, where, report);
                 db.encounters.Add(enc);
+            }
+
+            // ---- 전투 대사 (없어도 된다)
+            db.barks.Clear();
+            if (AssetDatabase.LoadAssetAtPath<TextAsset>($"{DataDir}/Battle_Bark.csv") != null)
+            {
+                var barkT = Load("Battle_Bark", report);
+                foreach (var row in barkT.Rows)
+                {
+                    string where = $"Battle_Bark.csv {row.LineNumber}행";
+                    var bark = new BarkDef { unitId = row["unit_id"], situation = row["situation"].ToLowerInvariant(), about = row["about"], text = row["text"] };
+                    if (string.IsNullOrEmpty(bark.unitId) && string.IsNullOrEmpty(bark.text)) continue;
+                    if (db.Unit(bark.unitId) == null) report.Error($"{where}: 유닛 '{bark.unitId}'가 Battle_Unit.csv에 없다.");
+                    if (System.Array.IndexOf(BattleBarks.Situations, bark.situation) < 0) report.Error($"{where}: 상황 '{bark.situation}'을 모른다. ({string.Join(", ", BattleBarks.Situations)})");
+                    if (!string.IsNullOrEmpty(bark.about) && db.Unit(bark.about) == null) report.Error($"{where}: about의 유닛 '{bark.about}'가 Battle_Unit.csv에 없다.");
+                    if (string.IsNullOrEmpty(bark.text)) report.Warn($"{where}: 대사가 비어 있다.");
+                    else db.barks.Add(bark);
+                }
             }
 
             EditorUtility.SetDirty(db);

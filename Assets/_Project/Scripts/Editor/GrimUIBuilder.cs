@@ -66,6 +66,7 @@ namespace ProjectVita.EditorTools
 
         public static void ApplyToOpenScene()
         {
+            AddArchivePauseItems();
             Repaint();
             RepaintFields();
             StripThinLines();
@@ -92,6 +93,8 @@ namespace ProjectVita.EditorTools
             foreach (var battle in All<ProjectVita.Battle.BattleController>()) RestyleBattle(battle);
             RestyleExploration();
             RestyleBackdrops();
+            BuildExplorationPanels();
+            BuildArchivePanels();
         }
 
         // ================================================================ 도구
@@ -890,6 +893,8 @@ namespace ProjectVita.EditorTools
         {
             foreach (var t in card.GetComponentsInChildren<Transform>(true))
                 if (t.name == "Stamp" || t.name == "Tape" || t.name == "Halftone") t.gameObject.SetActive(false);
+            foreach (var img in card.GetComponentsInChildren<Image>(true))
+                if (img.name == "Edge") img.color = BoneDim.WithAlpha(img.color.a);
             foreach (var t in card.GetComponentsInChildren<TMP_Text>(true))
             {
                 t.font = GrimArt.SerifBold;

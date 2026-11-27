@@ -29,6 +29,8 @@ namespace ProjectVita.Core
         {
             public string name;
             public AudioClip clip;
+            /// <summary>곡마다 음량을 맞추는 배율 (Data/Audio_Volume.csv. 없으면 1)</summary>
+            public float volume = 1f;
         }
 
         [Serializable]
@@ -114,6 +116,8 @@ namespace ProjectVita.Core
         public Sprite FindBackground(string name) => FindIn(backgrounds, name)?.sprite;
         public Sprite FindCG(string name) => FindIn(cgs, name)?.sprite;
         public AudioClip FindBgm(string name) => FindIn(bgm, name)?.clip;
+        public float BgmVolume(string name) => FindIn(bgm, name)?.volume ?? 1f;
+        public float SfxVolume(string name) => FindIn(sfx, name)?.volume ?? 1f;
         public AudioClip FindSfx(string name) => FindIn(sfx, name)?.clip;
 
         /// <summary>id 또는 Yarn 화자 이름으로 캐릭터를 찾는다 (대소문자 무시).</summary>

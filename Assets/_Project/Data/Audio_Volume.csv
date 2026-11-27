@@ -1,0 +1,9 @@
+﻿name,volume,note
+소리 파일 이름 (확장자 빼고. Audio/BGM 또는 Audio/SFX),음량 배율 0~1. 표에 없으면 1,메모
+파일 이름,0~1,자유
+explore_passage,0.5,녹음이 커서 줄임 (원래 약 -14dB)
+battle_heavy,0.62,녹음이 커서 줄임 (원래 약 -14dB)
+story_horror,0.85,살짝 줄임 (원래 약 -20dB)
+story_dread,1,기준 (약 -23dB)
+title_menu,1,기준 (약 -23dB)
+amb_depths,1,(약 -25dB)

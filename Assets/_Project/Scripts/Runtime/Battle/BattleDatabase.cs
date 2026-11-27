@@ -15,6 +15,7 @@ namespace ProjectVita.Battle
         public List<StatusDef> statuses = new List<StatusDef>();
         public List<TypeRow> typeChart = new List<TypeRow>();
         public List<EncounterDef> encounters = new List<EncounterDef>();
+        public List<BarkDef> barks = new List<BarkDef>();
 
         static BattleDatabase instance;
 

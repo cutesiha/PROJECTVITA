@@ -53,9 +53,40 @@ namespace ProjectVita.Battle
         [SerializeField] CutInPresenter cutIn;
         [Tooltip("아군 스킬 컷인: 안 함 / 비용이 있거나 위력 60 이상 / 모든 스킬")]
         [SerializeField] SkillCutInRule cutInRule = SkillCutInRule.CostOrStrong;
+        [Tooltip("차례 방식. Round = 라운드마다 모두 한 번씩 속도순, Timeline = 행동 순서 줄이 계속 돌아간다 (빠른 유닛이 더 자주, 턴 당기기/미루기 가능). 전투 규칙이 정해지면 하나로 고정한다")]
+        [SerializeField] TurnMode turnMode = TurnMode.Round;
+        [Tooltip("Timeline 방식에서 행동 순서 줄에 미리 보여 줄 차례 수")]
+        [SerializeField] int orderPreview = 8;
+
+        [Header("소리 (Audio/SFX 파일 이름. 비우면 소리 없음)")]
+        [SerializeField] string sfxEngage = "battle_engage";
+        [SerializeField] string sfxRound = "battle_round";
+        [SerializeField] string sfxSwing = "battle_swing";
+        [SerializeField] string sfxHit = "hit_light";
+        [Tooltip("세게 맞았을 때 (약점, 최대 체력 25% 이상)")]
+        [SerializeField] string sfxHitHeavy = "hit_heavy";
+        [SerializeField] string sfxCritical = "hit_crit";
+        [Tooltip("보호막이 피해를 전부 막았을 때")]
+        [SerializeField] string sfxShieldHit = "hit_shield";
+        [SerializeField] string sfxMiss = "battle_miss";
+        [SerializeField] string sfxEvade = "battle_evade";
+        [SerializeField] string sfxHeal = "battle_heal";
+        [SerializeField] string sfxShield = "battle_shield";
+        [SerializeField] string sfxBuff = "battle_buff";
+        [SerializeField] string sfxDebuff = "battle_debuff";
+        [Tooltip("상태이상이 걸릴 때")]
+        [SerializeField] string sfxStatus = "glitch_soft";
+        [SerializeField] string sfxTaunt = "battle_taunt";
+        [SerializeField] string sfxRevive = "battle_revive";
+        [SerializeField] string sfxTurnShift = "battle_turn";
+        [SerializeField] string sfxDown = "battle_down";
+        [SerializeField] string sfxWin = "sting_win";
+        [SerializeField] string sfxLose = "sting_lose";
         [SerializeField] BattleScanPanel scanPanel;
         [Tooltip("왼쪽 아래의 큰 뒷모습 (행동을 고르는 아군)")]
         [SerializeField] BattleBackFigure backFigure;
+        [Tooltip("전투 대사 말풍선")]
+        [SerializeField] BattleBarks barks;
         [SerializeField] CanvasGroup targetHint;
 
         [Header("명령")]
@@ -116,7 +147,8 @@ namespace ProjectVita.Battle
             resultButton.onClick.AddListener(() => resultPressed = true);
             statusButton.onClick.AddListener(() => Inspect(currentActor ?? core?.State.Allies.FirstOrDefault()));
             logButton.onClick.AddListener(() => battleLogPanel.Open());
-            autoButton.gameObject.SetActive(Debug.isDebugBuild);
+            autoButton.gameObject.SetActive(CaptureMode.DevVisible);
+            CaptureMode.Changed += ApplyDev;
             autoButton.onClick.AddListener(() =>
             {
                 auto = !auto;
@@ -147,8 +179,8 @@ namespace ProjectVita.Battle
             }
             if (!string.IsNullOrEmpty(encounter.bgm)) AudioManager.Instance.PlayBgm(encounter.bgm, 1f);
             // 조우 id는 개발용 정보라 개발 빌드에서만 보인다
-            encounterTag.text = Debug.isDebugBuild ? encounter.id : "";
-            encounterTag.transform.parent.gameObject.SetActive(Debug.isDebugBuild);
+            encounterTag.text = encounter.id;
+            ApplyDev();
 
             try
             {
@@ -158,6 +190,16 @@ namespace ProjectVita.Battle
             {
                 // 씬이 바뀌었다.
             }
+        }
+
+        void OnDestroy() => CaptureMode.Changed -= ApplyDev;
+
+        /// <summary>개발용 표시 (자동 버튼, 조우 id). 개발 빌드에서만, 캡처 모드(F10)에서는 숨긴다.</summary>
+        void ApplyDev()
+        {
+            if (this == null) return;
+            autoButton.gameObject.SetActive(CaptureMode.DevVisible);
+            encounterTag.transform.parent.gameObject.SetActive(CaptureMode.DevVisible);
         }
 
         void Update()
@@ -176,7 +218,9 @@ namespace ProjectVita.Battle
             damageDealt = 0;
             currentActor = null;
 
-            core = BattleCore.FromEncounter(db, encounter, BattleRules.Default(), Environment.TickCount, out var error);
+            var rules = BattleRules.Default();
+            rules.Mode = turnMode;
+            core = BattleCore.FromEncounter(db, encounter, rules, Environment.TickCount, out var error);
             if (error != null) Debug.LogWarning($"[전투] {encounter.id}: {error}");
             int i = 0;
             foreach (var u in core.State.Enemies) CreateView(u, enemyTemplate, enemyRow).Intro(new Vector2(0f, 90f), 0.35f + 0.1f * i++);
@@ -189,10 +233,29 @@ namespace ProjectVita.Battle
             if (scanPanel != null) scanPanel.Show(core.State.Enemies.FirstOrDefault(), db);
             SetLog("ENGAGE", "적이 나타났다. 행동을 고른다.");
             // ENGAGE 판의 작은 줄: 나타난 적 이름
+            Sfx(sfxEngage, 0.9f);
             if (banners != null) await banners.Engage(string.Join("  ·  ", core.State.Enemies.Select(u => u.Name)), destroyCancellationToken);
 
+            Bark(RandomAlly(), BattleBarks.Encounter);
             core.Start();
             await Play(core.TakeEvents());
+
+            if (core.Rules.Mode == TurnMode.Timeline)
+            {
+                // 행동 순서 줄: 차례가 온 유닛 하나씩. 아군이면 명령을 고르고, 적이면 바로 진행한다.
+                while (!core.IsOver)
+                {
+                    var next = core.NextActor;
+                    BattleAction action = null;
+                    if (next != null && next.Side == Side.Ally) action = await ChooseAction(next);
+                    currentActor = null;
+                    SetLock(true, "행동 진행 중");
+                    core.RunTurn(action);
+                    await Play(core.TakeEvents());
+                }
+                await ShowResult();
+                return;
+            }
 
             while (!core.IsOver)
             {
@@ -275,20 +338,26 @@ namespace ProjectVita.Battle
                 }
                 var s = ally.Skills[i];
                 sb.gameObject.SetActive(true);
-                sb.Set(s, i, core.CanUse(ally, s));
+                sb.Set(s, i, core.CanChoose(ally, s));
                 sb.SetSelected(false);
                 sb.Button.onClick.AddListener(() => pickedSkill = s);
             }
             UIPanelAnim.Stagger((RectTransform)skillButtons[0].transform.parent, destroyCancellationToken, 0f, 0.05f, 0.25f);
 
+            float idleAt = Time.unscaledTime + (barks != null ? barks.IdleAfter : 9999f);
             while (pickedSkill == null)
             {
                 if (auto) return null;
+                if (barks != null && !GamePause.IsPaused && Time.unscaledTime > idleAt)
+                {
+                    Bark(ally, BattleBarks.Idle);
+                    idleAt = Time.unscaledTime + barks.IdleRepeat;
+                }
                 var kb = Keyboard.current;
                 if (kb != null && !GamePause.IsPaused)
                 {
                     for (int i = 0; i < ally.Skills.Count && i < 4; i++)
-                        if (kb[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame && core.CanUse(ally, ally.Skills[i])) pickedSkill = ally.Skills[i];
+                        if (kb[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame && core.CanChoose(ally, ally.Skills[i])) pickedSkill = ally.Skills[i];
                 }
                 await Awaitable.NextFrameAsync(destroyCancellationToken);
             }
@@ -389,6 +458,7 @@ namespace ProjectVita.Battle
                         if (e.Amount > 1)
                         {
                             RefreshOrder(null);
+                            Sfx(sfxRound, 0.6f);
                             if (banners != null) await banners.Round(e.Amount, destroyCancellationToken);
                         }
                         continue;
@@ -399,13 +469,17 @@ namespace ProjectVita.Battle
                         continue;
                     case BattleEventKind.SkillUsed:
                         SetLog("SKILL", e.Text, e.Actor);
+                        lastActor = e.Actor;
+                        if (e.Actor != null && e.Actor.Side == Side.Ally && e.Skill != null && e.Skill.power > 0) Bark(e.Actor, BattleBarks.Attack);
                         if (WantsCutIn(e)) await SkillCutIn(e);
                         actor?.Lunge();
+                        if (e.Skill != null && e.Skill.power > 0) Sfx(sfxSwing, 0.6f);
                         await Wait(0.3f);
                         break;
                     case BattleEventKind.Missed:
                         SetLog("MISS", e.Text, e.Actor);
                         target?.Popup("빗나감", UITheme.TextDim, BattleUnitView.PopupKind.Miss);
+                        Sfx(sfxMiss, 0.7f);
                         await Wait(0.4f);
                         break;
                     case BattleEventKind.Damaged:
@@ -413,6 +487,7 @@ namespace ProjectVita.Battle
                         break;
                     case BattleEventKind.Healed:
                         SetLog("HEAL", e.Text, e.Target);
+                        Sfx(sfxHeal, 0.6f);
                         if (target != null)
                         {
                             target.HealFx();
@@ -432,6 +507,8 @@ namespace ProjectVita.Battle
                             : e.Kind == BattleEventKind.StatChanged ? $"능력 {(up ? "▲" : "▼")}{Mathf.Abs(e.Amount)}" : (e.Status?.displayName ?? "");
                         var color = up ? UITheme.Paper : down ? UITheme.Rust : e.Kind == BattleEventKind.StatusExpired ? UITheme.BoneDim : UITheme.Paper;
                         SetLog(e.Kind == BattleEventKind.StatChanged ? (up ? "BUFF" : "DEBUFF") : "STATUS", e.Text, e.Target);
+                        if (e.Kind == BattleEventKind.StatChanged) Sfx(up ? sfxBuff : sfxDebuff, 0.55f);
+                        else if (e.Kind == BattleEventKind.StatusApplied) Sfx(sfxStatus, 0.6f);
                         target?.Popup(label, color, BattleUnitView.PopupKind.Label, 40f);
                         target?.RefreshInfo();
                         await Wait(0.3f);
@@ -447,10 +524,69 @@ namespace ProjectVita.Battle
                         break;
                     case BattleEventKind.UnitDown:
                         SetLog("DOWN", e.Text, e.Target);
+                        if (e.Target != null && e.Target.Side == Side.Enemy)
+                        {
+                            if (lastActor != null && lastActor.Side == Side.Ally && !lastActor.IsDown) Bark(lastActor, BattleBarks.Kill);
+                        }
+                        else if (e.Target != null)
+                        {
+                            Bark(e.Target, BattleBarks.Death);
+                            Tween.Forget(BarkLater(1.5f, e.Target));
+                        }
                         target?.RefreshInfo();
                         target?.Down();
+                        Sfx(sfxDown, 0.85f);
                         Shake(1.2f, 0.45f);
                         await Wait(0.75f);
+                        break;
+                    case BattleEventKind.ShieldGained:
+                        SetLog("SHIELD", e.Text, e.Target);
+                        Sfx(sfxShield, 0.6f);
+                        target?.Popup($"보호막 +{e.Amount}", UITheme.Paper, BattleUnitView.PopupKind.Label, 40f);
+                        target?.RefreshInfo();
+                        await Wait(0.35f);
+                        break;
+                    case BattleEventKind.EvadeReady:
+                        SetLog("EVADE", e.Text, e.Target);
+                        target?.Popup("회피 준비", UITheme.Paper, BattleUnitView.PopupKind.Label, 40f);
+                        target?.RefreshInfo();
+                        await Wait(0.3f);
+                        break;
+                    case BattleEventKind.Evaded:
+                        SetLog("EVADE", e.Text, e.Target);
+                        target?.Dodge();
+                        Sfx(sfxEvade, 0.8f);
+                        target?.Popup("회피", UITheme.Bone, BattleUnitView.PopupKind.Miss);
+                        target?.RefreshInfo();
+                        await Wait(0.4f);
+                        break;
+                    case BattleEventKind.Taunted:
+                        SetLog("TAUNT", e.Text, e.Target);
+                        Sfx(sfxTaunt, 0.6f);
+                        target?.Popup("도발", UITheme.Rust, BattleUnitView.PopupKind.Label, 40f);
+                        target?.RefreshInfo();
+                        await Wait(0.35f);
+                        break;
+                    case BattleEventKind.Revived:
+                        SetLog("REVIVE", e.Text, e.Target);
+                        Sfx(sfxRevive, 0.7f);
+                        if (target != null)
+                        {
+                            target.Revive();
+                            target.HealFx();
+                            target.Popup("부활", UITheme.Blue, BattleUnitView.PopupKind.Label, 40f);
+                            Tween.Forget(target.AnimateHp(e.HpAfter, 0.5f));
+                        }
+                        if (e.Target != null && e.Target.Side == Side.Ally) Bark(e.Target, BattleBarks.Revive);
+                        RefreshOrder(null);
+                        await Wait(0.6f);
+                        break;
+                    case BattleEventKind.TurnShifted:
+                        SetLog("TURN", e.Text, e.Target);
+                        if (e.Amount != 0) Sfx(sfxTurnShift, 0.6f);
+                        if (e.Amount != 0) target?.Popup(e.Amount > 0 ? "차례 ▲" : "차례 ▼", e.Amount > 0 ? UITheme.Paper : UITheme.Rust, BattleUnitView.PopupKind.Label, 40f);
+                        RefreshOrder(currentActor);
+                        await Wait(0.3f);
                         break;
                     case BattleEventKind.BattleEnded:
                         SetLog("END", e.Text);
@@ -477,7 +613,10 @@ namespace ProjectVita.Battle
             bool weak = e.TypeMultiplier > 1.01f, resisted = e.TypeMultiplier < 0.99f;
             bool big = e.Critical || weak || (e.Target != null && e.Amount >= e.Target.MaxHp * 0.25f);
             SetLog(e.Critical ? "CRITICAL" : weak ? "WEAK" : "HIT", e.Text, e.Actor);
+            if (e.Target != null && e.Target.Side == Side.Ally && e.HpAfter > 0) Bark(e.Target, BattleBarks.Hit);
 
+            bool blocked = e.Absorbed > 0 && e.Absorbed >= e.Amount;
+            Sfx(blocked ? sfxShieldHit : e.Critical ? sfxCritical : big ? sfxHitHeavy : sfxHit, big ? 1f : 0.8f);
             if (target != null)
             {
                 bool allyHit = e.Target.Side == Side.Ally;
@@ -504,9 +643,31 @@ namespace ProjectVita.Battle
 
         // ================================================================ 결과
 
+        Unit lastActor;
+
+        void Bark(Unit unit, string situation, Unit about = null)
+        {
+            if (barks != null && unit != null) barks.Say(unit, situation, about);
+        }
+
+        /// <summary>살아 있는 아군 중 하나 (전투 대사용)</summary>
+        Unit RandomAlly()
+        {
+            var alive = core.State.Allies.Where(a => !a.IsDown).ToList();
+            return alive.Count > 0 ? alive[UnityEngine.Random.Range(0, alive.Count)] : null;
+        }
+
+        /// <summary>아군이 쓰러진 뒤 조금 있다가 남은 아군이 한마디 한다.</summary>
+        async Awaitable BarkLater(float delay, Unit fallen)
+        {
+            await UIAnim.Run(delay, _ => { }, destroyCancellationToken);
+            if (this != null) Bark(RandomAlly(), BattleBarks.AllyDeath, fallen);
+        }
+
         async Awaitable ShowResult()
         {
             if (backFigure != null) backFigure.Hide();
+            if (core.State.Allies.Any(a => !a.IsDown) && core.State.Enemies.All(u => u.IsDown)) Bark(RandomAlly(), BattleBarks.Win);
             SetLock(true, "전투 종료");
             currentActor = null;
             bool win = core.Winner == Side.Ally;
@@ -523,6 +684,9 @@ namespace ProjectVita.Battle
                 : rule == LoseRule.GameOver ? "패배  —  게임 오버" : "패배";
             resultStats[0].text = $"{core.State.Round:00}";
             resultStats[1].text = $"{damageDealt}";
+            // 엔딩 조건(최종보스전 남은 체력)에 쓰도록 남은 체력 비율을 Yarn 변수에 남긴다
+            float hpLeft = core.State.Allies.Sum(a => Mathf.Max(0, a.Hp)), hpMax = Mathf.Max(1, core.State.Allies.Sum(a => a.MaxHp));
+            GameVariables.Storage.SetValue("$last_battle_hp_percent", Mathf.Round(hpLeft / hpMax * 100f));
             resultStats[2].text = $"{core.State.Allies.Sum(a => Mathf.Max(0, a.Hp))} / {core.State.Allies.Sum(a => a.MaxHp)}";
             resultButton.GetComponentInChildren<TMP_Text>().text = win ? "계속" : rule switch
             {
@@ -530,6 +694,7 @@ namespace ProjectVita.Battle
                 LoseRule.Retry => "다시 도전",
                 _ => "계속",
             };
+            Sfx(win ? sfxWin : sfxLose, 0.9f);
             if (win) Flash(new Color(0.48f, 0.36f, 1f, 0.3f));
             resultPanel.Show();
             Tween.Forget(UIFx.Scramble(resultTitle, resultTitle.text, 0.5f, destroyCancellationToken));
@@ -548,11 +713,12 @@ namespace ProjectVita.Battle
 
         // ================================================================ 화면 부품
 
-        /// <summary>행동 순서 줄: 살아 있는 유닛을 속도순으로. now는 지금 행동(고르는) 유닛.</summary>
+        /// <summary>행동 순서 줄. Round 방식은 살아 있는 유닛을 속도순으로, Timeline은 앞으로 올 차례 orderPreview칸 (같은 유닛이 여러 번 나올 수 있다).</summary>
         void RefreshOrder(Unit now)
         {
             if (core == null) return;
-            var order = core.State.All.Where(u => !u.IsDown).OrderByDescending(u => u.Stat(u.Rules.SpeedStat)).ToList();
+            int count = core.Rules.Mode == TurnMode.Timeline ? orderPreview : core.State.All.Count(u => !u.IsDown);
+            var order = core.UpcomingOrder(count);
             while (chips.Count < order.Count)
             {
                 var c = Instantiate(orderChipTemplate, orderRoot);
@@ -603,6 +769,11 @@ namespace ProjectVita.Battle
             "STATUS" => "상태",
             "SKIP" => "넘어감",
             "DOWN" => "쓰러짐",
+            "SHIELD" => "보호막",
+            "EVADE" => "회피",
+            "TAUNT" => "도발",
+            "REVIVE" => "부활",
+            "TURN" => "순서",
             "END" => "종료",
             "ERROR" => "오류",
             _ => "정보",
@@ -653,6 +824,8 @@ namespace ProjectVita.Battle
         {
             Tween.Forget(UIAnim.Run(0.3f, t => flash.color = new Color(c.r, c.g, c.b, c.a * (1f - t)), destroyCancellationToken));
         }
+
+        static void Sfx(string name, float volume = 1f) => AudioManager.Instance.PlaySfx(name, volume);
 
         Awaitable Wait(float seconds) => Awaitable.WaitForSecondsAsync(seconds, destroyCancellationToken);
     }

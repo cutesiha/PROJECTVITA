@@ -17,7 +17,7 @@ MonoBehaviour:
     displayName: "\uD3D0\uD5C8 \uC785\uAD6C"
     background: ward_door
     enterNode: ExploreExample_Entrance
-    unlockIf: 
+    unlockIf: $explore_example
   - id: corridor
     displayName: "\uBCF5\uB3C4"
     background: ward_hall
@@ -28,6 +28,21 @@ MonoBehaviour:
     background: ward_office
     enterNode: ExploreExample_LabEnter
     unlockIf: $keycard_seen
+  - id: ch1_gate
+    displayName: "\uC678\uACFD \uBCD1\uB3D9 \uC785\uAD6C"
+    background: ward_door
+    enterNode: Ch1_02_Gate
+    unlockIf: $ch1_field
+  - id: ch1_hall
+    displayName: "\uBCD1\uB3D9 \uBCF5\uB3C4"
+    background: ward_hall
+    enterNode: Ch1_02_Hall
+    unlockIf: $ch1_field and $ch1_gate_visited
+  - id: ch1_room
+    displayName: "\uC548\uCABD \uC0AC\uBB34\uC2E4"
+    background: ward_office
+    enterNode: Ch1_02_Room
+    unlockIf: $ch1_field and $ch1_pack_defeated
   objects:
   - id: rubble
     locationId: ruins_entrance
@@ -99,6 +114,97 @@ MonoBehaviour:
     displayName: "\uCD9C\uAD6C"
     node: ExploreExample_Exit
     showIf: $guard_defeated
+    once: 0
+    area:
+      serializedVersion: 2
+      x: 1480
+      y: 240
+      width: 300
+      height: 520
+    encounterId: 
+  - id: ch1_tracks
+    locationId: ch1_gate
+    displayName: "\uBC14\uB2E5\uC758 \uD754\uC801"
+    node: Ch1_02_Tracks
+    showIf: 
+    once: 0
+    area:
+      serializedVersion: 2
+      x: 300
+      y: 640
+      width: 420
+      height: 220
+    encounterId: 
+  - id: ch1_board
+    locationId: ch1_gate
+    displayName: "\uC548\uB0B4\uD310"
+    node: Ch1_02_Board
+    showIf: 
+    once: 0
+    area:
+      serializedVersion: 2
+      x: 1280
+      y: 240
+      width: 300
+      height: 360
+    encounterId: 
+  - id: ch1_pack
+    locationId: ch1_hall
+    displayName: "\uD06C\uB9AC\uCC98 \uBB34\uB9AC"
+    node: Ch1_02_Pack
+    showIf: not $ch1_pack_defeated
+    once: 0
+    area:
+      serializedVersion: 2
+      x: 780
+      y: 260
+      width: 380
+      height: 520
+    encounterId: Demo_Ch1_Pack
+  - id: ch1_scratch
+    locationId: ch1_hall
+    displayName: "\uBCBD\uC758 \uC790\uAD6D"
+    node: Ch1_02_Scratch
+    showIf: 
+    once: 0
+    area:
+      serializedVersion: 2
+      x: 260
+      y: 280
+      width: 300
+      height: 300
+    encounterId: 
+  - id: ch1_cabinet
+    locationId: ch1_room
+    displayName: "\uC11C\uB958\uD568"
+    node: Ch1_02_Cabinet
+    showIf: 
+    once: 0
+    area:
+      serializedVersion: 2
+      x: 240
+      y: 300
+      width: 320
+      height: 420
+    encounterId: 
+  - id: ch1_thing
+    locationId: ch1_room
+    displayName: "\uC6C0\uC9C1\uC774\uB294 \uAC83"
+    node: Ch1_02_Thing
+    showIf: not $ch1_boss_defeated
+    once: 0
+    area:
+      serializedVersion: 2
+      x: 820
+      y: 220
+      width: 380
+      height: 560
+    encounterId: Demo_Ch1_Boss
+  - id: ch1_leave
+    locationId: ch1_room
+    displayName: "\uB3CC\uC544\uAC00\uB294 \uAE38"
+    node: Ch1_02_Leave
+    showIf: $ch1_boss_defeated
     once: 0
     area:
       serializedVersion: 2

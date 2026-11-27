@@ -47,6 +47,15 @@ namespace ProjectVita.Story
         [SerializeField] CanvasGroup nextIndicator;
         [SerializeField] RectTransform nextArrow;
 
+        [Header("소리 (Audio/SFX 파일 이름. 비우면 소리 없음)")]
+        [Tooltip("글자가 찍힐 때")]
+        [SerializeField] string typeSound = "type_tick";
+        [Tooltip("몇 글자마다 한 번 낼지")]
+        [SerializeField] int typeSoundEvery = 2;
+        [Range(0f, 1f)] [SerializeField] float typeSoundVolume = 0.3f;
+        [Tooltip("선택지가 나타날 때")]
+        [SerializeField] string choiceShowSound = "ui_choice_show";
+
         [Header("선택지")]
         [Tooltip("선택지가 쌓이는 곳 (기울어진 묶음 안)")]
         [SerializeField] RectTransform optionsRoot;
@@ -314,6 +323,7 @@ namespace ProjectVita.Story
 
             bodyText.maxVisibleCharacters = 0;
             float shown = 0f;
+            int lastTick = 0;
             typing = true;
             PlaceCursor(0);
             // 이 줄을 띄운 입력이 같은 프레임에 타이핑까지 건너뛰지 않게 한 프레임 쉰다.
@@ -323,6 +333,11 @@ namespace ProjectVita.Story
                 if (token.IsHurryUpRequested || AdvancePressed() || DialogueModes.Skipping) break;
                 shown += cps * Time.deltaTime; // 일시정지 중에는 deltaTime이 0이라 멈춘다
                 int visible = Mathf.Min(total, (int)shown);
+                if (visible - lastTick >= Mathf.Max(1, typeSoundEvery))
+                {
+                    lastTick = visible;
+                    AudioManager.Instance.PlaySfx(typeSound, typeSoundVolume);
+                }
                 bodyText.maxVisibleCharacters = visible;
                 PlaceCursor(visible);
                 if (shown >= total) break;
@@ -489,6 +504,7 @@ namespace ProjectVita.Story
             // 고를 수 있는 선택지가 없으면 null을 돌려준다. DialogueRunner가 선택지 다음으로 그냥 넘어간다.
             if (shown.Count == 0) return null;
 
+            AudioManager.Instance.PlaySfx(choiceShowSound, 0.8f);
             var anim = destroyCancellationToken;
             ShowChoices(true, anim);
 

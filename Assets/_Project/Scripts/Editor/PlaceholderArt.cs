@@ -96,11 +96,7 @@ namespace ProjectVita.EditorTools
                 Make($"{AssetCatalogBuilder.BattleArtDir}/{id}.png", ref made, ref skipped,
                     () => id.StartsWith("Enemy") ? MakeConstruct(font, Hex(body), Hex(rim), shape, label) : MakeBust(font, Hex(body), Hex(rim), label));
 
-            MakeWav($"{AssetCatalogBuilder.BgmDir}/calm_ominous.wav", ref made, ref skipped, Drone);
-            MakeWav($"{AssetCatalogBuilder.BgmDir}/tension.wav", ref made, ref skipped, Pulse);
-            MakeWav($"{AssetCatalogBuilder.SfxDir}/footsteps.wav", ref made, ref skipped, () => Footsteps(1f));
-            MakeWav($"{AssetCatalogBuilder.SfxDir}/footsteps_far.wav", ref made, ref skipped, () => Footsteps(0.35f));
-            MakeWav($"{AssetCatalogBuilder.SfxDir}/impact.wav", ref made, ref skipped, Impact);
+            // 소리는 실제 파일로 바꿨다 (Audio/BGM, Audio/SFX. 출처는 Docs/소리_출처.md, 합성 효과음은 SoundForge).
 
             AssetDatabase.Refresh();
             // 이름표 글자를 찍느라 Dynamic 폰트에 글자가 늘었다. 커밋 노이즈를 줄이려고 비운다.

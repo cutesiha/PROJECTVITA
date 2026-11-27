@@ -465,6 +465,10 @@ namespace ProjectVita.EditorTools
                 }
             }
 
+            // ---- 적 줄: 말풍선 자리를 내주려고 오른쪽으로 조금 민다
+            var enemyRow = F(root, "ShakeRoot/EnemyRow") as RectTransform;
+            if (enemyRow != null) enemyRow.anchoredPosition = new Vector2(830, enemyRow.anchoredPosition.y);
+
             // ---- 뒷모습
             Kill(root, "BackFigure");
             var figure = UIKit.Rect("BackFigure", root);
@@ -476,19 +480,48 @@ namespace ProjectVita.EditorTools
             group.interactable = false;
             var bodyRect = UIKit.Rect("Body", figure);
             UIKit.SetRect(bodyRect, UIKit.BottomLeft, UIKit.BottomLeft, UIKit.Bottom, new Vector2(300, -70), new Vector2(620, 1020));
-            var art = UIKit.Sprite("Art", bodyRect, "ui_sil_stand", new Color(0.42f, 0.40f, 0.36f));
+            var art = UIKit.Img("Art", bodyRect, new Color(0.80f, 0.78f, 0.74f));
+            art.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/Battle/back_placeholder.png") ?? UIArtGenerator.Load("ui_sil_stand");
             UIKit.Stretch(art.rectTransform);
             art.preserveAspect = true;
             var label = Txt("PlaceholderLabel", bodyRect, "", 30, new Color(0.05f, 0.045f, 0.04f), TextAlignmentOptions.Center, true);
             UIKit.Place(label.rectTransform, UIKit.Center, new Vector2(0, -40), new Vector2(360, 120));
-            label.text = "뒷모습";
+            label.text = "";
+            label.gameObject.SetActive(false);
             var comp = figure.gameObject.AddComponent<BattleBackFigure>();
             UIKit.SetField(comp, "body", bodyRect);
             UIKit.SetField(comp, "image", art);
             UIKit.SetField(comp, "group", group);
             UIKit.SetField(comp, "placeholder", art.sprite);
-            UIKit.SetField(comp, "placeholderLabel", label);
+            UIKit.SetField(comp, "placeholderLabel", null);
+            SetColor(comp, "placeholderColor", new Color(0.80f, 0.78f, 0.74f));
             UIKit.SetField(bc, "backFigure", comp);
+
+            // ---- 전투 대사 말풍선: 뒷모습 머리 오른쪽에 붙는 종이 쪽지
+            Kill(root, "Barks");
+            var barks = UIKit.Rect("Barks", root);
+            UIKit.Stretch(barks);
+            barks.SetSiblingIndex(figure.GetSiblingIndex() + 1);
+            var barkGroup = barks.gameObject.AddComponent<CanvasGroup>();
+            barkGroup.blocksRaycasts = false;
+            barkGroup.interactable = false;
+            barkGroup.alpha = 0f;
+            var slip = GImg("Box", barks, "grim_panel", Paper, Image.Type.Sliced, 2.4f);
+            UIKit.SetRect(slip.rectTransform, UIKit.BottomLeft, UIKit.BottomLeft, new Vector2(0f, 0.5f), new Vector2(430, 598), new Vector2(480, 132));
+            slip.rectTransform.localRotation = Quaternion.Euler(0, 0, -1.6f);
+            var barkName = Txt("Name", slip.transform, "이름", 19, InkDim, TextAlignmentOptions.TopLeft, true);
+            UIKit.SetRect(barkName.rectTransform, UIKit.TopLeft, UIKit.TopRight, UIKit.TopLeft, new Vector2(34, -20), new Vector2(-68, 24));
+            var barkText = Txt("Text", slip.transform, "", 28, PaperInk, TextAlignmentOptions.Left, true);
+            UIKit.Stretch(barkText.rectTransform, 34, 20, 30, 46);
+            barkText.enableAutoSizing = true;
+            barkText.fontSizeMin = 19;
+            barkText.fontSizeMax = 28;
+            var barkComp = barks.gameObject.AddComponent<BattleBarks>();
+            UIKit.SetField(barkComp, "group", barkGroup);
+            UIKit.SetField(barkComp, "box", slip.rectTransform);
+            UIKit.SetField(barkComp, "nameText", barkName);
+            UIKit.SetField(barkComp, "bodyText", barkText);
+            UIKit.SetField(bc, "barks", barkComp);
         }
 
         static void StyleHpBar(Transform body, float height)

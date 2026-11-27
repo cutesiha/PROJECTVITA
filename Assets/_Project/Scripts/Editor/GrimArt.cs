@@ -72,6 +72,13 @@ namespace ProjectVita.EditorTools
                     continue;
                 }
                 if (fb != null) fa.fallbackFontAssetTable = new List<TMP_FontAsset> { fb };
+                // <b> 태그는 굵은 명조로 그린다 (안 정해 두면 TMP가 가짜 굵기나 다른 폰트를 쓴다)
+                var boldAsset = ProjectSetup.GetOrCreateFontAsset(FontsDir + "/GyunMyeongjo-Bold.otf", SerifBoldAsset);
+                if (asset == SerifAsset && boldAsset != null)
+                {
+                    var weights = fa.fontWeightTable;
+                    weights[7].regularTypeface = boldAsset;
+                }
                 EditorUtility.SetDirty(fa);
             }
             AssetDatabase.SaveAssets();

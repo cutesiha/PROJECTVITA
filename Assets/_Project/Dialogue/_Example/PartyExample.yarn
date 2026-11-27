@@ -1,0 +1,25 @@
+// ─────────────────────────────────────────────
+// 합류 대화 예시 (에피소드 PartyTest). 합류 대화 본문은 Dialogue/Party/JoinTalk.yarn에 있다.
+// <<join 캐릭터>> 다음 줄에 <<detour {$join_talk}>>를 쓰면, 먼저 있던 동료와의 대화가 나오고 여기로 돌아온다.
+// ─────────────────────────────────────────────
+
+title: PartyTest_Start
+---
+<<bg ward_office fade 0.6>>
+합류 대화 예시다. 한 명씩 파티에 넣는다.
+<<join 티아나>>
+<<detour {$join_talk}>>
+티아나가 들어왔다. 혼자라서 합류 대화가 없다.
+<<join 가브리엘>>
+<<detour {$join_talk}>>
+가브리엘이 들어왔다.
+<<join 이반>>
+<<detour {$join_talk}>>
+이반이 들어왔다. 먼저 있던 사람이 둘이라 둘 중 한 명과의 대화가 나온다.
+<<join 비비안>>
+<<detour {$join_talk}>>
+비비안이 들어왔다.
+<<join 로니>>
+<<detour {$join_talk}>>
+로니가 들어왔다. 예시 끝.
+===

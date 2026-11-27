@@ -46,6 +46,11 @@ namespace ProjectVita.Exploration
         [SerializeField] Button pauseMapButton;
         [SerializeField] PauseMenu pauseMenu;
         [SerializeField] ExplorationTravelFx travelFx;
+        [Header("소리 (Audio/SFX 파일 이름. 비우면 소리 없음)")]
+        [SerializeField] string searchSound = "explore_search";
+        [SerializeField] string travelSound = "footsteps";
+        [SerializeField] string arriveSound = "explore_door";
+        [SerializeField] string battleSound = "battle_engage";
         [SerializeField] string travelFormat = "이동 중 — {0}";
         [SerializeField] string arriveFormat = "{0} 도착";
         [SerializeField] string alreadyHereMessage = "이미 이 장소에 있다";
@@ -217,10 +222,12 @@ namespace ProjectVita.Exploration
                 if (!string.IsNullOrEmpty(loc.background)) await stage.SetBackground(loc.background, "fade", travel ? 0.3f : 0.4f);
             }
 
+            if (travel) AudioManager.Instance.PlaySfx(travelSound, 0.7f);
             if (travel && travelFx != null) await travelFx.Play(string.Format(travelFormat, loc.displayName), Swap, destroyCancellationToken);
             else await Swap();
             if (this == null) return;
             traveling = false;
+            if (travel) AudioManager.Instance.PlaySfx(arriveSound, 0.6f);
             if (travel) UIToast.Show(string.Format(arriveFormat, loc.displayName));
 
             BuildHotspots();
@@ -277,6 +284,7 @@ namespace ProjectVita.Exploration
             var def = hotspot.Def;
             bool battle = !string.IsNullOrEmpty(def.encounterId);
 
+            AudioManager.Instance.PlaySfx(searchSound, 0.7f);
             if (callouts != null) callouts.ShowScan(def.displayName, battle);
             bool stayed = string.IsNullOrEmpty(def.node) || await RunNode(def.node);
             if (callouts != null && this != null) callouts.HideScan();
@@ -289,6 +297,7 @@ namespace ProjectVita.Exploration
                 SetBusy(true);
                 if (callouts != null) await callouts.WaitBattle(destroyCancellationToken);
                 if (this == null || EpisodeFlow.IsLoading) return;
+                AudioManager.Instance.PlaySfx(battleSound, 0.8f);
                 EpisodeFlow.StartBattle(def.encounterId, location?.id);
                 return;
             }

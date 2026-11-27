@@ -4,6 +4,22 @@ using System.Linq;
 
 namespace ProjectVita.Battle
 {
+    /// <summary>한국어 조사: 이름 끝 글자에 받침이 있으면 앞의 것, 없으면 뒤의 것 ("티아나" + 이/가 → "티아나가").</summary>
+    public static class Josa
+    {
+        public static string Of(string word, string withBatchim, string without)
+        {
+            if (string.IsNullOrEmpty(word)) return without;
+            char c = word[word.Length - 1];
+            if (c < 0xAC00 || c > 0xD7A3) return without; // 한글이 아니면 받침 없음으로 본다
+            return (c - 0xAC00) % 28 != 0 ? withBatchim : without;
+        }
+
+        public static string IGa(string w) => w + Of(w, "이", "가");
+        public static string EunNeun(string w) => w + Of(w, "은", "는");
+        public static string Ui(string w) => w + "의";
+    }
+
     // ================================================================ 상태
 
     public sealed class StatusInstance
@@ -30,6 +46,18 @@ namespace ProjectVita.Battle
         public int MaxHp;
         public int Hp;
         public bool SkipThisTurn;
+        /// <summary>보호막: 피해를 체력보다 먼저 받는다 (Shield 효과)</summary>
+        public int Shield;
+        /// <summary>남은 회피 횟수: 상대의 공격 스킬을 이 횟수만큼 통째로 피한다 (Evade 효과)</summary>
+        public int EvadeCharges;
+        /// <summary>도발이 남은 턴: 0보다 크면 상대의 단일 공격이 이 유닛만 노린다 (Taunt 효과)</summary>
+        public int TauntTurns;
+        /// <summary>행동 순서 줄 방식(Timeline)에서 다음에 행동하는 시각. 작을수록 먼저</summary>
+        public double NextAct;
+        /// <summary>행동 순서 줄 방식에서 이번 라운드에 행동했는지</summary>
+        public bool ActedThisRound;
+        /// <summary>자기 차례에 받은 순서 이동 (차례가 끝나고 다음 시각을 정한 뒤 적용한다)</summary>
+        public int PendingShift;
         public bool IsDown => Hp <= 0;
         public string Name => Def.displayName;
         public float HpRatio => MaxHp <= 0 ? 0f : (float)Hp / MaxHp;
@@ -98,6 +126,7 @@ namespace ProjectVita.Battle
     {
         BattleStarted, RoundStarted, TurnStarted, SkillUsed, Missed, Damaged, Healed,
         StatusApplied, StatusExpired, StatChanged, GaugeChanged, ActionSkipped, NotEnoughCost, UnitDown, BattleEnded,
+        ShieldGained, EvadeReady, Evaded, Taunted, Revived, TurnShifted,
     }
 
     public sealed class BattleEvent
@@ -109,6 +138,8 @@ namespace ProjectVita.Battle
         public StatusDef Status;
         public int Amount;
         public int HpAfter;
+        /// <summary>Damaged: 보호막이 막은 양</summary>
+        public int Absorbed;
         public float TypeMultiplier = 1f;
         public bool Critical;
         public Side Winner;
@@ -149,8 +180,17 @@ namespace ProjectVita.Battle
         BattleAction Choose(BattleCore core, Unit unit, Random rng);
     }
 
+    /// <summary>
+    /// 차례 방식. Round = 라운드마다 모두 한 번씩, 속도순 (지금 기본값). Timeline = 행동 순서 줄이 계속 돌아가고
+    /// 빠른 유닛이 더 자주 행동한다. TurnShift(턴 당기기/미루기)는 Timeline에서 제대로 의미가 있다.
+    /// </summary>
+    public enum TurnMode { Round, Timeline }
+
     public sealed class BattleRules
     {
+        public TurnMode Mode = TurnMode.Round;
+        /// <summary>Timeline: 한 번 행동한 뒤 다음 행동까지의 거리 = TimelineBase / 속도</summary>
+        public double TimelineBase = 10000;
         // TODO(규칙 대기): 스탯 이름, 출전 인원, 턴 제한은 비디님의 양식이 오면 맞춘다.
         public string HpStat = "hp";
         public string AttackStat = "atk";
@@ -226,6 +266,8 @@ namespace ProjectVita.Battle
 
         public void Start()
         {
+            if (Rules.Mode == TurnMode.Timeline)
+                foreach (var u in State.All) u.NextAct = Distance(u) * (0.95 + Rng.NextDouble() * 0.1); // 같은 속도끼리 순서가 고정되지 않게 조금 흔든다
             Emit(new BattleEvent { Kind = BattleEventKind.BattleStarted, Text = "전투 시작" });
             BeginRound();
         }
@@ -247,14 +289,29 @@ namespace ProjectVita.Battle
             return u.Gauges.TryGetValue(s.costKind, out int v) && v >= s.costValue;
         }
 
-        public bool NeedsTargetChoice(SkillDef s) => s.target == TargetRule.SingleEnemy || s.target == TargetRule.SingleAlly;
+        public bool NeedsTargetChoice(SkillDef s) => s.target == TargetRule.SingleEnemy || s.target == TargetRule.SingleAlly || s.target == TargetRule.SingleDownAlly;
 
-        public List<Unit> ValidTargets(Unit actor, SkillDef s) => s.target switch
+        public List<Unit> ValidTargets(Unit actor, SkillDef s)
         {
-            TargetRule.SingleEnemy or TargetRule.AllEnemies => State.Opponents(actor),
-            TargetRule.SingleAlly or TargetRule.AllAllies => State.Friends(actor),
-            _ => new List<Unit> { actor },
-        };
+            switch (s.target)
+            {
+                case TargetRule.SingleEnemy:
+                {
+                    // 도발한 상대가 있으면 단일 공격은 그쪽만 노린다
+                    var opponents = State.Opponents(actor);
+                    var taunting = opponents.Where(u => u.TauntTurns > 0).ToList();
+                    return taunting.Count > 0 ? taunting : opponents;
+                }
+                case TargetRule.AllEnemies: return State.Opponents(actor);
+                case TargetRule.SingleAlly:
+                case TargetRule.AllAllies: return State.Friends(actor);
+                case TargetRule.SingleDownAlly: return State.Team(actor.Side).Where(u => u.IsDown).ToList();
+                default: return new List<Unit> { actor };
+            }
+        }
+
+        /// <summary>지금 고를 수 있는 스킬인지: 비용이 되고, 대상을 골라야 하면 고를 대상이 있다 (예: 쓰러진 아군이 없으면 부활 스킬은 못 고른다).</summary>
+        public bool CanChoose(Unit u, SkillDef s) => CanUse(u, s) && (!NeedsTargetChoice(s) || ValidTargets(u, s).Count > 0);
 
         /// <summary>대상이 정해지지 않은 행동의 대상을 채운다 (전체 공격, 자신 등).</summary>
         public void FillTargets(BattleAction a)
@@ -269,6 +326,20 @@ namespace ProjectVita.Battle
         public void RunRound(List<BattleAction> allyActions)
         {
             if (IsOver) return;
+            if (Rules.Mode == TurnMode.Timeline)
+            {
+                // 시뮬레이터, 자동 전투용: 라운드가 바뀔 때까지 차례를 돌린다 (아군 행동은 목록에서 찾고, 없으면 AI)
+                int round = State.Round, guard = 0;
+                var pending = allyActions != null ? new List<BattleAction>(allyActions) : new List<BattleAction>();
+                while (!IsOver && State.Round == round && guard++ < 200)
+                {
+                    var next = NextActor;
+                    var given = pending.Find(x => x.Actor == next);
+                    if (given != null) pending.Remove(given); // 넘겨받은 행동은 한 번만 쓴다. 같은 유닛이 또 차례를 받으면 AI가 고른다
+                    RunTurn(given);
+                }
+                return;
+            }
             var actions = new List<BattleAction>();
             foreach (var ally in State.Living(Side.Ally))
             {
@@ -287,6 +358,116 @@ namespace ProjectVita.Battle
             if (!IsOver && State.Round >= Rules.MaxRounds) End(Side.Enemy, $"{Rules.MaxRounds}라운드가 지나 패배");
             if (!IsOver) BeginRound();
         }
+
+        // ------------------------------------------------------------ 행동 순서 줄 (TurnMode.Timeline)
+
+        /// <summary>Round 방식에서 이번 라운드에 아직 행동하지 않은 행동들 (앞이 먼저)</summary>
+        public readonly List<BattleAction> RoundQueue = new List<BattleAction>();
+
+        /// <summary>Timeline: 지금 시각 (마지막으로 행동한 유닛의 시각)</summary>
+        public double Now { get; private set; }
+
+        double Distance(Unit u) => Rules.TimelineBase / Math.Max(1, u.Stat(Rules.SpeedStat));
+
+        /// <summary>Timeline: 다음에 행동할 유닛. Round 방식이면 null</summary>
+        public Unit NextActor => Rules.Mode != TurnMode.Timeline ? null
+            : State.All.Where(u => !u.IsDown).OrderBy(u => u.NextAct).ThenBy(u => u.Uid).FirstOrDefault();
+
+        /// <summary>Timeline: 차례 하나를 진행한다. 다음 유닛이 아군이면 allyAction을 쓰고(없으면 아군 AI), 적이면 적 AI가 고른다.</summary>
+        public void RunTurn(BattleAction allyAction)
+        {
+            if (IsOver) return;
+            var actor = NextActor;
+            if (actor == null) { CheckEnd(); return; }
+            Now = actor.NextAct;
+            var action = actor.Side == Side.Ally
+                ? (allyAction != null && allyAction.Actor == actor ? allyAction : Rules.AllyAI.Choose(this, actor, Rng))
+                : Rules.EnemyAI.Choose(this, actor, Rng);
+            if (action != null)
+            {
+                FillTargets(action);
+                ExecuteAction(action);
+            }
+            else
+            {
+                Emit(new BattleEvent { Kind = BattleEventKind.TurnStarted, Actor = actor, Text = $"{actor.Name}의 차례" });
+                Emit(new BattleEvent { Kind = BattleEventKind.ActionSkipped, Actor = actor, Text = $"{Josa.EunNeun(actor.Name)} 할 수 있는 게 없다" });
+                TickStatuses(actor);
+            }
+            // 다음 시각을 정하고, 자기 차례에 받은 순서 이동을 적용한다
+            actor.NextAct = Now + Distance(actor);
+            actor.ActedThisRound = true;
+            if (actor.PendingShift != 0)
+            {
+                int shift = actor.PendingShift;
+                actor.PendingShift = 0;
+                MoveInTimeline(actor, shift);
+            }
+            if (IsOver) return;
+            if (State.All.Where(u => !u.IsDown).All(u => u.ActedThisRound))
+            {
+                foreach (var u in State.All) u.ActedThisRound = false;
+                if (State.Round >= Rules.MaxRounds) { End(Side.Enemy, $"{Rules.MaxRounds}라운드가 지나 패배"); return; }
+                BeginRound();
+            }
+        }
+
+        /// <summary>앞으로 행동할 순서. Timeline이면 같은 유닛이 여러 번 나올 수 있다. Round면 속도순.</summary>
+        public List<Unit> UpcomingOrder(int count)
+        {
+            var living = State.All.Where(u => !u.IsDown).ToList();
+            if (Rules.Mode != TurnMode.Timeline)
+                return living.OrderByDescending(u => u.Stat(Rules.SpeedStat)).Take(count).ToList();
+            var next = living.ToDictionary(u => u, u => u.NextAct);
+            var result = new List<Unit>();
+            for (int i = 0; i < count && next.Count > 0; i++)
+            {
+                var u = next.OrderBy(p => p.Value).ThenBy(p => p.Key.Uid).First().Key;
+                result.Add(u);
+                next[u] += Distance(u);
+            }
+            return result;
+        }
+
+        /// <summary>TurnShift(n): n칸 앞당긴다 (음수면 뒤로 미룬다). 자기 차례 중이면 차례가 끝난 뒤에 적용한다.</summary>
+        void ShiftTurn(Unit target, int places)
+        {
+            if (places == 0) return;
+            if (Rules.Mode == TurnMode.Timeline)
+            {
+                if (target.NextAct <= Now + 1e-6) target.PendingShift += places; // 지금 행동 중인 유닛
+                else MoveInTimeline(target, places);
+            }
+            else
+            {
+                // Round: 이번 라운드에 아직 행동하지 않았으면 남은 순서 안에서 옮긴다
+                int index = RoundQueue.FindIndex(x => x.Actor == target);
+                if (index < 0)
+                {
+                    Emit(new BattleEvent { Kind = BattleEventKind.TurnShifted, Target = target, Amount = 0, Text = $"{target.Name}: 이번 라운드에는 이미 행동했다" });
+                    return;
+                }
+                var item = RoundQueue[index];
+                RoundQueue.RemoveAt(index);
+                RoundQueue.Insert(Math.Clamp(index - places, 0, RoundQueue.Count), item);
+            }
+            string dir = places > 0 ? $"{places}칸 앞으로" : $"{-places}칸 뒤로";
+            Emit(new BattleEvent { Kind = BattleEventKind.TurnShifted, Target = target, Amount = places, Text = $"{target.Name}의 차례 {dir}" });
+        }
+
+        /// <summary>Timeline: 다른 유닛들 사이에서 places칸 옮긴다 (앞뒤 유닛의 시각 사이로).</summary>
+        void MoveInTimeline(Unit target, int places)
+        {
+            var others = State.All.Where(u => !u.IsDown && u != target).OrderBy(u => u.NextAct).ToList();
+            if (others.Count == 0) return;
+            int index = others.Count(u => u.NextAct < target.NextAct); // 지금 자리 (앞에 있는 유닛 수)
+            int to = Math.Clamp(index - places, 0, others.Count);
+            double before = to == 0 ? Now : others[to - 1].NextAct;
+            double after = to >= others.Count ? others[others.Count - 1].NextAct + Distance(target) : others[to].NextAct;
+            target.NextAct = Math.Max(Now + 1e-3, (before + after) / 2);
+        }
+
+        static bool IsAttack(SkillDef s) => s != null && s.effects.Any(e => e.name.IndexOf("damage", StringComparison.OrdinalIgnoreCase) >= 0);
 
         void BeginRound()
         {
@@ -310,11 +491,11 @@ namespace ProjectVita.Battle
 
             if (actor.SkipThisTurn)
             {
-                Emit(new BattleEvent { Kind = BattleEventKind.ActionSkipped, Actor = actor, Text = $"{actor.Name}는 움직일 수 없다" });
+                Emit(new BattleEvent { Kind = BattleEventKind.ActionSkipped, Actor = actor, Text = $"{Josa.EunNeun(actor.Name)} 움직일 수 없다" });
             }
             else if (!CanUse(actor, a.Skill))
             {
-                Emit(new BattleEvent { Kind = BattleEventKind.NotEnoughCost, Actor = actor, Skill = a.Skill, Text = $"{actor.Name}: {a.Skill.costKind}가 부족하다" });
+                Emit(new BattleEvent { Kind = BattleEventKind.NotEnoughCost, Actor = actor, Skill = a.Skill, Text = $"{actor.Name}: {Josa.IGa(a.Skill.costKind)} 부족하다" });
             }
             else
             {
@@ -326,6 +507,12 @@ namespace ProjectVita.Battle
                     if (a.Skill.accuracy < 100 && Rng.Next(100) >= a.Skill.accuracy)
                     {
                         Emit(new BattleEvent { Kind = BattleEventKind.Missed, Actor = actor, Target = target, Skill = a.Skill, Text = $"{target.Name}에게 빗나갔다" });
+                        continue;
+                    }
+                    if (target.Side != actor.Side && target.EvadeCharges > 0 && IsAttack(a.Skill))
+                    {
+                        target.EvadeCharges--;
+                        Emit(new BattleEvent { Kind = BattleEventKind.Evaded, Actor = actor, Target = target, Skill = a.Skill, Amount = target.EvadeCharges, Text = $"{Josa.IGa(target.Name)} 피했다" });
                         continue;
                     }
                     foreach (var e in a.Skill.effects) ApplyEffect(e, actor, target, a.Skill, null, 1);
@@ -341,12 +528,10 @@ namespace ProjectVita.Battle
         /// <summary>단일 대상이 이미 쓰러졌으면 같은 편의 다른 대상으로 바꾼다.</summary>
         List<Unit> Retarget(BattleAction a)
         {
-            var result = a.Targets.Where(t => !t.IsDown).ToList();
-            if (result.Count == 0 && NeedsTargetChoice(a.Skill))
-            {
-                var valid = ValidTargets(a.Actor, a.Skill);
-                if (valid.Count > 0) result.Add(valid[Rng.Next(valid.Count)]);
-            }
+            // 고른 뒤에 상황이 바뀌었을 수 있다 (대상이 쓰러짐, 상대가 도발함, 부활할 아군이 이미 일어남)
+            var valid = ValidTargets(a.Actor, a.Skill);
+            var result = a.Targets.Where(t => valid.Contains(t)).ToList();
+            if (result.Count == 0 && NeedsTargetChoice(a.Skill) && valid.Count > 0) result.Add(valid[Rng.Next(valid.Count)]);
             return result;
         }
 
@@ -372,7 +557,7 @@ namespace ProjectVita.Battle
             string name = e.name;
             if (name.StartsWith("self:", StringComparison.OrdinalIgnoreCase)) { target = source; name = name.Substring(5); }
             else if (name.StartsWith("other:", StringComparison.OrdinalIgnoreCase)) { name = name.Substring(6); }
-            if (target == null || (target.IsDown && !name.Equals("Revive", StringComparison.OrdinalIgnoreCase))) return;
+            if (target == null || (target.IsDown && !name.Equals("revive", StringComparison.OrdinalIgnoreCase))) return;
 
             switch (name.ToLowerInvariant())
             {
@@ -407,7 +592,7 @@ namespace ProjectVita.Battle
                 case "removestatus":
                 {
                     int removed = target.Statuses.RemoveAll(s => string.Equals(s.Def.id, e.Arg(0), StringComparison.OrdinalIgnoreCase));
-                    if (removed > 0) Emit(new BattleEvent { Kind = BattleEventKind.StatusExpired, Target = target, Status = Data.Status(e.Arg(0)), Text = $"{target.Name}의 {e.Arg(0)}가 풀렸다" });
+                    if (removed > 0) Emit(new BattleEvent { Kind = BattleEventKind.StatusExpired, Target = target, Status = Data.Status(e.Arg(0)), Text = $"{target.Name}의 {Josa.IGa(e.Arg(0))} 풀렸다" });
                     break;
                 }
                 case "modifystat":
@@ -425,6 +610,46 @@ namespace ProjectVita.Battle
                 case "skipturn":
                     target.SkipThisTurn = true;
                     break;
+                case "shield":
+                {
+                    // Shield(n%) = 대상 최대 체력의 n%. Shield(n) 처럼 %가 없으면 고정값
+                    int amount = e.Arg(0).EndsWith("%") ? Math.Max(1, target.MaxHp * e.IntArg(0, 0) / 100) : e.IntArg(0, 0);
+                    amount *= stacks;
+                    if (amount <= 0) break;
+                    target.Shield += amount;
+                    Emit(new BattleEvent { Kind = BattleEventKind.ShieldGained, Actor = source, Target = target, Amount = amount, HpAfter = target.Shield, Text = $"{target.Name} 보호막 +{amount}" });
+                    break;
+                }
+                case "taunt":
+                {
+                    int turns = Math.Max(1, e.IntArg(0, 2));
+                    target.TauntTurns = Math.Max(target.TauntTurns, turns);
+                    Emit(new BattleEvent { Kind = BattleEventKind.Taunted, Actor = source, Target = target, Amount = turns, Text = $"{Josa.IGa(target.Name)} 적의 시선을 끈다 ({turns}턴)" });
+                    break;
+                }
+                case "evade":
+                {
+                    int count = Math.Max(1, e.IntArg(0, 1));
+                    target.EvadeCharges += count;
+                    Emit(new BattleEvent { Kind = BattleEventKind.EvadeReady, Actor = source, Target = target, Amount = target.EvadeCharges, Text = $"{target.Name} 회피 준비 ({target.EvadeCharges}회)" });
+                    break;
+                }
+                case "revive":
+                {
+                    if (!target.IsDown) break;
+                    int pct = Math.Clamp(e.IntArg(0, 50), 1, 100);
+                    target.Hp = Math.Max(1, target.MaxHp * pct / 100);
+                    target.Shield = 0;
+                    target.EvadeCharges = 0;
+                    target.TauntTurns = 0;
+                    target.ActedThisRound = true;
+                    if (Rules.Mode == TurnMode.Timeline) target.NextAct = Now + Distance(target);
+                    Emit(new BattleEvent { Kind = BattleEventKind.Revived, Actor = source, Target = target, Amount = target.Hp, HpAfter = target.Hp, Text = $"{Josa.IGa(target.Name)} 다시 일어났다" });
+                    break;
+                }
+                case "turnshift":
+                    ShiftTurn(target, e.IntArg(0, 1));
+                    break;
                 default:
                     // TODO(규칙 대기): 비디님의 특수 시스템은 여기에 효과를 추가한다.
                     Emit(new BattleEvent { Kind = BattleEventKind.ActionSkipped, Actor = source, Text = $"(모르는 효과 {e})" });
@@ -435,13 +660,18 @@ namespace ProjectVita.Battle
         void DealDamage(Unit source, Unit target, int amount, SkillDef skill, bool crit, float typeMul)
         {
             amount = Math.Max(0, amount);
-            target.Hp = Math.Max(0, target.Hp - amount);
-            string note = crit ? " (급소)" : typeMul > 1.01f ? " (효과가 굉장하다)" : typeMul < 0.99f ? " (효과가 별로다)" : "";
-            Emit(new BattleEvent { Kind = BattleEventKind.Damaged, Actor = source, Target = target, Skill = skill, Amount = amount, HpAfter = target.Hp, Critical = crit, TypeMultiplier = typeMul, Text = $"{target.Name}에게 {amount}{note}" });
+            int absorbed = Math.Min(target.Shield, amount);
+            target.Shield -= absorbed;
+            target.Hp = Math.Max(0, target.Hp - (amount - absorbed));
+            string note = (absorbed > 0 ? $" (보호막 {absorbed})" : "") + (crit ? " (급소)" : typeMul > 1.01f ? " (효과가 굉장하다)" : typeMul < 0.99f ? " (효과가 별로다)" : "");
+            Emit(new BattleEvent { Kind = BattleEventKind.Damaged, Actor = source, Target = target, Skill = skill, Amount = amount, Absorbed = absorbed, HpAfter = target.Hp, Critical = crit, TypeMultiplier = typeMul, Text = $"{target.Name}에게 {amount}{note}" });
 
             if (target.IsDown)
             {
                 target.Statuses.Clear();
+                target.Shield = 0;
+                target.EvadeCharges = 0;
+                target.TauntTurns = 0;
                 Emit(new BattleEvent { Kind = BattleEventKind.UnitDown, Target = target, Text = $"{target.Name} 쓰러짐" });
                 return;
             }
@@ -496,11 +726,13 @@ namespace ProjectVita.Battle
 
         void TickStatuses(Unit owner)
         {
+            if (owner.TauntTurns > 0 && --owner.TauntTurns == 0)
+                Emit(new BattleEvent { Kind = BattleEventKind.StatusExpired, Target = owner, Text = $"{owner.Name}의 도발이 풀렸다" });
             foreach (var s in owner.Statuses.ToList())
             {
                 if (--s.TurnsLeft > 0) continue;
                 owner.Statuses.Remove(s);
-                Emit(new BattleEvent { Kind = BattleEventKind.StatusExpired, Target = owner, Status = s.Def, Text = $"{owner.Name}의 {s.Def.displayName}가 풀렸다" });
+                Emit(new BattleEvent { Kind = BattleEventKind.StatusExpired, Target = owner, Status = s.Def, Text = $"{owner.Name}의 {Josa.IGa(s.Def.displayName)} 풀렸다" });
             }
         }
 
@@ -578,9 +810,13 @@ namespace ProjectVita.Battle
     {
         public void Resolve(BattleCore core, List<BattleAction> orderedActions)
         {
-            foreach (var a in orderedActions)
+            // 남은 순서는 core.RoundQueue에 있다. TurnShift가 이 목록 안에서 순서를 바꾼다.
+            core.RoundQueue.Clear();
+            core.RoundQueue.AddRange(orderedActions);
+            while (core.RoundQueue.Count > 0 && !core.IsOver)
             {
-                if (core.IsOver) return;
+                var a = core.RoundQueue[0];
+                core.RoundQueue.RemoveAt(0);
                 core.ExecuteAction(a);
             }
         }
@@ -591,7 +827,7 @@ namespace ProjectVita.Battle
     {
         public BattleAction Choose(BattleCore core, Unit unit, Random rng)
         {
-            var usable = unit.Skills.Where(s => core.CanUse(unit, s)).ToList();
+            var usable = unit.Skills.Where(s => core.CanChoose(unit, s)).ToList();
             if (usable.Count == 0) return null;
 
             var weights = usable.Select(s => Weight(core, unit, s)).ToList();
@@ -616,6 +852,7 @@ namespace ProjectVita.Battle
 
         static float Weight(BattleCore core, Unit unit, SkillDef s)
         {
+            if (s.target == TargetRule.SingleDownAlly) return 4f; // 쓰러진 아군이 있으면 부활을 먼저
             bool heals = s.effects.Any(e => e.name.IndexOf("heal", StringComparison.OrdinalIgnoreCase) >= 0);
             if (heals) return core.State.Friends(unit).Any(f => f.HpRatio < 0.5f) ? 3f : 0.2f;
             return s.effects.Any(e => e.name.IndexOf("damage", StringComparison.OrdinalIgnoreCase) >= 0) ? 2f : 1f;
@@ -627,7 +864,7 @@ namespace ProjectVita.Battle
     {
         public BattleAction Choose(BattleCore core, Unit unit, Random rng)
         {
-            var usable = unit.Skills.Where(s => core.CanUse(unit, s)).ToList();
+            var usable = unit.Skills.Where(s => core.CanChoose(unit, s)).ToList();
             if (usable.Count == 0) return null;
 
             var hurt = core.State.Friends(unit).OrderBy(f => f.HpRatio).First();

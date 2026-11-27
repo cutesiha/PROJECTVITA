@@ -1,6 +1,6 @@
 ﻿skill_id,display_name,description,type,power,accuracy,cost_kind,cost_value,target,effects
 스킬 id. 영어 숫자 _,화면 표시 이름,설명,타입 (비우면 무속성),위력 (Damage(power)에 쓰임),명중률 0~100,비용 종류 (게이지 id. 비우면 없음),비용,대상,효과 (아래 문법)
-영어 숫자 _,자유,자유,타입 이름 또는 빈칸,정수,정수,sp 또는 빈칸,정수,single_enemy / all_enemy / self / single_ally / all_ally,Damage(power) FixedDamage(n) PercentDamage(n%) Heal(n%) ApplyStatus(id 턴 확률%) RemoveStatus(id) ModifyStat(stat 단계) ChangeGauge(id 양) SkipTurn() 를 ; 로 잇는다. 앞에 self: 를 붙이면 사용자에게
+영어 숫자 _,자유,자유,타입 이름 또는 빈칸,정수,정수,sp 또는 빈칸,정수,single_enemy / all_enemy / self / single_ally / all_ally / single_down_ally(쓰러진 아군),Damage(power) FixedDamage(n) PercentDamage(n%) Heal(n%) ApplyStatus(id 턴 확률%) RemoveStatus(id) ModifyStat(stat 단계) ChangeGauge(id 양) SkipTurn() Shield(n% 또는 n) Taunt(턴) Evade(횟수) Revive(n%) TurnShift(칸. 음수면 뒤로) 를 ; 로 잇는다. 앞에 self: 를 붙이면 사용자에게
 Strike,강타,기본 공격,,40,100,,0,single_enemy,Damage(power)
 Quick_Jab,빠른 찌르기,약하지만 빗나가지 않는다,,30,100,,0,single_enemy,Damage(power)
 Flame_Slash,불꽃 베기,30% 확률로 화상,red,70,90,sp,8,single_enemy,"Damage(power); ApplyStatus(burn,3,30%)"
@@ -13,3 +13,9 @@ Regen_Field,재생의 장,아군 전체에 3턴 재생,,0,100,sp,14,all_ally,"Ap
 Claw,할퀴기,기본 공격,,45,95,,0,single_enemy,Damage(power)
 Ember_Bite,불씨 물기,40% 확률로 화상,red,55,90,,0,single_enemy,"Damage(power); ApplyStatus(burn,3,40%)"
 Tidal_Crush,해일 짓누르기,아군 전체 공격,blue,40,90,,0,all_enemy,Damage(power)
+Guardian_Stance,버티기,적의 시선을 끌고 보호막을 두른다 (2턴 도발),,0,100,sp,8,self,"Taunt(2); Shield(20%)"
+Cover_Field,엄호막,아군 하나에게 최대 체력 25%의 보호막,,0,100,sp,8,single_ally,Shield(25%)
+Sidestep,흘려 넘기기,다음 공격 한 번을 피한다,,0,100,sp,6,self,Evade(1)
+Pressing_Strike,몰아치기,때리고 내 차례를 2칸 앞당긴다,,45,95,sp,10,single_enemy,"Damage(power); self:TurnShift(2)"
+Pinning_Shot,발 묶기,때리고 상대의 차례를 1칸 미룬다,,35,95,sp,8,single_enemy,"Damage(power); TurnShift(-1)"
+Field_Revive,응급 소생,쓰러진 아군 하나를 최대 체력 40%로 일으킨다,,0,100,sp,16,single_down_ally,Revive(40%)

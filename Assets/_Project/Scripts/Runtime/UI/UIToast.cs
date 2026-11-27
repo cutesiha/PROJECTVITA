@@ -36,6 +36,7 @@ namespace ProjectVita.UI
                 Debug.Log("[알림] " + message);
                 return;
             }
+            Core.AudioManager.Instance.PlaySfx("ui_toast", 0.6f);
             instance.Play(message);
         }
 

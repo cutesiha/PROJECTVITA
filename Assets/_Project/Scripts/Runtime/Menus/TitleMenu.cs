@@ -51,6 +51,11 @@ namespace ProjectVita.Menus
         [SerializeField] Vector2 flickerInterval = new Vector2(4f, 11f);
         [Tooltip("깜빡일 때 어두워지는 정도")]
         [SerializeField] float flickerDark = 0.45f;
+        [Tooltip("타이틀 BGM (Audio/BGM 파일 이름). 비우면 BGM을 끈다")]
+        [SerializeField] string titleBgm = "title_menu";
+        [Tooltip("불이 깜빡일 때 소리 (Audio/SFX)")]
+        [SerializeField] string flickerSound = "light_flicker";
+        [Range(0f, 1f)] [SerializeField] float flickerVolume = 0.35f;
         [SerializeField] CanvasGroup logo;
         [SerializeField] CanvasGroup[] lateGroups;
         [Tooltip("오른쪽 아래 최근 기록 (자동 저장의 에피소드와 시각)")]
@@ -95,8 +100,9 @@ namespace ProjectVita.Menus
         {
             var table = EpisodeFlow.EnsureTable(episodesCsv);
 
-            // 타이틀에서는 이야기의 BGM을 끈다.
-            AudioManager.Instance.StopBgm(1f);
+            // 타이틀 BGM (비우면 이야기의 BGM을 끈다)
+            if (string.IsNullOrEmpty(titleBgm)) AudioManager.Instance.StopBgm(1f);
+            else AudioManager.Instance.PlayBgm(titleBgm, 1.5f);
 
             var first = table.First;
             startButton.interactable = first != null;
@@ -365,6 +371,7 @@ namespace ProjectVita.Menus
             if (flickerTimer > 0f) return;
             flickerTimer = UnityEngine.Random.Range(flickerInterval.x, flickerInterval.y);
             flickerLeft = UnityEngine.Random.Range(0.12f, 0.34f);
+            AudioManager.Instance.PlaySfx(flickerSound, flickerVolume);
         }
 
         /// <summary>인물이 숨쉬듯 아주 조금 움직이고, 가끔 한순간 다른 얼굴이 된다.</summary>
