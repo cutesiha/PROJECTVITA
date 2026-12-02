@@ -2,3 +2,9 @@
 ward_office.png : Peter Herrmann  https://unsplash.com/photos/KJuCl53IusU
 ward_hall.png   : Nevin Ruttanaboonta  https://unsplash.com/photos/elfbGr5rIxY
 ward_door.png   : Koen Sweers  https://unsplash.com/photos/RYs4g_FFlAo
+
+2026-12-02 추가 (1920x1080으로 자르고 채도를 낮추고 어둡게 보정함)
+city_a_mart.png           : Dominique Hicks (@domsdigitals) "Abandoned Food Center in Gary Indiana"  https://unsplash.com/photos/qGbltYKMass
+ruins_night.png           : Insaanu Studio (@insaanustudio) 3D 렌더  https://unsplash.com/photos/pWMWD689SmU
+../CG/prologue_creature.png : Liana S (@cherstve_pechivo)  https://unsplash.com/photos/iq1IqNR_X2k  (붉게 보정)
+../CG/prologue_finale.png   : city_a_mart와 같은 사진을 가까이 잘라서 보정

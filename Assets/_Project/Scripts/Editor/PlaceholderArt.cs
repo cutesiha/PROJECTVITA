@@ -23,21 +23,17 @@ namespace ProjectVita.EditorTools
         // ------------------------------------------------------------ 만들 목록
 
         // 배경 이름, 빛 색(하늘 아래쪽과 창문), 도시 모양 씨앗
+        // 새 임시 배경은 여기서 그리지 않고 Unsplash 사진을 보정해서 넣는다 (Art/Backgrounds/_credits.txt).
+        // ruins_night, city_a_mart, CG prologue_creature/prologue_finale은 사진으로 바꿨다.
         static readonly (string name, string glow, int seed)[] Backgrounds =
         {
-            ("ruins_night", "#7B5CFF", 7),
             ("corridor", "#5D6CFF", 19),
             ("lab", "#3FA7FF", 31),
-            // 프롤로그 (문무님 각본 초안 11-28): 폐허 코드 도시 A, 'Yodaka 마트' 근처
-            ("city_a_mart", "#B9A98A", 53),
         };
 
         static readonly (string name, string glow, int seed)[] CGs =
         {
             ("flashback_01", "#A374FF", 43),
-            // 프롤로그: 크리처가 가까이 오는 일러스트 / 티아나, 가브리엘, 이반이 같이 있는 일러스트
-            ("prologue_creature", "#B0463A", 61),
-            ("prologue_finale", "#B9A98A", 67),
         };
 
         // 대사에서 쓰는 표정 (각본의 '평시, 놀람, 시큰둥, 화남'). 두부님 그림도 같은 파일 이름으로 덮어쓴다.

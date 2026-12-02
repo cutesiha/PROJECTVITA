@@ -393,6 +393,9 @@ MonoBehaviour:
   staggerDelay: 0.08
   staggerStep: 0.04
   staggerTime: 0.22
+  openSound: ui_open
+  closeSound: ui_close
+  soundVolume: 0.6
 --- !u!225 &15268656
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -1535,11 +1538,11 @@ RectTransform:
   - {fileID: 767530565}
   m_Father: {fileID: 700406552}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -48}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
-  m_Pivot: {x: 0.5, y: 1}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &74108429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6078,6 +6081,10 @@ MonoBehaviour:
   typingCursor: {fileID: 2073640598}
   nextIndicator: {fileID: 153959891}
   nextArrow: {fileID: 109213139}
+  typeSound: type_tick
+  typeSoundEvery: 2
+  typeSoundVolume: 0.3
+  choiceShowSound: ui_choice_show
   optionsRoot: {fileID: 74108428}
   optionTemplate: {fileID: 767530566}
   choiceRoot: {fileID: 1955524106}
@@ -11215,7 +11222,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 700406551}
-  m_LocalRotation: {x: 0, y: 0, z: 0.034899496, w: 0.99939084}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -11224,11 +11231,11 @@ RectTransform:
   - {fileID: 74108428}
   m_Father: {fileID: 1955524107}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 1, y: 1}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -950, y: -300}
-  m_SizeDelta: {x: 820, y: 420}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -200, y: 300}
+  m_SizeDelta: {x: 620, y: 0}
+  m_Pivot: {x: 1, y: 0}
 --- !u!1 &711332614
 GameObject:
   m_ObjectHideFlags: 0
@@ -12096,6 +12103,7 @@ MonoBehaviour:
   stamp: {fileID: 0}
   stampGroup: {fileID: 0}
   chosenText: {r: 0.08235294, g: 0.07058824, b: 0.05490196, a: 1}
+  chooseSound: ui_stamp
 --- !u!114 &767530567
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14278,6 +14286,9 @@ MonoBehaviour:
   staggerDelay: 0.08
   staggerStep: 0.035
   staggerTime: 0.22
+  openSound: ui_open
+  closeSound: ui_close
+  soundVolume: 0.6
 --- !u!1 &924185388
 GameObject:
   m_ObjectHideFlags: 0
@@ -17167,6 +17178,9 @@ MonoBehaviour:
   staggerDelay: 0.08
   staggerStep: 0.035
   staggerTime: 0.22
+  openSound: ui_open
+  closeSound: ui_close
+  soundVolume: 0.6
 --- !u!225 &1109864270
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -18364,6 +18378,9 @@ MonoBehaviour:
   staggerDelay: 0.08
   staggerStep: 0.025
   staggerTime: 0.22
+  openSound: ui_open
+  closeSound: ui_close
+  soundVolume: 0.6
 --- !u!225 &1185033072
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -22726,7 +22743,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1432565141
 RectTransform:
   m_ObjectHideFlags: 0
@@ -25340,6 +25357,10 @@ MonoBehaviour:
   wipeOverlay: {fileID: 1051037554}
   flash: {fileID: 684466787}
   fadeOverlay: {fileID: 1680730023}
+  shakePixels: 30
+  strongShakeFrom: 1.5
+  strongShakePulse: 0.3
+  shakeZoomPerPixel: 0.0011
   standingHeight: 1480
   dimBrightness: 0.45
   standingTint: {r: 0.72, g: 0.7, b: 0.66, a: 1}
@@ -29741,6 +29762,9 @@ MonoBehaviour:
   staggerDelay: 0.08
   staggerStep: 0.035
   staggerTime: 0.22
+  openSound: ui_open
+  closeSound: ui_close
+  soundVolume: 0.6
 --- !u!225 &1924943211
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -31287,6 +31311,9 @@ MonoBehaviour:
   staggerDelay: 0.08
   staggerStep: 0.035
   staggerTime: 0.22
+  openSound: ui_open
+  closeSound: ui_close
+  soundVolume: 0.6
 --- !u!225 &2007576056
 CanvasGroup:
   m_ObjectHideFlags: 0

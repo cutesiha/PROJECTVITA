@@ -20,7 +20,7 @@ title: Prologue_Start
 ???: 제발, 제발...! 이것만 가지고 가면...
 // 원문: 쿵 효과음, 화면 살짝 흔들림, 크리처가 가까이 오는 일러스트
 <<sfx impact 0.9>>
-<<shake 0.4 0.4>>
+<<shake 2 0.5>>
 <<cg prologue_creature fade 0.4>>
 크리처: ?!!*%$\#\#.......
 ???: 안 돼......!
@@ -28,7 +28,8 @@ title: Prologue_Start
 <<sfx footsteps 1>>
 <<wait 0.4>>
 <<sfx hit_heavy 1>>
-<<shake 0.8 0.3>>
+<<flash white 0.15>>
+<<shake 3 0.6>>
 퍼어억-!
 // 원문: 화면 암전
 <<fade out 0.25 black>>
@@ -41,12 +42,11 @@ title: Prologue_Start
 ???: 히어로 랜딩 연습하다 그만.
 ???: 사람 먼저 챙겨야지, 이 띨띨한 녀석들. 내가 너흴 그렇게 가르치진 않았을 텐데.
 // 원문: 화면 되돌아옴, 티아나, 가브리엘, 이반이 같이 있는 일러스트.
-<<bg city_a_mart cut>>
-<<cg prologue_finale fade 0.6>>
+// (셋이 같이 있는 일러스트가 오면 여기에 <<cg 이름>>을 넣는다. 지금은 화면만 되돌아온다)
+<<bg city_a_mart fade 0.6>>
 <<bgm story_dread 2>>
 ???: 아, 진짜네...... 미안, 이 멍청이 챙기느라.
 티아나: 내 이름은 티아나, '피날레'의 리더야.
-<<cg off>>
 -> 피날레?
     // 원문: 티아나 스탠딩, 평시
     <<show 티아나 default left>>
@@ -84,7 +84,7 @@ title: Prologue_Start
 <<show 이반 default center>>
 이반: 소개는 나중에 하자. 소리 듣고 더 몰려온다.
 <<sfx impact 0.8>>
-<<shake 0.5 0.4>>
+<<shake 2 0.5>>
 <<face 티아나 surprised>>
 티아나: 일단 우리 뒤에 있어.
 // 임시: 첫 전투 안내. 튜토리얼 문구는 기획이 정한다.

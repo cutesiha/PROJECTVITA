@@ -551,7 +551,7 @@ namespace ProjectVita.Story
                 if (group != null) group.alpha = 0f;
                 // 레이아웃 그룹이 위치를 정하므로 안쪽 판(Slab)을 움직인다.
                 var slab = body.childCount > 0 ? (RectTransform)body.GetChild(0) : null;
-                float tilt = (i % 2 == 0 ? -1f : 1f) * choiceTilt * (0.6f + 0.2f * ((i * 7) % 3));
+                float tilt = 0f; // 2026-12-02: 비뚤게 두지 않고 가지런히 (choiceTilt는 안 씀)
                 Tween.Forget(UIAnim.Run(0.26f, t =>
                 {
                     // 쪽지를 내려찍듯: 살짝 크게, 비뚤게 나타났다가 제자리에 붙는다
@@ -559,7 +559,7 @@ namespace ProjectVita.Story
                     if (slab != null)
                     {
                         slab.anchoredPosition = new Vector2(x, slab.anchoredPosition.y);
-                        float sc = t < 0.6f ? Mathf.Lerp(1.18f, 0.985f, UIAnim.EaseOut(t / 0.6f)) : Mathf.Lerp(0.985f, 1f, (t - 0.6f) / 0.4f);
+                        float sc = 1f;
                         slab.localScale = new Vector3(sc, sc, 1f);
                         slab.localRotation = Quaternion.Euler(0f, 0f, tilt * (1f + (1f - UIAnim.EaseOut(t)) * 3f));
                     }

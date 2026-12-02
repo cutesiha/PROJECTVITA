@@ -30,6 +30,16 @@ namespace ProjectVita.Story
         [SerializeField] Image flash;
         [SerializeField] Image fadeOverlay;
 
+        [Header("흔들림 (<<shake 세기 시간>>)")]
+        [Tooltip("세기 1일 때 흔들리는 거리 (px)")]
+        [SerializeField] float shakePixels = 30f;
+        [Tooltip("이 세기 이상이면 강한 흔들림: 화면 전체가 같이 일그러진다 (GrimScreen.Pulse)")]
+        [SerializeField] float strongShakeFrom = 1.5f;
+        [Tooltip("강한 흔들림에서 세기 1당 일그러짐 양 (최대 1)")]
+        [SerializeField] float strongShakePulse = 0.3f;
+        [Tooltip("흔들리는 동안 무대를 살짝 키워서 가장자리가 비지 않게 한다 (흔들림 px당 비율)")]
+        [SerializeField] float shakeZoomPerPixel = 0f;
+
         [Header("스탠딩")]
         [SerializeField] float standingHeight = 1000f;
         [SerializeField] float dimBrightness = 0.45f;
@@ -423,12 +433,21 @@ namespace ProjectVita.Story
         {
             if (!GameSettings.ScreenShake) return; // 설정에서 화면 흔들림을 껐다
             var token = Tween.Restart(ref shakeCts, Life);
-            float amp = 30f * Mathf.Max(0f, strength);
+            float amp = shakePixels * Mathf.Max(0f, strength);
+            bool strong = strength >= strongShakeFrom;
+            if (strong) ProjectVita.UI.GrimScreen.Pulse(Mathf.Clamp01(strength * strongShakePulse));
             Tween.Forget(Tween.Run(time, t =>
             {
-                shakeRoot.anchoredPosition = t >= 1f
-                    ? Vector2.zero
-                    : new Vector2(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f)) * amp * (1f - t);
+                if (t >= 1f)
+                {
+                    shakeRoot.anchoredPosition = Vector2.zero;
+                    shakeRoot.localScale = Vector3.one;
+                    return;
+                }
+                // 강한 흔들림은 처음에 세게 튀고 빨리 가라앉는다
+                float k = strong ? (1f - t) * (1f - t) : 1f - t;
+                shakeRoot.anchoredPosition = new Vector2(UnityEngine.Random.Range(-1f, 1f), UnityEngine.Random.Range(-1f, 1f)) * amp * k;
+                shakeRoot.localScale = Vector3.one * (1f + amp * k * shakeZoomPerPixel);
             }, token));
         }
 
