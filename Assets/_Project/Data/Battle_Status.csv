@@ -1,6 +1,14 @@
-﻿status_id,display_name,duration,trigger,effects,stack
-상태이상 id. 영어 숫자 _,화면 표시 이름,기본 지속 턴,효과가 발동하는 때,효과 (Battle_Skill.csv와 같은 문법. 대상은 상태이상에 걸린 유닛),같은 상태이상이 또 걸리면
-영어 숫자 _,자유,정수,turn_start / turn_end / on_hit / on_act,효과 문법,refresh / stack / ignore
-burn,화상,3,turn_end,PercentDamage(6),refresh
-stun,기절,1,on_act,SkipTurn(),ignore
-regen,재생,3,turn_start,Heal(6),refresh
+﻿status_id,display_name,duration,trigger,effects,stack,kind
+상태이상 id. 영어 숫자 _,화면 표시 이름,기본 지속 턴,효과가 발동하는 때. passive = 걸려 있는 동안 늘 / on_apply = 걸리는 순간 / on_expire = 풀리는 순간,"효과 (Battle_Skill.csv와 같은 문법. 대상은 상태이상에 걸린 유닛). Damage(n)는 건 유닛의 능력치로 계산한다. passive에는 상시 보정만 쓴다: DamageDealt(%) 주는 피해, DamageTaken(%) 받는 피해, HealTaken(%) 받는 치유, BasicMiss(%) 일반 공격 빗나감, CritChance(%) 치명타 확률, Immune() 해로운 상태이상 1번 막기",같은 상태이상이 또 걸리면,해로운 것이면 debuff (면역이 막는다)
+영어 숫자 _,자유,정수,turn_start / turn_end / on_hit / on_act / passive / on_apply / on_expire,효과 문법,refresh / stack / ignore,debuff / buff
+burn,화상,3,turn_end,PercentDamage(6),refresh,debuff
+stun,기절,1,on_act,SkipTurn(),ignore,debuff
+regen,재생,3,turn_start,Heal(6),refresh,buff
+heal_down,치유 감소,2,passive,HealTaken(-50),refresh,debuff
+injury,부상,1,on_apply,TurnShift(-1),refresh,debuff
+confusion,혼란,2,passive,BasicMiss(30),refresh,debuff
+shock,감전,2,on_expire,Damage(60),refresh,debuff
+blind,실명,2,passive,DamageDealt(-15),refresh,debuff
+bleed,출혈,3,turn_start,Damage(35),refresh,debuff
+immune,면역,3,passive,Immune(),refresh,buff
+marked,주목,2,passive,DamageTaken(10),refresh,debuff

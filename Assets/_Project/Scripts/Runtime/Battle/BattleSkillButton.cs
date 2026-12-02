@@ -39,7 +39,8 @@ namespace ProjectVita.Battle
             if (shadow != null) shadowHover = shadow.effectColor;
         }
 
-        public void Set(SkillDef s, int index, bool usable)
+        /// <param name="cooldownLeft">재사용까지 남은 자기 차례 수. 0보다 크면 설명 앞에 표시한다</param>
+        public void Set(SkillDef s, int index, bool usable, int cooldownLeft = 0)
         {
             var color = TypeColor(s);
             typeText.text = TypeLabel(s);
@@ -49,6 +50,8 @@ namespace ProjectVita.Battle
             string desc = s.description;
             if (s.power > 0) desc += $" · 위력 {s.power}";
             if (s.accuracy < 100) desc += $" · 명중 {s.accuracy}%";
+            if (s.cooldown > 0) desc += $" · 재사용 {s.cooldown}턴";
+            if (cooldownLeft > 0) desc = $"<b>{cooldownLeft}턴 뒤 사용 가능</b> · " + desc;
             descText.text = desc;
 
             int cost = string.IsNullOrEmpty(s.costKind) ? 0 : s.costValue;
@@ -83,7 +86,7 @@ namespace ProjectVita.Battle
         }
 
         public static string TypeLabel(SkillDef s) =>
-            !string.IsNullOrEmpty(s.type) ? s.type.ToUpperInvariant() : s.power <= 0 ? "보조" : "무속성";
+            s.basic ? "일반" : !string.IsNullOrEmpty(s.type) ? s.type.ToUpperInvariant() : s.power <= 0 ? "보조" : "무속성";
 
         public static Color TypeColor(SkillDef s) =>
             s.power <= 0 ? UITheme.PaperInkDim : string.IsNullOrEmpty(s.type) ? UITheme.PaperInk : UITheme.Rust;

@@ -27,6 +27,8 @@ namespace ProjectVita.Battle
         public StatusDef Def;
         public int TurnsLeft;
         public int Stacks = 1;
+        /// <summary>건 유닛. 출혈, 감전처럼 건 쪽의 능력치로 피해를 주는 효과(Damage)가 쓴다</summary>
+        public Unit Source;
     }
 
     public sealed class Unit
@@ -58,6 +60,14 @@ namespace ProjectVita.Battle
         public bool ActedThisRound;
         /// <summary>자기 차례에 받은 순서 이동 (차례가 끝나고 다음 시각을 정한 뒤 적용한다)</summary>
         public int PendingShift;
+        /// <summary>스킬 id → 다시 쓸 수 있을 때까지 남은 자기 차례 수 (재사용 대기 시간)</summary>
+        public readonly Dictionary<string, int> Cooldowns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>추가 행동: 남은 횟수 (ExtraTurn 효과)</summary>
+        public int ExtraTurns;
+        /// <summary>Timeline: 지금 잡힌 차례가 추가 행동인지 (라운드 행동으로 세지 않는다)</summary>
+        public bool InExtraTurn;
+        /// <summary>Timeline: 남이 준 추가 행동이 끝나면 돌아갈 원래 차례 시각 (0이면 없음)</summary>
+        public double ResumeAt;
         public bool IsDown => Hp <= 0;
         public string Name => Def.displayName;
         public float HpRatio => MaxHp <= 0 ? 0f : (float)Hp / MaxHp;
@@ -97,6 +107,41 @@ namespace ProjectVita.Battle
 
         public bool HasStatus(string id) => Statuses.Any(s => string.Equals(s.Def.id, id, StringComparison.OrdinalIgnoreCase));
 
+        public int CooldownLeft(SkillDef s) => s != null && Cooldowns.TryGetValue(s.id, out int c) ? c : 0;
+
+        /// <summary>
+        /// 걸려 있는 상시(passive) 상태이상의 보정 합. 예: 실명 DamageDealt(-15) + 다른 DamageDealt(10) → -5.
+        /// 효과 이름은 대소문자를 가리지 않는다. 겹친 횟수(Stacks)만큼 곱한다.
+        /// </summary>
+        public int Modifier(string effect)
+        {
+            int sum = 0;
+            foreach (var s in Statuses)
+            {
+                if (s.Def.trigger != StatusTrigger.Passive) continue;
+                foreach (var e in s.Def.effects)
+                    if (string.Equals(e.name, effect, StringComparison.OrdinalIgnoreCase)) sum += e.IntArg(0, 0) * s.Stacks;
+            }
+            return sum;
+        }
+
+        /// <summary>그 상시 효과를 가진 상태이상 (없으면 null). 면역처럼 한 번 쓰고 없어지는 것을 찾을 때.</summary>
+        public StatusInstance FindPassive(string effect) =>
+            Statuses.FirstOrDefault(s => s.Def.trigger == StatusTrigger.Passive && s.Def.effects.Any(e => string.Equals(e.name, effect, StringComparison.OrdinalIgnoreCase)));
+
+        /// <summary>쓰러지거나 일어날 때 전투 중 상태를 지운다.</summary>
+        public void ClearCombatState()
+        {
+            Statuses.Clear();
+            Shield = 0;
+            EvadeCharges = 0;
+            TauntTurns = 0;
+            ExtraTurns = 0;
+            InExtraTurn = false;
+            ResumeAt = 0;
+            PendingShift = 0;
+        }
+
         public override string ToString() => $"{Name}({Side} {Slot})";
     }
 
@@ -118,6 +163,8 @@ namespace ProjectVita.Battle
         public Unit Actor;
         public SkillDef Skill;
         public List<Unit> Targets = new List<Unit>();
+        /// <summary>추가 행동인지. 추가 행동은 행동만 한 번 더 한다 (턴 시작/끝 상태이상, 지속 턴과 재사용 대기 시간 감소가 없다)</summary>
+        public bool IsExtra;
     }
 
     // ================================================================ 이벤트 (화면이 재생한다)
@@ -127,6 +174,10 @@ namespace ProjectVita.Battle
         BattleStarted, RoundStarted, TurnStarted, SkillUsed, Missed, Damaged, Healed,
         StatusApplied, StatusExpired, StatChanged, GaugeChanged, ActionSkipped, NotEnoughCost, UnitDown, BattleEnded,
         ShieldGained, EvadeReady, Evaded, Taunted, Revived, TurnShifted,
+        /// <summary>추가 행동을 얻음 (Target = 얻은 유닛)</summary>
+        ExtraTurn,
+        /// <summary>면역이 해로운 상태이상을 막음 (Target = 막은 유닛, Status = 막힌 것)</summary>
+        StatusBlocked,
     }
 
     public sealed class BattleEvent
@@ -198,6 +249,9 @@ namespace ProjectVita.Battle
         public string SpeedStat = "spd";
         public int PartySize = 3;
         public int MaxRounds = 99;
+        /// <summary>기본 치명타 확률(%)과 피해 배율(%). 문무님 공통 기준(11-29): 20% / 150%. 상태이상 CritChance(n)가 확률에 더해진다</summary>
+        public int CritChancePercent = 20;
+        public int CritDamagePercent = 150;
 
         public ITurnOrderRule TurnOrder = new SpeedOrder();
         public IDamageFormula Damage = new PokemonLikeDamage();
@@ -282,8 +336,12 @@ namespace ProjectVita.Battle
         /// <summary>이번 라운드에 플레이어가 명령을 내려야 하는 아군</summary>
         public List<Unit> AlliesNeedingCommand => State.Living(Side.Ally);
 
+        /// <summary>지금 행동 중인 유닛 (차례 하나가 진행되는 동안)</summary>
+        public Unit Acting { get; private set; }
+
         public bool CanUse(Unit u, SkillDef s)
         {
+            if (u.CooldownLeft(s) > 0) return false;
             if (string.IsNullOrEmpty(s.costKind) || s.costValue <= 0) return true;
             if (string.Equals(s.costKind, Rules.HpStat, StringComparison.OrdinalIgnoreCase)) return u.Hp > s.costValue;
             return u.Gauges.TryGetValue(s.costKind, out int v) && v >= s.costValue;
@@ -380,11 +438,14 @@ namespace ProjectVita.Battle
             var actor = NextActor;
             if (actor == null) { CheckEnd(); return; }
             Now = actor.NextAct;
+            bool wasExtra = actor.InExtraTurn;
+            actor.InExtraTurn = false;
             var action = actor.Side == Side.Ally
                 ? (allyAction != null && allyAction.Actor == actor ? allyAction : Rules.AllyAI.Choose(this, actor, Rng))
                 : Rules.EnemyAI.Choose(this, actor, Rng);
             if (action != null)
             {
+                action.IsExtra = wasExtra;
                 FillTargets(action);
                 ExecuteAction(action);
             }
@@ -392,19 +453,35 @@ namespace ProjectVita.Battle
             {
                 Emit(new BattleEvent { Kind = BattleEventKind.TurnStarted, Actor = actor, Text = $"{actor.Name}의 차례" });
                 Emit(new BattleEvent { Kind = BattleEventKind.ActionSkipped, Actor = actor, Text = $"{Josa.EunNeun(actor.Name)} 할 수 있는 게 없다" });
-                TickStatuses(actor);
+                if (!wasExtra) TickStatuses(actor);
             }
-            // 다음 시각을 정하고, 자기 차례에 받은 순서 이동을 적용한다
-            actor.NextAct = Now + Distance(actor);
-            actor.ActedThisRound = true;
-            if (actor.PendingShift != 0)
+            if (IsOver) return;
+            // 추가 행동은 라운드 행동으로 세지 않는다
+            if (!wasExtra) actor.ActedThisRound = true;
+            // 다음 시각: 추가 행동이 남았으면 바로 다음, 남이 준 추가 행동이 끝났으면 원래 자리, 아니면 속도만큼 뒤
+            if (actor.ExtraTurns > 0)
+            {
+                actor.ExtraTurns--;
+                actor.InExtraTurn = true;
+                actor.NextAct = Now + 1e-4;
+            }
+            else if (actor.ResumeAt > 0)
+            {
+                actor.NextAct = Math.Max(Now + 1e-3, actor.ResumeAt);
+                actor.ResumeAt = 0;
+            }
+            else
+            {
+                actor.NextAct = Now + Distance(actor);
+            }
+            // 자기 차례에 받은 순서 이동 (추가 행동이 잡혀 있으면 그 뒤로 미룬다)
+            if (actor.PendingShift != 0 && !actor.InExtraTurn)
             {
                 int shift = actor.PendingShift;
                 actor.PendingShift = 0;
                 MoveInTimeline(actor, shift);
             }
-            if (IsOver) return;
-            if (State.All.Where(u => !u.IsDown).All(u => u.ActedThisRound))
+            if (State.All.Where(u => !u.IsDown).All(u => u.ActedThisRound) && !State.All.Any(u => !u.IsDown && u.InExtraTurn))
             {
                 foreach (var u in State.All) u.ActedThisRound = false;
                 if (State.Round >= Rules.MaxRounds) { End(Side.Enemy, $"{Rules.MaxRounds}라운드가 지나 패배"); return; }
@@ -480,9 +557,17 @@ namespace ProjectVita.Battle
         {
             var actor = a.Actor;
             if (IsOver || actor.IsDown) return;
+            Acting = actor;
+            try { ExecuteActionCore(a); }
+            finally { Acting = null; }
+        }
 
-            Emit(new BattleEvent { Kind = BattleEventKind.TurnStarted, Actor = actor, Text = $"{actor.Name}의 차례" });
-            TriggerStatuses(actor, StatusTrigger.OnTurnStart, null);
+        void ExecuteActionCore(BattleAction a)
+        {
+            var actor = a.Actor;
+            SkillDef used = null;
+            Emit(new BattleEvent { Kind = BattleEventKind.TurnStarted, Actor = actor, Text = a.IsExtra ? $"{actor.Name}의 추가 행동" : $"{actor.Name}의 차례" });
+            if (!a.IsExtra) TriggerStatuses(actor, StatusTrigger.OnTurnStart, null);
             if (CheckEnd() || actor.IsDown) return;
 
             actor.SkipThisTurn = false;
@@ -493,6 +578,10 @@ namespace ProjectVita.Battle
             {
                 Emit(new BattleEvent { Kind = BattleEventKind.ActionSkipped, Actor = actor, Text = $"{Josa.EunNeun(actor.Name)} 움직일 수 없다" });
             }
+            else if (actor.CooldownLeft(a.Skill) > 0)
+            {
+                Emit(new BattleEvent { Kind = BattleEventKind.NotEnoughCost, Actor = actor, Skill = a.Skill, Text = $"{actor.Name}: {a.Skill.displayName} 재사용 대기 중 ({actor.CooldownLeft(a.Skill)}턴)" });
+            }
             else if (!CanUse(actor, a.Skill))
             {
                 Emit(new BattleEvent { Kind = BattleEventKind.NotEnoughCost, Actor = actor, Skill = a.Skill, Text = $"{actor.Name}: {Josa.IGa(a.Skill.costKind)} 부족하다" });
@@ -500,13 +589,21 @@ namespace ProjectVita.Battle
             else
             {
                 PayCost(actor, a.Skill);
+                used = a.Skill;
                 Emit(new BattleEvent { Kind = BattleEventKind.SkillUsed, Actor = actor, Skill = a.Skill, Text = $"{actor.Name}의 {a.Skill.displayName}" });
+                // 혼란 같은 BasicMiss(n): 일반 공격이 n% 확률로 빗나간다
+                int basicMiss = a.Skill.basic ? actor.Modifier("BasicMiss") : 0;
                 foreach (var target in Retarget(a))
                 {
                     if (IsOver) break;
                     if (a.Skill.accuracy < 100 && Rng.Next(100) >= a.Skill.accuracy)
                     {
                         Emit(new BattleEvent { Kind = BattleEventKind.Missed, Actor = actor, Target = target, Skill = a.Skill, Text = $"{target.Name}에게 빗나갔다" });
+                        continue;
+                    }
+                    if (basicMiss > 0 && target.Side != actor.Side && Rng.Next(100) < basicMiss)
+                    {
+                        Emit(new BattleEvent { Kind = BattleEventKind.Missed, Actor = actor, Target = target, Skill = a.Skill, Text = $"{actor.Name}의 공격이 헛나갔다 (혼란)" });
                         continue;
                     }
                     if (target.Side != actor.Side && target.EvadeCharges > 0 && IsAttack(a.Skill))
@@ -520,8 +617,13 @@ namespace ProjectVita.Battle
                 }
             }
 
-            if (!actor.IsDown) TriggerStatuses(actor, StatusTrigger.OnTurnEnd, null);
-            TickStatuses(actor);
+            if (!a.IsExtra)
+            {
+                if (!actor.IsDown) TriggerStatuses(actor, StatusTrigger.OnTurnEnd, null);
+                TickStatuses(actor);
+            }
+            // 재사용 대기 시간은 이번 차례의 감소가 끝난 뒤에 건다 (cooldown 2 = 다음 자기 차례 2번 동안 못 씀)
+            if (used != null && used.cooldown > 0 && !actor.IsDown) actor.Cooldowns[used.id] = used.cooldown;
             CheckEnd();
         }
 
@@ -552,7 +654,11 @@ namespace ProjectVita.Battle
         /// 효과 하나를 적용한다. 이름 앞에 self: 를 붙이면 사용자(상태이상이면 그 주인)에게, other: 를 붙이면
         /// 상대(OnHit 상태이상의 공격자)에게 적용한다.
         /// </summary>
-        public void ApplyEffect(EffectSpec e, Unit source, Unit target, SkillDef skill, StatusDef fromStatus, int stacks)
+        public void ApplyEffect(EffectSpec e, Unit source, Unit target, SkillDef skill, StatusDef fromStatus, int stacks) =>
+            ApplyEffect(e, source, target, skill, fromStatus, stacks, null);
+
+        /// <param name="damageBy">상태이상의 Damage(n)처럼 다른 유닛(건 쪽)의 능력치로 피해를 계산할 때</param>
+        void ApplyEffect(EffectSpec e, Unit source, Unit target, SkillDef skill, StatusDef fromStatus, int stacks, Unit damageBy)
         {
             string name = e.name;
             if (name.StartsWith("self:", StringComparison.OrdinalIgnoreCase)) { target = source; name = name.Substring(5); }
@@ -564,8 +670,13 @@ namespace ProjectVita.Battle
                 case "damage":
                 {
                     int power = e.Arg(0, "power") == "power" ? skill?.power ?? 0 : e.IntArg(0, 0);
-                    int dmg = Rules.Damage.Compute(source, target, skill, power, Data, Rng, out bool crit, out float typeMul);
-                    DealDamage(source, target, dmg * stacks, skill, crit, typeMul);
+                    var attacker = damageBy ?? source;
+                    int dmg = Rules.Damage.Compute(attacker, target, skill, power, Data, Rng, out bool crit, out float typeMul);
+                    // 상시 보정: 주는 피해(실명 -15) + 받는 피해(주목 +10)
+                    int pct = 100 + attacker.Modifier("DamageDealt") + target.Modifier("DamageTaken");
+                    if (dmg > 0) dmg = Math.Max(1, dmg * Math.Max(0, pct) / 100);
+                    if (damageBy != null) DealDamage(damageBy, target, dmg * stacks, skill, crit, typeMul, triggerOnHit: false);
+                    else DealDamage(source, target, dmg * stacks, skill, crit, typeMul);
                     break;
                 }
                 case "fixeddamage":
@@ -586,7 +697,7 @@ namespace ProjectVita.Battle
                     if (def == null) break;
                     int chance = e.IntArg(2, 100);
                     if (chance < 100 && Rng.Next(100) >= chance) break;
-                    AddStatus(target, def, e.IntArg(1, def.duration));
+                    AddStatus(target, def, e.IntArg(1, def.duration), source);
                     break;
                 }
                 case "removestatus":
@@ -639,9 +750,7 @@ namespace ProjectVita.Battle
                     if (!target.IsDown) break;
                     int pct = Math.Clamp(e.IntArg(0, 50), 1, 100);
                     target.Hp = Math.Max(1, target.MaxHp * pct / 100);
-                    target.Shield = 0;
-                    target.EvadeCharges = 0;
-                    target.TauntTurns = 0;
+                    target.ClearCombatState();
                     target.ActedThisRound = true;
                     if (Rules.Mode == TurnMode.Timeline) target.NextAct = Now + Distance(target);
                     Emit(new BattleEvent { Kind = BattleEventKind.Revived, Actor = source, Target = target, Amount = target.Hp, HpAfter = target.Hp, Text = $"{Josa.IGa(target.Name)} 다시 일어났다" });
@@ -650,6 +759,17 @@ namespace ProjectVita.Battle
                 case "turnshift":
                     ShiftTurn(target, e.IntArg(0, 1));
                     break;
+                case "extraturn":
+                    GiveExtraTurn(target, Math.Max(1, e.IntArg(0, 1)));
+                    break;
+                case "damagedealt":
+                case "damagetaken":
+                case "healtaken":
+                case "basicmiss":
+                case "critchance":
+                case "immune":
+                    // 상시 보정이다. 상태이상(trigger = passive)에 써야 의미가 있고, 여기서는 할 일이 없다.
+                    break;
                 default:
                     // TODO(규칙 대기): 비디님의 특수 시스템은 여기에 효과를 추가한다.
                     Emit(new BattleEvent { Kind = BattleEventKind.ActionSkipped, Actor = source, Text = $"(모르는 효과 {e})" });
@@ -657,7 +777,7 @@ namespace ProjectVita.Battle
             }
         }
 
-        void DealDamage(Unit source, Unit target, int amount, SkillDef skill, bool crit, float typeMul)
+        void DealDamage(Unit source, Unit target, int amount, SkillDef skill, bool crit, float typeMul, bool triggerOnHit = true)
         {
             amount = Math.Max(0, amount);
             int absorbed = Math.Min(target.Shield, amount);
@@ -668,18 +788,18 @@ namespace ProjectVita.Battle
 
             if (target.IsDown)
             {
-                target.Statuses.Clear();
-                target.Shield = 0;
-                target.EvadeCharges = 0;
-                target.TauntTurns = 0;
+                target.ClearCombatState();
                 Emit(new BattleEvent { Kind = BattleEventKind.UnitDown, Target = target, Text = $"{target.Name} 쓰러짐" });
                 return;
             }
-            if (source != null && source != target) TriggerStatuses(target, StatusTrigger.OnHit, source);
+            if (triggerOnHit && source != null && source != target) TriggerStatuses(target, StatusTrigger.OnHit, source);
         }
 
         void Heal(Unit target, int amount)
         {
+            // 상시 보정: 받는 치유 (치유 감소 HealTaken(-50))
+            int pct = 100 + target.Modifier("HealTaken");
+            if (pct != 100) amount = Math.Max(0, amount * Math.Max(0, pct) / 100);
             int before = target.Hp;
             target.Hp = Math.Min(target.MaxHp, target.Hp + amount);
             Emit(new BattleEvent { Kind = BattleEventKind.Healed, Target = target, Amount = target.Hp - before, HpAfter = target.Hp, Text = $"{target.Name} {target.Hp - before} 회복" });
@@ -695,37 +815,64 @@ namespace ProjectVita.Battle
             Emit(new BattleEvent { Kind = BattleEventKind.GaugeChanged, Target = u, Amount = next - v, HpAfter = next, Text = $"{u.Name} {gauge} {next}" });
         }
 
-        void AddStatus(Unit target, StatusDef def, int turns)
+        void AddStatus(Unit target, StatusDef def, int turns, Unit source)
         {
+            // 면역(Immune): 해로운 상태이상을 한 번 막고 사라진다
+            if (def.debuff)
+            {
+                var immune = target.FindPassive("Immune");
+                if (immune != null)
+                {
+                    target.Statuses.Remove(immune);
+                    Emit(new BattleEvent { Kind = BattleEventKind.StatusBlocked, Target = target, Status = def, Text = $"{Josa.IGa(target.Name)} {Josa.EunNeun(def.displayName)} 막아 냈다 ({immune.Def.displayName})" });
+                    return;
+                }
+            }
             var existing = target.Statuses.Find(s => s.Def == def);
             if (existing != null)
             {
                 if (def.stack == StackRule.Ignore) return;
                 existing.TurnsLeft = Math.Max(existing.TurnsLeft, turns);
                 if (def.stack == StackRule.Stack) existing.Stacks++;
+                existing.Source = source ?? existing.Source;
             }
             else
             {
-                target.Statuses.Add(new StatusInstance { Def = def, TurnsLeft = turns });
+                existing = new StatusInstance { Def = def, TurnsLeft = turns, Source = source };
+                target.Statuses.Add(existing);
             }
-            Emit(new BattleEvent { Kind = BattleEventKind.StatusApplied, Target = target, Status = def, Amount = turns, Text = $"{target.Name}: {def.displayName}" });
+            Emit(new BattleEvent { Kind = BattleEventKind.StatusApplied, Actor = source, Target = target, Status = def, Amount = turns, Text = $"{target.Name}: {def.displayName}" });
+            if (def.trigger == StatusTrigger.OnApply) RunStatusEffects(target, existing, null);
         }
 
         void TriggerStatuses(Unit owner, StatusTrigger trigger, Unit other)
         {
             foreach (var s in owner.Statuses.Where(s => s.Def.trigger == trigger).ToList())
             {
-                foreach (var e in s.Def.effects)
-                {
-                    if (owner.IsDown) return;
-                    var target = e.name.StartsWith("other:", StringComparison.OrdinalIgnoreCase) && other != null ? other : owner;
-                    ApplyEffect(e, owner, target, null, s.Def, s.Stacks);
-                }
+                if (owner.IsDown) return;
+                RunStatusEffects(owner, s, other);
+            }
+        }
+
+        /// <summary>
+        /// 상태이상 하나의 효과를 실행한다. 대상은 걸린 유닛(other: 는 OnHit의 공격자).
+        /// Damage(n)는 건 유닛의 능력치로 계산한다 (출혈 = 건 사람의 35% 물리 피해처럼). 건 유닛이 없으면 걸린 유닛 자신.
+        /// </summary>
+        void RunStatusEffects(Unit owner, StatusInstance s, Unit other)
+        {
+            foreach (var e in s.Def.effects)
+            {
+                if (owner.IsDown || IsOver) return;
+                var target = e.name.StartsWith("other:", StringComparison.OrdinalIgnoreCase) && other != null ? other : owner;
+                ApplyEffect(e, owner, target, null, s.Def, s.Stacks, s.Source != null && s.Source != owner ? s.Source : null);
             }
         }
 
         void TickStatuses(Unit owner)
         {
+            // 재사용 대기 시간도 자기 차례가 끝날 때 하나씩 준다
+            foreach (var id in owner.Cooldowns.Keys.ToList())
+                if (--owner.Cooldowns[id] <= 0) owner.Cooldowns.Remove(id);
             if (owner.TauntTurns > 0 && --owner.TauntTurns == 0)
                 Emit(new BattleEvent { Kind = BattleEventKind.StatusExpired, Target = owner, Text = $"{owner.Name}의 도발이 풀렸다" });
             foreach (var s in owner.Statuses.ToList())
@@ -733,7 +880,45 @@ namespace ProjectVita.Battle
                 if (--s.TurnsLeft > 0) continue;
                 owner.Statuses.Remove(s);
                 Emit(new BattleEvent { Kind = BattleEventKind.StatusExpired, Target = owner, Status = s.Def, Text = $"{owner.Name}의 {Josa.IGa(s.Def.displayName)} 풀렸다" });
+                // 풀리는 순간 발동 (감전: 풀리면 피해)
+                if (s.Def.trigger == StatusTrigger.OnExpire && !owner.IsDown) RunStatusEffects(owner, s, null);
+                if (IsOver || owner.IsDown) return;
             }
+        }
+
+        /// <summary>
+        /// ExtraTurn(n): 대상이 지금 차례 바로 다음에 n번 더 행동한다. 추가 행동은 라운드 행동으로 세지 않는다.
+        /// Timeline: 행동 중인 유닛이면 차례가 끝나고 바로, 다른 유닛이면 지금 바로 다음으로 당기고 끝나면 원래 자리로 돌아간다.
+        /// Round: 이번 라운드의 남은 순서 맨 앞에 행동을 끼워 넣는다. 이때 행동은 AI가 고른다 (Round는 명령을 라운드 처음에 다 받기 때문).
+        /// </summary>
+        void GiveExtraTurn(Unit target, int count)
+        {
+            if (target.IsDown) return;
+            if (Rules.Mode == TurnMode.Timeline)
+            {
+                bool acting = target.NextAct <= Now + 1e-6 || target == Acting;
+                if (acting) target.ExtraTurns += count;
+                else
+                {
+                    if (!target.InExtraTurn) target.ResumeAt = target.NextAct;
+                    target.InExtraTurn = true;
+                    target.NextAct = Now + 1e-4;
+                    target.ExtraTurns += count - 1;
+                }
+            }
+            else
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    var ai = target.Side == Side.Ally ? Rules.AllyAI : Rules.EnemyAI;
+                    var action = ai.Choose(this, target, Rng);
+                    if (action == null) break;
+                    action.IsExtra = true;
+                    FillTargets(action);
+                    RoundQueue.Insert(0, action);
+                }
+            }
+            Emit(new BattleEvent { Kind = BattleEventKind.ExtraTurn, Target = target, Amount = count, Text = $"{target.Name} 추가 행동" + (count > 1 ? $" {count}회" : "") });
         }
 
         bool CheckEnd()
@@ -770,9 +955,8 @@ namespace ProjectVita.Battle
     public sealed class PokemonLikeDamage : IDamageFormula
     {
         public int Level = 50;
-        public float CritChance = 1f / 16f;
-        public float CritMultiplier = 1.5f;
         public float SameTypeBonus = 1.5f;
+        // 치명타 확률과 배율은 BattleRules.CritChancePercent / CritDamagePercent (공통 기준 20% / 150%)
 
         public int Compute(Unit attacker, Unit defender, SkillDef skill, int power, BattleDatabase data, Random rng, out bool critical, out float typeMultiplier)
         {
@@ -786,10 +970,12 @@ namespace ProjectVita.Battle
 
             float mul = typeMultiplier;
             if (skill != null && !string.IsNullOrEmpty(skill.type) && string.Equals(skill.type, attacker.Def.type, StringComparison.OrdinalIgnoreCase)) mul *= SameTypeBonus;
-            if (rng.NextDouble() < CritChance)
+            var rules = attacker.Rules;
+            int critChance = rules.CritChancePercent + attacker.Modifier("CritChance");
+            if (rng.Next(100) < critChance)
             {
                 critical = true;
-                mul *= CritMultiplier;
+                mul *= rules.CritDamagePercent / 100f;
             }
             mul *= 0.85f + (float)rng.NextDouble() * 0.15f;
             return Math.Max(1, (int)(baseDamage * mul));

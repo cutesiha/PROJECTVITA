@@ -31,7 +31,11 @@ namespace ProjectVita.EditorTools
 
         static readonly string[] KnownEffects =
             { "damage", "fixeddamage", "percentdamage", "heal", "applystatus", "removestatus", "modifystat", "changegauge", "skipturn",
-              "shield", "taunt", "evade", "revive", "turnshift" };
+              "shield", "taunt", "evade", "revive", "turnshift", "extraturn",
+              // 상시 보정 (상태이상 trigger = passive 에서만 의미가 있다)
+              "damagedealt", "damagetaken", "healtaken", "basicmiss", "critchance", "immune" };
+
+        static readonly string[] PassiveEffects = { "damagedealt", "damagetaken", "healtaken", "basicmiss", "critchance", "immune" };
 
         static bool queued;
 
@@ -203,10 +207,20 @@ namespace ProjectVita.EditorTools
                 if (!CheckId(s.id, ids, where, report)) continue;
                 if (string.IsNullOrEmpty(s.displayName)) s.displayName = s.id;
                 s.trigger = ParseEnum(row["trigger"], where, report, StatusTrigger.OnTurnEnd,
-                    ("turn_start", StatusTrigger.OnTurnStart), ("turn_end", StatusTrigger.OnTurnEnd), ("on_hit", StatusTrigger.OnHit), ("on_act", StatusTrigger.OnAct));
+                    ("turn_start", StatusTrigger.OnTurnStart), ("turn_end", StatusTrigger.OnTurnEnd), ("on_hit", StatusTrigger.OnHit), ("on_act", StatusTrigger.OnAct),
+                    ("passive", StatusTrigger.Passive), ("on_apply", StatusTrigger.OnApply), ("on_expire", StatusTrigger.OnExpire));
                 s.stack = ParseEnum(row["stack"], where, report, StackRule.Refresh,
                     ("refresh", StackRule.Refresh), ("stack", StackRule.Stack), ("ignore", StackRule.Ignore));
+                s.debuff = string.Equals(row["kind"], "debuff", StringComparison.OrdinalIgnoreCase);
                 s.effects = ParseEffects(s.effectsText, where, report);
+                foreach (var e in s.effects)
+                {
+                    bool passive = PassiveEffects.Contains(Bare(e.name));
+                    if (passive && s.trigger != StatusTrigger.Passive)
+                        report.Warn($"{where}: '{e.name}'는 상시 보정이라 trigger가 passive일 때만 효과가 있다.");
+                    else if (!passive && s.trigger == StatusTrigger.Passive)
+                        report.Warn($"{where}: trigger가 passive면 '{e.name}'는 발동하지 않는다. 상시 보정({string.Join(", ", PassiveEffects)})만 쓴다.");
+                }
                 db.statuses.Add(s);
             }
 
@@ -225,6 +239,8 @@ namespace ProjectVita.EditorTools
                     accuracy = Int(row["accuracy"], 100),
                     costKind = row["cost_kind"],
                     costValue = Int(row["cost_value"], 0),
+                    cooldown = Int(row["cooldown"], 0),
+                    basic = string.Equals(row["kind"], "basic", StringComparison.OrdinalIgnoreCase),
                     effectsText = row["effects"],
                 };
                 if (!CheckId(s.id, ids, where, report)) continue;
@@ -234,8 +250,12 @@ namespace ProjectVita.EditorTools
                     ("single_ally", TargetRule.SingleAlly), ("all_ally", TargetRule.AllAllies), ("single_down_ally", TargetRule.SingleDownAlly));
                 s.effects = ParseEffects(s.effectsText, where, report);
                 foreach (var e in s.effects)
+                {
                     if (Bare(e.name) == "applystatus" && db.Status(e.Arg(0)) == null)
                         report.Error($"{where}: 상태이상 '{e.Arg(0)}'가 Battle_Status.csv에 없다.");
+                    if (PassiveEffects.Contains(Bare(e.name)))
+                        report.Warn($"{where}: '{e.name}'는 상시 보정이라 스킬에 쓰면 효과가 없다. 상태이상(trigger = passive)을 만들어 ApplyStatus로 건다.");
+                }
                 db.skills.Add(s);
             }
 

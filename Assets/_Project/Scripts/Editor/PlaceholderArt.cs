@@ -28,18 +28,35 @@ namespace ProjectVita.EditorTools
             ("ruins_night", "#7B5CFF", 7),
             ("corridor", "#5D6CFF", 19),
             ("lab", "#3FA7FF", 31),
+            // 프롤로그 (문무님 각본 초안 11-28): 폐허 코드 도시 A, 'Yodaka 마트' 근처
+            ("city_a_mart", "#B9A98A", 53),
         };
 
         static readonly (string name, string glow, int seed)[] CGs =
         {
             ("flashback_01", "#A374FF", 43),
+            // 프롤로그: 크리처가 가까이 오는 일러스트 / 티아나, 가브리엘, 이반이 같이 있는 일러스트
+            ("prologue_creature", "#B0463A", 61),
+            ("prologue_finale", "#B9A98A", 67),
         };
+
+        // 대사에서 쓰는 표정 (각본의 '평시, 놀람, 시큰둥, 화남'). 두부님 그림도 같은 파일 이름으로 덮어쓴다.
+        static readonly string[] CastExpressions = { "default", "surprised", "annoyed", "angry" };
 
         // id, Yarn 화자 이름(라벨용), 몸 색, 테두리 빛 색, 표정들
         static readonly (string id, string label, string body, string rim, string[] expressions)[] Characters =
         {
             ("Protagonist", "주인공", "#2A1260", "#7B5CFF", new[] { "default", "surprised", "smile" }),
             ("Stranger", "???", "#0F1733", "#3FA7FF", new[] { "default" }),
+            // 플레이어블 (테두리 = Characters.csv 이름표 색). 전투 그림도 그림이 없으면 이 기본 표정을 쓴다.
+            ("Tiana", "티아나", "#2A2620", "#B9A98A", CastExpressions),
+            ("Gabriel", "가브리엘", "#2A2018", "#C28A55", CastExpressions),
+            ("Ivan", "이반", "#1E2228", "#8E9AA8", CastExpressions),
+            ("Vivian", "비비안", "#2A2414", "#D8B25A", CastExpressions),
+            ("Hosea", "호제아", "#24231F", "#E0DCCF", CastExpressions),
+            ("Benjamin", "벤자민", "#281F18", "#B08D6A", CastExpressions),
+            ("Suzie", "수지", "#24202A", "#B7A3C9", CastExpressions),
+            ("Marika", "마리카", "#2A2018", "#C99A6E", CastExpressions),
         };
 
         // 전투 더미 유닛 (Art/Battle/{id}.png). 세계관 고유명사를 쓰지 않는다. 적은 선 그림 모양(0 육각, 1 마름모, 2 삼각).

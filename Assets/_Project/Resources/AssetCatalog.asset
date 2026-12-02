@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: AssetCatalog
   m_EditorClassIdentifier: Assembly-CSharp::ProjectVita.Core.AssetCatalog
   backgrounds:
+  - name: city_a_mart
+    sprite: {fileID: 21300000, guid: de44cfd33d1b97c438a8a928c85bd388, type: 3}
   - name: corridor
     sprite: {fileID: 21300000, guid: a910bf542dd63214b8a45d199c66d165, type: 3}
   - name: lab
@@ -28,6 +30,10 @@ MonoBehaviour:
   cgs:
   - name: flashback_01
     sprite: {fileID: 21300000, guid: 887a5e7eb6efb0742a64c937d31dac1c, type: 3}
+  - name: prologue_creature
+    sprite: {fileID: 21300000, guid: 21fe1b37c19ba544e99ac0284acb2063, type: 3}
+  - name: prologue_finale
+    sprite: {fileID: 21300000, guid: 1640188071ba85447997f70d99f2a9c7, type: 3}
   bgm:
   - name: amb_depths
     clip: {fileID: 8300000, guid: 7c06e239893360b4ba99fa19d170d763, type: 3}
@@ -215,31 +221,71 @@ MonoBehaviour:
     nameColor: {r: 0.7254902, g: 0.6627451, b: 0.5411765, a: 1}
     nameTag: 
     standScale: 1
-    expressions: []
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: 12082303db701a543905263376a8aef8, type: 3}
+    - name: angry
+      sprite: {fileID: 21300000, guid: 528aea4781f7c2548b8abc8c9115edb0, type: 3}
+    - name: annoyed
+      sprite: {fileID: 21300000, guid: 627d5dfcd9b969c4792021962d283d97, type: 3}
+    - name: surprised
+      sprite: {fileID: 21300000, guid: f9efb4aa00f6ac946a42e0bb26941aa6, type: 3}
   - id: Gabriel
     yarnName: "\uAC00\uBE0C\uB9AC\uC5D8"
     nameColor: {r: 0.7607843, g: 0.5411765, b: 0.33333334, a: 1}
     nameTag: 
     standScale: 1
-    expressions: []
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: 02ae425a12ac9c3458afc58705b91025, type: 3}
+    - name: angry
+      sprite: {fileID: 21300000, guid: aa0e6881d467dec47bbc2f4c2d339679, type: 3}
+    - name: annoyed
+      sprite: {fileID: 21300000, guid: 561de8f6355c6894cbbdd910f79c28cf, type: 3}
+    - name: surprised
+      sprite: {fileID: 21300000, guid: 97516cec51c56e4498c2a18271e51188, type: 3}
   - id: Ivan
     yarnName: "\uC774\uBC18"
     nameColor: {r: 0.5568628, g: 0.6039216, b: 0.65882355, a: 1}
     nameTag: 
     standScale: 1
-    expressions: []
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: d99df87a078829e4fa378db2cbfa020c, type: 3}
+    - name: angry
+      sprite: {fileID: 21300000, guid: 89fa1c2925e15cc42ae2ef74319d9f83, type: 3}
+    - name: annoyed
+      sprite: {fileID: 21300000, guid: 9aa935fa69a281c49b7caade5ec36725, type: 3}
+    - name: surprised
+      sprite: {fileID: 21300000, guid: 3cf1817d0f24bf74fa7d2b31366c6709, type: 3}
   - id: Vivian
     yarnName: "\uBE44\uBE44\uC548"
     nameColor: {r: 0.84705883, g: 0.69803923, b: 0.3529412, a: 1}
     nameTag: 
     standScale: 1
-    expressions: []
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: 6eb70f8e388bc5c4992ce55057c7010e, type: 3}
+    - name: angry
+      sprite: {fileID: 21300000, guid: d27a80562bbd56c4d8333942c82efda1, type: 3}
+    - name: annoyed
+      sprite: {fileID: 21300000, guid: febefe1b80e099946a5bfd20dd540f2b, type: 3}
+    - name: surprised
+      sprite: {fileID: 21300000, guid: efd7e3d3d37540847ab55fc202ca3836, type: 3}
   - id: Hosea
     yarnName: "\uD638\uC81C\uC544"
     nameColor: {r: 0.8784314, g: 0.8627451, b: 0.8117647, a: 1}
     nameTag: 
     standScale: 1
-    expressions: []
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: 436d6e4e746df6949968a23444fe38b0, type: 3}
+    - name: angry
+      sprite: {fileID: 21300000, guid: e3e2e64fd4f1c264c880a6721b3915f7, type: 3}
+    - name: annoyed
+      sprite: {fileID: 21300000, guid: e9b49e4d754fde84cae65f14a4973694, type: 3}
+    - name: surprised
+      sprite: {fileID: 21300000, guid: 497c1b98ac21bf945897ac38b889f53b, type: 3}
   - id: Ronnie
     yarnName: "\uB85C\uB2C8"
     nameColor: {r: 0.5764706, g: 0.627451, b: 0.47843137, a: 1}
@@ -251,19 +297,43 @@ MonoBehaviour:
     nameColor: {r: 0.7176471, g: 0.6392157, b: 0.7882353, a: 1}
     nameTag: 
     standScale: 1
-    expressions: []
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: c3190abe85ad15646adedd47fc46e4d1, type: 3}
+    - name: angry
+      sprite: {fileID: 21300000, guid: c175964d80ab8fc468286b9eb7d5cde2, type: 3}
+    - name: annoyed
+      sprite: {fileID: 21300000, guid: 17688b405e40ab94293e0b9c3557ede5, type: 3}
+    - name: surprised
+      sprite: {fileID: 21300000, guid: 3803acb436fc1c749b0b8815af76fef8, type: 3}
   - id: Benjamin
     yarnName: "\uBCA4\uC790\uBBFC"
     nameColor: {r: 0.6901961, g: 0.5529412, b: 0.41568628, a: 1}
     nameTag: 
     standScale: 1
-    expressions: []
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: 2abae9ff3a4f54b488dffb29e3e9179f, type: 3}
+    - name: angry
+      sprite: {fileID: 21300000, guid: 32f202ffcbda1374192a1e1615de618b, type: 3}
+    - name: annoyed
+      sprite: {fileID: 21300000, guid: b1809d271a3bb6c4cbd1a17b6ea39fe3, type: 3}
+    - name: surprised
+      sprite: {fileID: 21300000, guid: 5f2f64dfeb7b89e41a97aa9ca4120f81, type: 3}
   - id: Marika
     yarnName: "\uB9C8\uB9AC\uCE74"
     nameColor: {r: 0.7882353, g: 0.6039216, b: 0.43137255, a: 1}
     nameTag: 
     standScale: 1
-    expressions: []
+    expressions:
+    - name: default
+      sprite: {fileID: 21300000, guid: 9627bccba48c08c459a15b9891503a7a, type: 3}
+    - name: angry
+      sprite: {fileID: 21300000, guid: f7c3947a2daa9334c8c20b4ee41bcb01, type: 3}
+    - name: annoyed
+      sprite: {fileID: 21300000, guid: 99c76aea04d52e54d8c9fb9b4aa9c46f, type: 3}
+    - name: surprised
+      sprite: {fileID: 21300000, guid: badcf9354867ba645b5fcf1bc0974718, type: 3}
   - id: Darren
     yarnName: "\uB370\uB7F0"
     nameColor: {r: 0.6039216, g: 0.6392157, b: 0.6039216, a: 1}

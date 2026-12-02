@@ -262,6 +262,7 @@ namespace ProjectVita.Menus
                 Line(sb, "신체", row["body"]);
                 Line(sb, "인종", row["race"]);
                 Line(sb, "가족", row["family"]);
+                Line(sb, "외형", row["appearance"]);
                 if (sub) Line(sb, "영입", row["unlock"]);
                 if (sb.Length > 0) sb.Append('\n');
                 bool anyQuote = false;

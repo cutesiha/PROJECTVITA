@@ -338,7 +338,7 @@ namespace ProjectVita.Battle
                 }
                 var s = ally.Skills[i];
                 sb.gameObject.SetActive(true);
-                sb.Set(s, i, core.CanChoose(ally, s));
+                sb.Set(s, i, core.CanChoose(ally, s), ally.CooldownLeft(s));
                 sb.SetSelected(false);
                 sb.Button.onClick.AddListener(() => pickedSkill = s);
             }
@@ -588,6 +588,20 @@ namespace ProjectVita.Battle
                         RefreshOrder(currentActor);
                         await Wait(0.3f);
                         break;
+                    case BattleEventKind.ExtraTurn:
+                        SetLog("EXTRA", e.Text, e.Target);
+                        Sfx(sfxTurnShift, 0.7f);
+                        target?.Popup("추가 행동", UITheme.Paper, BattleUnitView.PopupKind.Label, 40f);
+                        RefreshOrder(currentActor);
+                        await Wait(0.35f);
+                        break;
+                    case BattleEventKind.StatusBlocked:
+                        SetLog("STATUS", e.Text, e.Target);
+                        Sfx(sfxShield, 0.5f);
+                        target?.Popup("면역", UITheme.Paper, BattleUnitView.PopupKind.Label, 40f);
+                        target?.RefreshInfo();
+                        await Wait(0.35f);
+                        break;
                     case BattleEventKind.BattleEnded:
                         SetLog("END", e.Text);
                         break;
@@ -774,6 +788,7 @@ namespace ProjectVita.Battle
             "TAUNT" => "도발",
             "REVIVE" => "부활",
             "TURN" => "순서",
+            "EXTRA" => "추가 행동",
             "END" => "종료",
             "ERROR" => "오류",
             _ => "정보",

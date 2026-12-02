@@ -3,6 +3,6 @@
 영어 숫자 _,unit_id unit_id ...,unit_id ... 또는 빈칸,배경 이름 또는 빈칸,BGM 이름 또는 빈칸,Yarn 노드,Yarn 노드,gameover / retry / continue
 Tutorial_01,Enemy_Construct_1 Enemy_Construct_2,Tiana Ivan Vivian,ward_hall,battle_heavy,BattleTest_Win,BattleTest_Lose,retry
 Lab_Guard,Enemy_Construct_3,Tiana Ivan Vivian,ward_office,battle_heavy,ExploreExample_GuardWin,ExploreExample_GuardLose,continue
-Demo_Prologue,Creature_Stray,Tiana,ruins_night,battle_heavy,Prologue_AfterBattle,Prologue_AfterBattle,retry
+Demo_Prologue,Creature_Stray Creature_Stray,Tiana Gabriel Ivan,ruins_night,battle_heavy,Prologue_AfterBattle,Prologue_AfterBattle,retry
 Demo_Ch1_Pack,Creature_Stray Creature_Runner,Tiana Ivan Vivian,ward_hall,battle_heavy,Ch1_02_PackWin,Ch1_02_PackLose,continue
 Demo_Ch1_Boss,Creature_Brute,Tiana Gabriel Ivan,ward_office,battle_heavy,Ch1_02_BossWin,Ch1_02_BossLose,continue

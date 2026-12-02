@@ -13,7 +13,8 @@ namespace ProjectVita.Battle
 
     public enum TargetRule { SingleEnemy, AllEnemies, Self, SingleAlly, AllAllies, SingleDownAlly }
 
-    public enum StatusTrigger { OnTurnStart, OnTurnEnd, OnHit, OnAct }
+    /// <summary>상태이상이 발동하는 때. Passive = 걸려 있는 동안 늘 적용되는 보정 (DamageDealt 등), OnApply = 걸리는 순간, OnExpire = 풀리는 순간</summary>
+    public enum StatusTrigger { OnTurnStart, OnTurnEnd, OnHit, OnAct, Passive, OnApply, OnExpire }
 
     public enum StackRule { Refresh, Stack, Ignore }
 
@@ -129,6 +130,10 @@ namespace ProjectVita.Battle
         /// <summary>비용 게이지 id (비면 비용 없음). 예: sp</summary>
         public string costKind;
         public int costValue;
+        /// <summary>재사용 대기 시간: 쓴 뒤 사용자의 차례가 이만큼 지나야 다시 쓸 수 있다 (0이면 없음)</summary>
+        public int cooldown;
+        /// <summary>일반 공격인지 (혼란처럼 '일반 공격에만' 드는 효과가 본다)</summary>
+        public bool basic;
         public TargetRule target;
         public string effectsText;
         public List<EffectSpec> effects = new List<EffectSpec>();
@@ -145,6 +150,8 @@ namespace ProjectVita.Battle
         public string effectsText;
         public List<EffectSpec> effects = new List<EffectSpec>();
         public StackRule stack;
+        /// <summary>해로운 상태이상인지 (면역이 막는다)</summary>
+        public bool debuff;
     }
 
     [Serializable]

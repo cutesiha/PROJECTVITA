@@ -56,7 +56,7 @@ MonoBehaviour:
       value: 30
     skills:
     - Strike
-    - Quick_Jab
+    - Second_Wind
     - Guardian_Stance
     - Mend
     passive: 
@@ -77,8 +77,8 @@ MonoBehaviour:
     - stat: sp
       value: 30
     skills:
-    - Quick_Jab
     - Strike
+    - Bleed_Cut
     - Pressing_Strike
     - Guard_Up
     passive: 
@@ -102,7 +102,7 @@ MonoBehaviour:
     - Strike
     - Pinning_Shot
     - Sidestep
-    - Stun_Blow
+    - Shock_Round
     passive: 
     portraitId: Ivan
   - id: Vivian
@@ -122,7 +122,7 @@ MonoBehaviour:
       value: 40
     skills:
     - Strike
-    - Flame_Slash
+    - Blinding_Flash
     - Cover_Field
     - Regen_Field
     passive: 
@@ -146,7 +146,7 @@ MonoBehaviour:
     - Strike
     - Mend
     - Field_Revive
-    - Stun_Blow
+    - Immunize
     passive: 
     portraitId: Hosea
   - id: Ronnie
@@ -171,6 +171,72 @@ MonoBehaviour:
     - Quick_Jab
     passive: 
     portraitId: Ronnie
+  - id: Benjamin
+    displayName: "\uBCA4\uC790\uBBFC"
+    side: 0
+    type: 
+    stats:
+    - stat: hp
+      value: 105
+    - stat: atk
+      value: 76
+    - stat: def
+      value: 44
+    - stat: spd
+      value: 72
+    - stat: sp
+      value: 30
+    skills:
+    - Strike
+    - Pinning_Shot
+    - Second_Wind
+    - Mark_Prey
+    passive: 
+    portraitId: Benjamin
+  - id: Suzie
+    displayName: "\uC218\uC9C0"
+    side: 0
+    type: 
+    stats:
+    - stat: hp
+      value: 90
+    - stat: atk
+      value: 48
+    - stat: def
+      value: 46
+    - stat: spd
+      value: 60
+    - stat: sp
+      value: 40
+    skills:
+    - Strike
+    - Mend
+    - Immunize
+    - Confuse_Howl
+    passive: 
+    portraitId: Suzie
+  - id: Marika
+    displayName: "\uB9C8\uB9AC\uCE74"
+    side: 0
+    type: 
+    stats:
+    - stat: hp
+      value: 100
+    - stat: atk
+      value: 74
+    - stat: def
+      value: 46
+    - stat: spd
+      value: 66
+    - stat: sp
+      value: 30
+    skills:
+    - Strike
+    - Bleed_Cut
+    - Sap_Wound
+    - Pressing_Strike
+    passive: 
+    portraitId: Marika
   - id: Ally_A
     displayName: "\uC544\uAD70 A"
     side: 0
@@ -314,6 +380,8 @@ MonoBehaviour:
       value: 0
     skills:
     - Claw
+    - Mark_Prey
+    - Sap_Wound
     passive: 
     portraitId: Enemy_Construct_1
   - id: Creature_Runner
@@ -334,6 +402,7 @@ MonoBehaviour:
     skills:
     - Claw
     - Ember_Bite
+    - Confuse_Howl
     passive: 
     portraitId: Enemy_Construct_2
   - id: Creature_Brute
@@ -355,17 +424,20 @@ MonoBehaviour:
     - Claw
     - Stun_Blow
     - Tidal_Crush
+    - Hamstring
     passive: 
     portraitId: Enemy_Construct_3
   skills:
   - id: Strike
     displayName: "\uAC15\uD0C0"
-    description: "\uAE30\uBCF8 \uACF5\uACA9"
+    description: "\uC77C\uBC18 \uACF5\uACA9"
     type: 
     power: 40
     accuracy: 100
     costKind: 
     costValue: 0
+    cooldown: 0
+    basic: 1
     target: 0
     effectsText: Damage(power)
     effects:
@@ -380,6 +452,8 @@ MonoBehaviour:
     accuracy: 100
     costKind: 
     costValue: 0
+    cooldown: 0
+    basic: 0
     target: 0
     effectsText: Damage(power)
     effects:
@@ -394,6 +468,8 @@ MonoBehaviour:
     accuracy: 90
     costKind: sp
     costValue: 8
+    cooldown: 0
+    basic: 0
     target: 0
     effectsText: Damage(power); ApplyStatus(burn,3,30%)
     effects:
@@ -413,6 +489,8 @@ MonoBehaviour:
     accuracy: 100
     costKind: sp
     costValue: 5
+    cooldown: 0
+    basic: 0
     target: 2
     effectsText: ModifyStat(def,1)
     effects:
@@ -428,6 +506,8 @@ MonoBehaviour:
     accuracy: 90
     costKind: sp
     costValue: 8
+    cooldown: 0
+    basic: 0
     target: 0
     effectsText: Damage(power)
     effects:
@@ -442,6 +522,8 @@ MonoBehaviour:
     accuracy: 85
     costKind: sp
     costValue: 10
+    cooldown: 0
+    basic: 0
     target: 0
     effectsText: Damage(power); ApplyStatus(stun,1,50%)
     effects:
@@ -461,6 +543,8 @@ MonoBehaviour:
     accuracy: 95
     costKind: sp
     costValue: 12
+    cooldown: 0
+    basic: 0
     target: 1
     effectsText: Damage(power)
     effects:
@@ -476,6 +560,8 @@ MonoBehaviour:
     accuracy: 100
     costKind: sp
     costValue: 10
+    cooldown: 0
+    basic: 0
     target: 3
     effectsText: Heal(power)
     effects:
@@ -490,6 +576,8 @@ MonoBehaviour:
     accuracy: 100
     costKind: sp
     costValue: 14
+    cooldown: 0
+    basic: 0
     target: 4
     effectsText: ApplyStatus(regen,3)
     effects:
@@ -499,12 +587,14 @@ MonoBehaviour:
       - 3
   - id: Claw
     displayName: "\uD560\uD034\uAE30"
-    description: "\uAE30\uBCF8 \uACF5\uACA9"
+    description: "\uC77C\uBC18 \uACF5\uACA9"
     type: 
     power: 45
     accuracy: 95
     costKind: 
     costValue: 0
+    cooldown: 0
+    basic: 1
     target: 0
     effectsText: Damage(power)
     effects:
@@ -519,6 +609,8 @@ MonoBehaviour:
     accuracy: 90
     costKind: 
     costValue: 0
+    cooldown: 0
+    basic: 0
     target: 0
     effectsText: Damage(power); ApplyStatus(burn,3,40%)
     effects:
@@ -538,6 +630,8 @@ MonoBehaviour:
     accuracy: 90
     costKind: 
     costValue: 0
+    cooldown: 0
+    basic: 0
     target: 1
     effectsText: Damage(power)
     effects:
@@ -553,6 +647,8 @@ MonoBehaviour:
     accuracy: 100
     costKind: sp
     costValue: 8
+    cooldown: 0
+    basic: 0
     target: 2
     effectsText: Taunt(2); Shield(20%)
     effects:
@@ -571,6 +667,8 @@ MonoBehaviour:
     accuracy: 100
     costKind: sp
     costValue: 8
+    cooldown: 0
+    basic: 0
     target: 3
     effectsText: Shield(25%)
     effects:
@@ -585,6 +683,8 @@ MonoBehaviour:
     accuracy: 100
     costKind: sp
     costValue: 6
+    cooldown: 0
+    basic: 0
     target: 2
     effectsText: Evade(1)
     effects:
@@ -599,6 +699,8 @@ MonoBehaviour:
     accuracy: 95
     costKind: sp
     costValue: 10
+    cooldown: 0
+    basic: 0
     target: 0
     effectsText: Damage(power); self:TurnShift(2)
     effects:
@@ -617,6 +719,8 @@ MonoBehaviour:
     accuracy: 95
     costKind: sp
     costValue: 8
+    cooldown: 0
+    basic: 0
     target: 0
     effectsText: Damage(power); TurnShift(-1)
     effects:
@@ -635,12 +739,181 @@ MonoBehaviour:
     accuracy: 100
     costKind: sp
     costValue: 16
+    cooldown: 0
+    basic: 0
     target: 5
     effectsText: Revive(40%)
     effects:
     - name: Revive
       args:
       - 40%
+  - id: Second_Wind
+    displayName: "\uC228 \uACE0\uB974\uAE30"
+    description: "\uBC14\uB85C \uD55C \uBC88 \uB354 \uD589\uB3D9\uD55C\uB2E4"
+    type: 
+    power: 0
+    accuracy: 100
+    costKind: 
+    costValue: 0
+    cooldown: 3
+    basic: 0
+    target: 2
+    effectsText: ExtraTurn(1)
+    effects:
+    - name: ExtraTurn
+      args:
+      - 1
+  - id: Bleed_Cut
+    displayName: "\uAE0B\uAE30"
+    description: "\uB54C\uB9AC\uACE0 3\uD134 \uCD9C\uD608 (\uB9E4 \uD134 \uD53C\uD574)"
+    type: 
+    power: 35
+    accuracy: 95
+    costKind: sp
+    costValue: 8
+    cooldown: 0
+    basic: 0
+    target: 0
+    effectsText: Damage(power); ApplyStatus(bleed,3)
+    effects:
+    - name: Damage
+      args:
+      - power
+    - name: ApplyStatus
+      args:
+      - bleed
+      - 3
+  - id: Shock_Round
+    displayName: "\uC804\uAE30\uD0C4"
+    description: "\uB54C\uB9AC\uACE0 \uAC10\uC804 (2\uD134 \uB4A4 \uD53C\uD574)"
+    type: 
+    power: 35
+    accuracy: 95
+    costKind: sp
+    costValue: 8
+    cooldown: 2
+    basic: 0
+    target: 0
+    effectsText: Damage(power); ApplyStatus(shock,2)
+    effects:
+    - name: Damage
+      args:
+      - power
+    - name: ApplyStatus
+      args:
+      - shock
+      - 2
+  - id: Blinding_Flash
+    displayName: "\uC12C\uAD11"
+    description: "\uC801 \uC804\uCCB4\uB97C 2\uD134 \uC2E4\uBA85 (\uC8FC\uB294 \uD53C\uD574
+      15% \uAC10\uC18C)"
+    type: 
+    power: 0
+    accuracy: 100
+    costKind: sp
+    costValue: 10
+    cooldown: 3
+    basic: 0
+    target: 1
+    effectsText: ApplyStatus(blind,2)
+    effects:
+    - name: ApplyStatus
+      args:
+      - blind
+      - 2
+  - id: Immunize
+    displayName: "\uC608\uBC29 \uCC98\uCE58"
+    description: "\uC544\uAD70 \uD558\uB098\uC5D0\uAC8C \uBA74\uC5ED (\uD574\uB85C\uC6B4
+      \uC0C1\uD0DC\uC774\uC0C1 1\uBC88 \uB9C9\uAE30)"
+    type: 
+    power: 0
+    accuracy: 100
+    costKind: sp
+    costValue: 8
+    cooldown: 0
+    basic: 0
+    target: 3
+    effectsText: ApplyStatus(immune,3)
+    effects:
+    - name: ApplyStatus
+      args:
+      - immune
+      - 3
+  - id: Mark_Prey
+    displayName: "\uB178\uB824\uBCF4\uAE30"
+    description: "2\uD134 \uC8FC\uBAA9 (\uBC1B\uB294 \uD53C\uD574 10% \uC99D\uAC00)"
+    type: 
+    power: 0
+    accuracy: 100
+    costKind: 
+    costValue: 0
+    cooldown: 0
+    basic: 0
+    target: 0
+    effectsText: ApplyStatus(marked,2)
+    effects:
+    - name: ApplyStatus
+      args:
+      - marked
+      - 2
+  - id: Confuse_Howl
+    displayName: "\uC6B8\uBD80\uC9D6\uAE30"
+    description: "\uC801 \uC804\uCCB4 2\uD134 \uD63C\uB780 (\uC77C\uBC18 \uACF5\uACA9\uC774
+      30% \uD655\uB960\uB85C \uBE57\uB098\uAC10)"
+    type: 
+    power: 0
+    accuracy: 90
+    costKind: 
+    costValue: 0
+    cooldown: 3
+    basic: 0
+    target: 1
+    effectsText: ApplyStatus(confusion,2)
+    effects:
+    - name: ApplyStatus
+      args:
+      - confusion
+      - 2
+  - id: Hamstring
+    displayName: "\uB2E4\uB9AC \uAC78\uAE30"
+    description: "\uB54C\uB9AC\uACE0 \uBD80\uC0C1 (\uCC28\uB840\uAC00 1\uCE78 \uB2A6\uCDB0\uC9D0)"
+    type: 
+    power: 40
+    accuracy: 90
+    costKind: 
+    costValue: 0
+    cooldown: 0
+    basic: 0
+    target: 0
+    effectsText: Damage(power); ApplyStatus(injury,1)
+    effects:
+    - name: Damage
+      args:
+      - power
+    - name: ApplyStatus
+      args:
+      - injury
+      - 1
+  - id: Sap_Wound
+    displayName: "\uC0C1\uCC98 \uBC8C\uB9AC\uAE30"
+    description: "\uB54C\uB9AC\uACE0 2\uD134 \uCE58\uC720 \uAC10\uC18C"
+    type: 
+    power: 40
+    accuracy: 90
+    costKind: 
+    costValue: 0
+    cooldown: 0
+    basic: 0
+    target: 0
+    effectsText: Damage(power); ApplyStatus(heal_down,2)
+    effects:
+    - name: Damage
+      args:
+      - power
+    - name: ApplyStatus
+      args:
+      - heal_down
+      - 2
   statuses:
   - id: burn
     displayName: "\uD654\uC0C1"
@@ -652,6 +925,7 @@ MonoBehaviour:
       args:
       - 6
     stack: 0
+    debuff: 1
   - id: stun
     displayName: "\uAE30\uC808"
     duration: 1
@@ -661,6 +935,7 @@ MonoBehaviour:
     - name: SkipTurn
       args: []
     stack: 2
+    debuff: 1
   - id: regen
     displayName: "\uC7AC\uC0DD"
     duration: 3
@@ -671,6 +946,94 @@ MonoBehaviour:
       args:
       - 6
     stack: 0
+    debuff: 0
+  - id: heal_down
+    displayName: "\uCE58\uC720 \uAC10\uC18C"
+    duration: 2
+    trigger: 4
+    effectsText: HealTaken(-50)
+    effects:
+    - name: HealTaken
+      args:
+      - -50
+    stack: 0
+    debuff: 1
+  - id: injury
+    displayName: "\uBD80\uC0C1"
+    duration: 1
+    trigger: 5
+    effectsText: TurnShift(-1)
+    effects:
+    - name: TurnShift
+      args:
+      - -1
+    stack: 0
+    debuff: 1
+  - id: confusion
+    displayName: "\uD63C\uB780"
+    duration: 2
+    trigger: 4
+    effectsText: BasicMiss(30)
+    effects:
+    - name: BasicMiss
+      args:
+      - 30
+    stack: 0
+    debuff: 1
+  - id: shock
+    displayName: "\uAC10\uC804"
+    duration: 2
+    trigger: 6
+    effectsText: Damage(60)
+    effects:
+    - name: Damage
+      args:
+      - 60
+    stack: 0
+    debuff: 1
+  - id: blind
+    displayName: "\uC2E4\uBA85"
+    duration: 2
+    trigger: 4
+    effectsText: DamageDealt(-15)
+    effects:
+    - name: DamageDealt
+      args:
+      - -15
+    stack: 0
+    debuff: 1
+  - id: bleed
+    displayName: "\uCD9C\uD608"
+    duration: 3
+    trigger: 0
+    effectsText: Damage(35)
+    effects:
+    - name: Damage
+      args:
+      - 35
+    stack: 0
+    debuff: 1
+  - id: immune
+    displayName: "\uBA74\uC5ED"
+    duration: 3
+    trigger: 4
+    effectsText: Immune()
+    effects:
+    - name: Immune
+      args: []
+    stack: 0
+    debuff: 0
+  - id: marked
+    displayName: "\uC8FC\uBAA9"
+    duration: 2
+    trigger: 4
+    effectsText: DamageTaken(10)
+    effects:
+    - name: DamageTaken
+      args:
+      - 10
+    stack: 0
+    debuff: 1
   typeChart:
   - attackType: red
     multipliersPercent:
@@ -725,8 +1088,11 @@ MonoBehaviour:
   - id: Demo_Prologue
     enemies:
     - Creature_Stray
+    - Creature_Stray
     allies:
     - Tiana
+    - Gabriel
+    - Ivan
     background: ruins_night
     bgm: battle_heavy
     winNode: Prologue_AfterBattle
